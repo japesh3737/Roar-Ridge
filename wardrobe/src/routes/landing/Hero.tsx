@@ -70,17 +70,24 @@ export function Hero({ teaser }: HeroProps) {
               poster={`${frames}0001.webp`}
               className="absolute inset-0"
             />
-            <img
+            <picture>
+              <source
+                type="image/avif"
+                srcSet="/assets/landscape/himalaya-960.avif 960w, /assets/landscape/himalaya-1600.avif 1600w, /assets/landscape/himalaya-2400.avif 2400w"
+                sizes="100vw"
+              />
+              <img
               className="hero-range"
-              src="/media/landscape/himalaya-1600.webp"
-              srcSet="/media/landscape/himalaya-960.webp 960w, /media/landscape/himalaya-1600.webp 1600w, /media/landscape/himalaya-2400.webp 2400w"
+              src="/assets/landscape/himalaya-1600.webp"
+              srcSet="/assets/landscape/himalaya-960.webp 960w, /assets/landscape/himalaya-1600.webp 1600w, /assets/landscape/himalaya-2400.webp 2400w"
               sizes="100vw"
               width={2400}
               height={1350}
               alt=""
               aria-hidden="true"
               decoding="async"
-            />
+              />
+            </picture>
             <div className="hero-grain grain" aria-hidden="true" />
 
             <div className="hero-title">

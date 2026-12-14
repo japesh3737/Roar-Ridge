@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Full-size image masters for scripts/fetch-assets.mjs (not served)
+.asset-masters/
