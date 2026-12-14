@@ -1,14 +1,12 @@
 /* Catalog cards. Footprints differ by span, media ratio and type, never by colour (DESIGN_SYSTEM §4). */
 .card {
   display: block;
-  height: 100%;
   color: var(--ink);
   text-decoration: none;
 }
 
 .card-body {
   display: flex;
-  height: 100%;
   flex-direction: column;
   border: var(--border-hair) solid var(--line);
   border-radius: var(--radius);
@@ -112,6 +110,12 @@
 @media (min-width: 768px) {
   .card-body[data-rhythm="editorial"] {
     margin-top: calc(var(--rhythm-stack) * 2);
+  }
+}
+
+@media (max-width: 767px) {
+  .card-media {
+    aspect-ratio: 4 / 5 !important;
   }
 }
 

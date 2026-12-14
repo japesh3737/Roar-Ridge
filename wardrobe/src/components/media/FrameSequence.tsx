@@ -11,10 +11,11 @@ export interface FrameSequenceProps {
   ext?: string;
   /** 0–1, supplied by the parent (scroll or drag). A ref is read every animation frame without re-rendering. */
   progress: number | React.RefObject<number>;
+  /** Positioning classes; defaults to `relative`. Give a box size. */
+  className?: string;
   /** Still image shown first, and the only image under reduced motion or Save-Data. */
   poster?: string;
   fit?: "cover" | "contain";
-  className?: string;
 }
 
 // shortcut: frame names are 1-based and 4-digit (the hero sets); Phase 4's spin sets (000.webp) need a naming option.
@@ -155,7 +156,7 @@ export function FrameSequence({
   }, [still, basePath, count, step, ext, fit, readProgress]);
 
   return (
-    <div className={`relative overflow-hidden ${className ?? ""}`}>
+    <div className={`overflow-hidden ${className ?? "relative"}`}>
       {poster && (
         <img
           src={poster}

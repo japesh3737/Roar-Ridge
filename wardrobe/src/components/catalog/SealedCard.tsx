@@ -1,6 +1,7 @@
 import { Lock } from "lucide-react";
 import { SnowLeopardEmblem } from "@/components/brand/SnowLeopardEmblem";
 import { VaultLink } from "@/components/transition/VaultLink";
+import { CARD_RATIO } from "@/components/catalog/GarmentCard";
 import { VAULT_BY_ID } from "@/config/vaults";
 import type { SealedProduct } from "@/domain/types";
 import "./cards.css";
@@ -10,7 +11,6 @@ export interface SealedCardProps {
   className?: string;
 }
 
-const RATIO = { oversized: "4 / 5", editorial: "3 / 4", technical: "1 / 1" } as const;
 
 /** An Elite piece for a locked visitor: edition and lock mark only. No name, price or image exists here. */
 export function SealedCard({ entry, className }: SealedCardProps) {
@@ -21,7 +21,7 @@ export function SealedCard({ entry, className }: SealedCardProps) {
         <div
           data-tone="night"
           className="card-media grain relative flex items-center justify-center bg-surface text-ink-muted"
-          style={{ aspectRatio: RATIO[entry.card.rhythm] }}
+          style={{ aspectRatio: CARD_RATIO }}
         >
           <SnowLeopardEmblem className="size-12" />
         </div>

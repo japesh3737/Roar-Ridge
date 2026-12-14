@@ -14,7 +14,8 @@ export interface GarmentCardProps {
   className?: string;
 }
 
-const RATIO: Record<CardRhythm, string> = { oversized: "4 / 5", editorial: "3 / 4", technical: "1 / 1" };
+/** Media height is shared across a row: width follows the column span set by CatalogStream (--span). */
+export const CARD_RATIO = "var(--span, 4) / 6";
 const SIZES: Record<CardRhythm, string> = {
   oversized: "(min-width: 768px) 58vw, 100vw",
   editorial: "(min-width: 768px) 42vw, 100vw",
@@ -29,7 +30,7 @@ export function GarmentCard({ product, rhythm, origin, className }: GarmentCardP
       <article className="card-body" data-rhythm={rhythm}>
         <Media
           image={product.image}
-          ratio={RATIO[rhythm]}
+          ratio={CARD_RATIO}
           sizes={SIZES[rhythm]}
           placeholderLabel={`${product.line} · ${product.edition.label}`}
           className="card-media"

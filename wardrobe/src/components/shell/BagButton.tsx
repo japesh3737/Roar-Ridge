@@ -13,7 +13,7 @@ export function BagButton({ count, href = "/bag", className }: BagButtonProps) {
     <Link
       to={href}
       aria-label={`Bag, ${count} ${count === 1 ? "piece" : "pieces"}`}
-      className={`inline-flex min-h-11 items-center gap-2 border border-line-strong px-3 text-ink no-underline type-label ${className ?? ""}`}
+      className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap border border-line-strong px-3 text-ink no-underline type-label ${className ?? ""}`}
     >
       <ShoppingBag className="size-4" aria-hidden="true" />
       <span aria-hidden="true">Bag ({count})</span>

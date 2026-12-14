@@ -50,6 +50,7 @@
 
 .hero-title {
   position: absolute;
+  isolation: isolate;
   inset: 12vh 0 auto;
   display: flex;
   flex-direction: column;
@@ -61,13 +62,18 @@
   transform: translateY(calc(var(--hero-p) * -8vh));
 }
 
-.hero-wordmark {
-  text-shadow: 0 2px 32px var(--scrim);
+.hero-title::before {
+  content: "";
+  position: absolute;
+  inset: -12vh 0 -8vh;
+  z-index: -1;
+  background: radial-gradient(ellipse 50% 60% at 50% 45%, var(--scrim), transparent 70%);
 }
 
 .hero-tagline {
   margin: 0;
-  color: var(--ink-muted);
+  color: var(--ink);
+  text-shadow: 0 1px 2px var(--scrim), 0 0 18px var(--scrim);
 }
 
 .hero-caption {
