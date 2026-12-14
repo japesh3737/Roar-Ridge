@@ -72,6 +72,8 @@
   /* Original landing set pieces (DESIGN_SYSTEM §2.2): brand marquee loop, house-banner name change. */
   --marquee-dur: 30s;
   --banner-interval: 2200ms;
+  /* Height of the sticky site header; pinned scenes (runway) start below it. */
+  --sticky-top: 61px; /* shortcut: measured, not derived; measure the header in JS if its content starts to vary. */
 
   /* Texture */
   --texture-image: var(--texture-grain);

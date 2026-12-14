@@ -11,6 +11,7 @@ import type { House } from "@/domain/types";
 import { ChamberTiles } from "@/components/shell/ChamberTiles";
 import { Archive } from "@/routes/landing/Archive";
 import { Hero } from "@/routes/landing/Hero";
+import { Runway } from "@/routes/landing/Runway";
 import { Teaser } from "@/routes/landing/Teaser";
 
 const HOUSES = housesJson as House[];
@@ -63,6 +64,7 @@ export default function LandingPage() {
       <CatalogStream entries={shown} category={category} onCategoryChange={setCategory} houses={HOUSES} />
       <ChamberTiles id="vaults" />
       <Archive products={open} />
+      <Runway products={open} />
       <VaultTransitionOverlay entry={routing} />
     </VaultRouteContext>
   );

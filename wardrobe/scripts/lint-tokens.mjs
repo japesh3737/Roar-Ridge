@@ -10,7 +10,6 @@ const PALETTE = "src/styles/tokens/palette.css";
 // Legacy files not yet migrated. Each leaves with the phase that replaces it (docs/BUILD_PLAN.md).
 export const ALLOWLIST = [
   "src/routes/vault/VaultChambers.tsx", // Phases 3–5: split into per-vault routes, then deleted
-  "src/routes/vault/premium/Lookbook.tsx", // Phase 4
   "src/components/unlock/EliteUnlockProgressBar.tsx", // Phase 5: replaced by UnlockProgress
 ];
 

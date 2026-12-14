@@ -509,7 +509,7 @@ const CSS = [
   ".cwg-info{align-self:end;padding-bottom:4px;opacity:0;transition:opacity var(--dur-base) var(--ease-standard)}",
   ".cwg-info-title{margin:0 0 14px;font-family:var(--font-showcase);font-weight:var(--showcase-weight);text-transform:uppercase;font-size:clamp(30px,3.6cqw,64px);line-height:.95;letter-spacing:-.01em}",
   ".cwg-desc{margin:0;font-size:12px;line-height:1.5;color:var(--ink-muted);max-width:34ch}",
-  ".cwg-tags{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}",
+  ".cwg-tags{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}",
   ".cwg-foot{grid-row:4;position:relative;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:16px;padding:12px var(--cwg-gutter) 18px}",
   ".cwg-about{grid-column:3;justify-self:end;width:min(100%,300px);transition:opacity var(--dur-base) var(--ease-standard)}",
   ".cwg-toggle{grid-column:2;grid-row:1;height:32px;padding:0 18px;font:inherit;font-size:12px;font-weight:500;cursor:pointer}",

@@ -88,7 +88,7 @@ describe("landing page (BUILD_PLAN Phase 2)", () => {
 
   it("keeps the original sections in order: announcements, hero, houses, rail, catalog, chambers", async () => {
     const { html } = await visit("/");
-    expect(sectionOrder(html)).toEqual(["Announcements", "hero", "Houses", "The wardrobe rail", "catalog", "vaults", "Cloth archive"]);
+    expect(sectionOrder(html)).toEqual(["Announcements", "hero", "Houses", "The wardrobe rail", "catalog", "vaults", "Cloth archive", "Runway"]);
   });
 
   it("makes the wordmark the only <h1>", async () => {
