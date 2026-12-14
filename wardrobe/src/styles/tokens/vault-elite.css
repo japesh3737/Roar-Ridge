@@ -13,6 +13,8 @@
   --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
   --font-text: "IBM Plex Mono", ui-monospace, monospace;
   --font-data: "IBM Plex Mono", ui-monospace, monospace;
+  --font-showcase: var(--font-display);
+  --showcase-weight: var(--display-weight);
   --display-size: clamp(3rem, 9vw, 8rem);
   --display-weight: 300;
   --display-tracking: 0;

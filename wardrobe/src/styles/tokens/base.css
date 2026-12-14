@@ -26,6 +26,10 @@
   --font-display: "Fraunces", ui-serif, Georgia, serif;
   --font-text: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-data: "IBM Plex Mono", ui-monospace, monospace;
+  /* Original set-piece faces: cloth archive title, fold-menu links. */
+  --font-showcase: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --showcase-weight: 800;
+  --font-menu: "Instrument Serif", ui-serif, Georgia, serif;
   --display-size: clamp(2.5rem, 7vw, 6rem);
   --display-weight: 600;
   --display-tracking: -0.02em;

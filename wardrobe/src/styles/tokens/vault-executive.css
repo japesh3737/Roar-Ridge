@@ -11,6 +11,8 @@
   --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-text: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-data: "IBM Plex Mono", ui-monospace, monospace;
+  --font-showcase: var(--font-display);
+  --showcase-weight: var(--display-weight);
   --display-size: clamp(2rem, 5vw, 4rem);
   --display-weight: 700;
   --display-tracking: 0.04em;

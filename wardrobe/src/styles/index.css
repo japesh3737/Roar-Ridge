@@ -46,6 +46,8 @@
   --font-sans: var(--font-text);
   --font-serif: var(--font-display);
   --font-mono: var(--font-data);
+  --font-showcase: var(--font-showcase);
+  --font-menu: var(--font-menu);
 
   --radius-token: var(--radius);
   --ease-standard: var(--ease-standard);
