@@ -8,6 +8,8 @@ export type ClothWork = {
   description?: string
   /** Shown small and uppercase under the description. */
   tags?: string[]
+  /** The way into the vault of the piece this work shows: a VaultLink. No bag action. */
+  action?: React.ReactNode
 }
 
 export interface ClothWorksGalleryProps {
@@ -21,8 +23,6 @@ export interface ClothWorksGalleryProps {
   /** Starts in the Index grid instead of the cloth row. */
   defaultView?: "gallery" | "index"
   autoPlay?: boolean
-  /** Optional stylesheet URL for Outfit and Inter; null (default) uses the page fonts. */
-  fontHref?: string | null
   className?: string
 }
 
@@ -487,38 +487,39 @@ function createEngine(
 }
 
 const CSS = [
-  ".cwg-root{position:relative;width:100%;overflow:hidden;background:var(--color-background);color:var(--color-foreground);font-family:Inter,ui-sans-serif,system-ui,sans-serif;--cwg-gutter:clamp(16px,3.3cqw,48px);container-type:inline-size;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;isolation:isolate}",
+  ".cwg-root{position:relative;width:100%;overflow:hidden;background:var(--surface);color:var(--ink);font-family:var(--font-text);--cwg-gutter:clamp(16px,3.3cqw,48px);container-type:inline-size;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;isolation:isolate}",
   ".cwg-root img{max-width:none}",
   ".cwg-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}",
   ".cwg-head{grid-row:1;position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px var(--cwg-gutter) 0}",
   ".cwg-links{display:flex;flex-wrap:wrap;gap:6px}",
-  ".cwg-pill{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 14px;border-radius:999px;font-size:12px;font-weight:500;line-height:1;text-decoration:none;color:var(--color-foreground);background:color-mix(in oklab,var(--color-foreground) 7%,transparent);border:1px solid color-mix(in oklab,var(--color-foreground) 8%,transparent);transition:background .2s}",
-  ".cwg-pill:hover{background:color-mix(in oklab,var(--color-foreground) 13%,transparent)}",
-  ".cwg-pill[data-active='true']{background:color-mix(in oklab,var(--color-foreground) 16%,transparent)}",
-  ".cwg-dark{background:var(--color-foreground);color:var(--color-background);border-color:var(--color-foreground)}",
-  ".cwg-dark:hover{background:color-mix(in oklab,var(--color-foreground) 82%,var(--color-background))}",
-  ".cwg-title{grid-row:2;grid-column:1;align-self:start;position:relative;z-index:2;margin:0;padding:clamp(20px,4.5cqw,56px) var(--cwg-gutter) 0;font-family:Outfit,Inter,ui-sans-serif,system-ui,sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(34px,4.6cqw,84px);line-height:.95;letter-spacing:-.01em;max-width:min(11ch,100%);box-sizing:content-box;transition:opacity .25s}",
+  ".cwg-pill{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 14px;border-radius:999px;font-size:12px;font-weight:500;line-height:1;text-decoration:none;color:var(--ink);background:color-mix(in oklab,var(--ink) 7%,transparent);border:1px solid color-mix(in oklab,var(--ink) 8%,transparent);transition:background var(--dur-swift) var(--ease-standard)}",
+  ".cwg-pill:hover{background:color-mix(in oklab,var(--ink) 13%,transparent)}",
+  ".cwg-pill[data-active='true']{background:color-mix(in oklab,var(--ink) 16%,transparent)}",
+  ".cwg-dark{background:var(--ink);color:var(--surface);border-color:var(--ink)}",
+  ".cwg-dark:hover{background:color-mix(in oklab,var(--ink) 82%,var(--surface))}",
+  ".cwg-title{grid-row:2;grid-column:1;align-self:start;position:relative;z-index:2;margin:0;padding:clamp(20px,4.5cqw,56px) var(--cwg-gutter) 0;font-family:var(--font-showcase);font-weight:var(--showcase-weight);text-transform:uppercase;font-size:clamp(34px,4.6cqw,84px);line-height:.95;letter-spacing:-.01em;max-width:min(11ch,100%);box-sizing:content-box;transition:opacity var(--dur-base) var(--ease-standard)}",
   ".cwg-band{grid-row:3;grid-column:1;position:relative;z-index:1;min-height:0;touch-action:pan-y;cursor:grab;outline:none}",
   ".cwg-band[data-drag='true']{cursor:grabbing}",
-  ".cwg-band:focus-visible{box-shadow:inset 0 0 0 2px var(--color-foreground)}",
+  ".cwg-band:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}",
   ".cwg-index{grid-row:2/4;grid-column:1;container-type:size;position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,66fr) minmax(0,34fr);gap:clamp(16px,3cqw,48px);padding:clamp(12px,2cqw,28px) var(--cwg-gutter) 0;min-height:0;align-items:end}",
   ".cwg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,.8cqw,12px);align-self:start;width:min(100%,calc(180cqh - 48px))}",
-  ".cwg-tile{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;aspect-ratio:9/10;overflow:hidden;background:color-mix(in oklab,var(--color-foreground) 6%,transparent);opacity:0;transform:translateY(14px);transition:opacity .18s ease,transform .2s ease}",
-  ".cwg-tile img{display:block;width:100%;height:100%;object-fit:cover;max-width:none;transition:filter .3s}",
-  ".cwg-tile:focus-visible{outline:2px solid var(--color-foreground);outline-offset:2px}",
-  ".cwg-info{align-self:end;padding-bottom:4px;opacity:0;transition:opacity .35s ease}",
-  ".cwg-info-title{margin:0 0 14px;font-family:Outfit,Inter,ui-sans-serif,system-ui,sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(30px,3.6cqw,64px);line-height:.95;letter-spacing:-.01em}",
-  ".cwg-desc{margin:0;font-size:12px;line-height:1.5;color:var(--color-muted-foreground);max-width:34ch}",
-  ".cwg-tags{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-muted-foreground)}",
+  ".cwg-tile{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;aspect-ratio:9/10;overflow:hidden;background:color-mix(in oklab,var(--ink) 6%,transparent);opacity:0;transform:translateY(14px);transition:opacity var(--dur-swift) var(--ease-standard),transform var(--dur-swift) var(--ease-standard)}",
+  ".cwg-tile img{display:block;width:100%;height:100%;object-fit:cover;max-width:none;transition:filter var(--dur-base) var(--ease-standard)}",
+  ".cwg-tile:focus-visible{outline:2px solid var(--ink);outline-offset:2px}",
+  ".cwg-info{align-self:end;padding-bottom:4px;opacity:0;transition:opacity var(--dur-base) var(--ease-standard)}",
+  ".cwg-info-title{margin:0 0 14px;font-family:var(--font-showcase);font-weight:var(--showcase-weight);text-transform:uppercase;font-size:clamp(30px,3.6cqw,64px);line-height:.95;letter-spacing:-.01em}",
+  ".cwg-desc{margin:0;font-size:12px;line-height:1.5;color:var(--ink-muted);max-width:34ch}",
+  ".cwg-tags{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}",
   ".cwg-foot{grid-row:4;position:relative;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:16px;padding:12px var(--cwg-gutter) 18px}",
-  ".cwg-about{grid-column:3;justify-self:end;width:min(100%,300px);transition:opacity .3s}",
+  ".cwg-about{grid-column:3;justify-self:end;width:min(100%,300px);transition:opacity var(--dur-base) var(--ease-standard)}",
   ".cwg-toggle{grid-column:2;grid-row:1;height:32px;padding:0 18px;font:inherit;font-size:12px;font-weight:500;cursor:pointer}",
-  ".cwg-root[data-view='index'] .cwg-tile{opacity:1;transform:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}",
+  ".cwg-root[data-view='index'] .cwg-tile{opacity:1;transform:none;transition:opacity var(--dur-base) var(--ease-standard),transform var(--dur-slow) var(--ease-enter)}",
   ".cwg-root[data-view='index'] .cwg-info{opacity:1;transition-delay:.16s}",
   ".cwg-root[data-view='index'] .cwg-about,.cwg-root[data-view='index'] .cwg-title{opacity:0}",
   ".cwg-root[data-view='index'] .cwg-band{visibility:hidden}",
   ".cwg-root[data-view='gallery'] .cwg-index{visibility:hidden;transition:visibility 0s .22s}",
   ".cwg-root[data-view='gallery'] .cwg-tile{transition-delay:0s !important}",
+  ".cwg-action{margin-top:12px}",
   ".cwg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
   "@container (max-width:639px){.cwg-index{grid-template-columns:1fr;grid-template-rows:auto auto;align-items:start;align-content:center;row-gap:16px}.cwg-grid{align-self:start;width:min(100%,calc(180cqh - 430px))}.cwg-info-title{font-size:clamp(26px,8cqw,40px);margin-bottom:8px}.cwg-foot{grid-template-columns:1fr;justify-items:center}.cwg-about{grid-column:1;grid-row:1;justify-self:stretch;width:auto}.cwg-toggle{grid-column:1;grid-row:2}.cwg-links .cwg-pill:nth-child(n+3){display:none}}",
   "@media (prefers-reduced-motion:reduce){.cwg-tile,.cwg-info,.cwg-about,.cwg-title{transition:none !important}}",
@@ -531,7 +532,6 @@ export default function ClothWorksGallery({
   cta = null,
   defaultView = "gallery",
   autoPlay = false,
-  fontHref = null,
   className,
 }: ClothWorksGalleryProps) {
   const rootRef = React.useRef<HTMLElement | null>(null)
@@ -698,7 +698,6 @@ export default function ClothWorksGallery({
       data-view={view}
       aria-label="Selected work"
     >
-      {fontHref ? <link rel="stylesheet" href={fontHref} /> : null}
       <style>{CSS}</style>
       <canvas ref={canvasRef} className="cwg-canvas" aria-hidden="true" />
 
@@ -772,6 +771,7 @@ export default function ClothWorksGallery({
         <div className="cwg-info">
           <p className="cwg-info-title">{work.title}</p>
           {work.description ? <p className="cwg-desc">{work.description}</p> : null}
+          {work.action && view === "index" ? <div className="cwg-action">{work.action}</div> : null}
           {work.tags && work.tags.length ? (
             <ul className="cwg-tags">
               {work.tags.map((t) => (
@@ -785,6 +785,7 @@ export default function ClothWorksGallery({
       <footer className="cwg-foot">
         <div className="cwg-about">
           {work.description ? <p className="cwg-desc">{work.description}</p> : null}
+          {work.action ? <div className="cwg-action">{work.action}</div> : null}
           {work.tags && work.tags.length ? (
             <ul className="cwg-tags">
               {work.tags.map((t) => (
