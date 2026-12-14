@@ -2,6 +2,7 @@
 // A real backend replaces createMockApi behind the same interface (selected by VITE_API_BASE, later).
 import tiersJson from "@/config/tiers.json";
 import { VAULTS } from "@/config/vaults";
+import announcementsJson from "@/data/announcements.json";
 import productsJson from "@/data/products.json";
 import eliteJson from "@/data/products.elite.json";
 import { resolveTier, validateTierConfig } from "@/domain/tier-engine";
@@ -51,9 +52,14 @@ export class ApiError extends Error {
 export type ProductFixture = Omit<Product, "tier">;
 
 export function toSummary(p: Product): ProductSummary {
-  const { id, line, name, category, price, tier, edition, card } = p;
+  const { id, line, name, category, price, tier, edition, card, marquee } = p;
   const image = p.media.images.find((i) => i.role === "product") ?? p.media.images[0];
-  return { id, line, name, category, price, tier, edition, card, ...(image ? { image } : {}) };
+  return { id, line, name, category, price, tier, edition, card, ...(marquee ? { marquee } : {}), ...(image ? { image } : {}) };
+}
+
+/** What a locked visitor may see of an Elite piece: edition and footprint, nothing else (ARCHITECTURE §10). */
+export function toSealed(p: Product): SealedProduct {
+  return { id: p.id, tier: "elite", sealed: true, category: p.category, edition: { label: p.edition.label }, card: p.card };
 }
 
 export function createMockApi({
@@ -88,7 +94,8 @@ export function createMockApi({
       const all = products.filter((p) => !category || p.category === category);
       const start = cursor ? Number(cursor) : 0;
       if (!Number.isInteger(start) || start < 0) return fail(400, "bad_cursor");
-      const items = all.slice(start, start + limit).map(toSummary);
+      // The mock unlock state is always locked until Phase 5, so Elite pieces are always sealed here.
+      const items = all.slice(start, start + limit).map((p) => (p.tier === "elite" ? toSealed(p) : toSummary(p)));
       const next = start + limit;
       return respond({ items, nextCursor: next < all.length ? String(next) : null });
     },
@@ -101,7 +108,7 @@ export function createMockApi({
       return p ? respond(p) : fail(404, "not_found", `No piece with id "${id}"`);
     },
 
-    getAnnouncements: () => respond([]),
+    getAnnouncements: () => respond(announcementsJson as Announcement[]),
 
     // shortcut: fixed locked state until LocalUnlockSource lands in Phase 5.
     getUnlock: () => respond<UnlockState>({ status: "locked", percent: 0, milestones: [], source: "mock" }),

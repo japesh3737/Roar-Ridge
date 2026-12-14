@@ -51,7 +51,7 @@ export interface Product {
 
 export type ProductSummary = Pick<
   Product,
-  "id" | "line" | "name" | "category" | "price" | "tier" | "edition" | "card"
+  "id" | "line" | "name" | "category" | "price" | "tier" | "edition" | "card" | "marquee"
 > & { image?: MediaImage };
 
 /** What a locked visitor receives for an Elite piece. */
