@@ -1,0 +1,51 @@
+/* Luxury Vault · 5,800 m · High Glacier. DESIGN_SYSTEM.md §2. Gallery framing, wide negative space, slow inertia. */
+[data-vault="luxury"] {
+  --surface: var(--p-8);
+  --surface-raised: var(--p-7);
+  --surface-sunken: var(--p-9);
+  --ink: var(--p-0);
+  --ink-muted: var(--p-3);
+  --ink-faint: var(--p-4);
+  --line: var(--p-7);
+  --line-strong: var(--p-2);
+  --focus: var(--p-0);
+
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-text: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-data: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --display-size: clamp(3.5rem, 11vw, 10rem);
+  --display-weight: 300;
+  --display-tracking: 0;
+  --display-case: none;
+  --display-leading: 0.9;
+  --display-stretch: normal;
+  --display-style: normal;
+  --data-variant: small-caps;
+  --type-ratio: 1.618;
+  --label-tracking: 0.3em;
+
+  --border-hair: 1px;
+  --border-rule: 1px;
+  --border-frame: 1px;
+  --radius: 0;
+
+  --grid-cols: 12;
+  --gutter: 64px;
+  --rhythm-stack: 64px;
+  --rhythm-section: 28vh;
+  --frame-inset: clamp(32px, 8vw, 160px);
+
+  --dur-swift: 400ms;
+  --dur-base: 900ms;
+  --dur-slow: 1400ms;
+  --dur-reveal: 1600ms;
+  --dur-threshold: 800ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+  --stagger: 160ms;
+  --inertia: 0.06;
+
+  --texture-image: var(--texture-stone);
+  --texture-opacity: 0.12;
+  --texture-size: 360px;
+  --depth-blur: 0px;
+}

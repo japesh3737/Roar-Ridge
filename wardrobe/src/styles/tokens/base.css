@@ -1,0 +1,88 @@
+/*
+ * Base Camp (landing) defaults. Vault files re-bind the same names under [data-vault="<id>"].
+ * Values: docs/DESIGN_SYSTEM.md §2.1. Colour values live only in palette.css.
+ */
+:root {
+  /* Colour roles */
+  --surface: var(--p-0);
+  --surface-raised: var(--p-1);
+  --surface-sunken: var(--p-2);
+  --ink: var(--p-9);
+  --ink-muted: var(--p-6);
+  --ink-faint: var(--p-5);
+  --line: var(--p-3);
+  --line-strong: var(--p-8);
+  --focus: var(--p-9);
+  --scrim: color-mix(in oklab, var(--p-9) 72%, transparent);
+  --signal: var(--p-signal);
+
+  /* Illustration roles (rail garments): light, shadow, materials */
+  --shade-light: var(--p-light);
+  --shade-dark: var(--p-shadow);
+  --material-wood: var(--p-wood);
+  --material-chrome: var(--p-chrome);
+
+  /* Type */
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-text: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, monospace;
+  --display-size: clamp(2.5rem, 7vw, 6rem);
+  --display-weight: 600;
+  --display-tracking: -0.02em;
+  --display-case: none;
+  --display-leading: 0.95;
+  --display-stretch: normal;
+  --display-style: normal;
+  --data-variant: normal;
+  --text-size: 1rem;
+  --label-size: 0.75rem;
+  --label-tracking: 0.16em;
+  --type-ratio: 1.25;
+  --measure: 62ch;
+
+  /* Border */
+  --border-hair: 1px;
+  --border-rule: 1px;
+  --border-frame: 1px;
+  --radius: 0;
+
+  /* Space */
+  --space-unit: 4px;
+  --gutter: 24px;
+  --rhythm-stack: 24px;
+  --rhythm-section: 12vh;
+  --frame-inset: 24px;
+  --grid-cols: 12;
+
+  /* Motion */
+  --dur-swift: 180ms;
+  --dur-base: 320ms;
+  --dur-slow: 600ms;
+  --dur-reveal: 800ms;
+  --dur-threshold: 0ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --stagger: 60ms;
+  --inertia: 0.2;
+
+  /* Texture */
+  --texture-image: var(--texture-grain);
+  --texture-opacity: 0.07;
+  --texture-size: 180px;
+  --depth-blur: 0px;
+}
+
+/* Night tone: dark bands on the landing (announcement bar, hero stage). Same roles, darker ramp steps. */
+[data-tone="night"] {
+  --surface: var(--p-9);
+  --surface-raised: var(--p-8);
+  --surface-sunken: var(--p-9);
+  --ink: var(--p-0);
+  --ink-muted: var(--p-3);
+  --ink-faint: var(--p-4);
+  --line: var(--p-7);
+  --line-strong: var(--p-2);
+  --focus: var(--p-0);
+  --scrim: color-mix(in oklab, var(--p-9) 64%, transparent);
+}

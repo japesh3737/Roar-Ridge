@@ -1,0 +1,51 @@
+/* Elite Vault · 8,848 m · Summit. DESIGN_SYSTEM.md §2. Stillness, then one decisive reveal. */
+[data-vault="elite"] {
+  --surface: var(--p-9);
+  --surface-raised: var(--p-8);
+  --surface-sunken: var(--p-9);
+  --ink: var(--p-1);
+  --ink-muted: var(--p-4);
+  --ink-faint: var(--p-5);
+  --line: var(--p-7);
+  --line-strong: var(--p-3);
+  --focus: var(--p-0);
+
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-text: "IBM Plex Mono", ui-monospace, monospace;
+  --font-data: "IBM Plex Mono", ui-monospace, monospace;
+  --display-size: clamp(3rem, 9vw, 8rem);
+  --display-weight: 300;
+  --display-tracking: 0;
+  --display-case: lowercase;
+  --display-leading: 1;
+  --display-stretch: normal;
+  --display-style: italic;
+  --data-variant: normal;
+  --type-ratio: 1.5;
+  --label-tracking: 0.24em;
+
+  --border-hair: 0.5px;
+  --border-rule: 0.5px;
+  --border-frame: 3px;
+  --radius: 0;
+
+  --grid-cols: 1;
+  --gutter: 0px;
+  --rhythm-stack: 96px;
+  --rhythm-section: 40vh;
+  --frame-inset: clamp(24px, 12vw, 240px);
+
+  --dur-swift: 600ms;
+  --dur-base: 1200ms;
+  --dur-slow: 1800ms;
+  --dur-reveal: 2400ms;
+  --dur-threshold: 1100ms;
+  --ease-standard: cubic-bezier(0.7, 0, 0.2, 1);
+  --stagger: 400ms;
+  --inertia: 0.1;
+
+  /* No texture until unlocked; then frost (Phase 5). */
+  --texture-image: none;
+  --texture-opacity: 0;
+  --depth-blur: 12px;
+}

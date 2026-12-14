@@ -1,0 +1,58 @@
+/*
+ * CSS-only textures (DESIGN_SYSTEM.md §2.4). No image files, no colour values:
+ * noise is greyscale from the SVG filter, lines and vignettes mix role tokens.
+ * A vault picks one with --texture-image; `.textured` paints it on a ::before layer.
+ */
+:root {
+  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --texture-contour: repeating-radial-gradient(
+    ellipse 140% 90% at 30% 120%,
+    transparent 0 23px,
+    color-mix(in oklab, var(--line) 70%, transparent) 23px 24px
+  );
+  --texture-contour-wide: repeating-radial-gradient(
+    ellipse 140% 90% at 30% 120%,
+    transparent 0 47px,
+    color-mix(in oklab, var(--line) 45%, transparent) 47px 48px
+  );
+  --texture-fog: linear-gradient(to top, var(--surface) 0%, transparent 60%),
+    linear-gradient(to bottom, color-mix(in oklab, var(--surface) 70%, transparent) 0%, transparent 40%);
+  --texture-stone: radial-gradient(ellipse at center, transparent 45%, var(--scrim) 120%), var(--texture-grain);
+  --texture-frost: linear-gradient(to bottom, color-mix(in oklab, var(--ink) 8%, transparent), transparent 50%),
+    var(--texture-grain);
+}
+
+.textured {
+  position: relative;
+  isolation: isolate;
+}
+
+.textured::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--texture-image);
+  background-size: var(--texture-size);
+  opacity: var(--texture-opacity);
+  mix-blend-mode: overlay;
+}
+
+/* Grain only, for plates and media backings regardless of the vault's texture. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--texture-grain);
+  background-size: 180px;
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+}
+
+/* Fog depth layer (Premium, Phase 4 moves it on scroll). */
+.fog {
+  background-image: var(--texture-fog);
+  backdrop-filter: blur(var(--depth-blur));
+}

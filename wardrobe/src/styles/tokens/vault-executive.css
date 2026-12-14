@@ -1,0 +1,49 @@
+/* Executive Vault · 2,400 m · Foothills. DESIGN_SYSTEM.md §2. Structured, sharp, dense. */
+[data-vault="executive"] {
+  --surface: var(--p-0);
+  --surface-raised: var(--p-0);
+  --surface-sunken: var(--p-1);
+  --ink: var(--p-9);
+  --ink-muted: var(--p-6);
+  --line: var(--p-8);
+  --line-strong: var(--p-9);
+
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-text: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, monospace;
+  --display-size: clamp(2rem, 5vw, 4rem);
+  --display-weight: 700;
+  --display-tracking: 0.04em;
+  --display-case: uppercase;
+  --display-leading: 0.9;
+  --display-stretch: 75%;
+  --display-style: normal;
+  --data-variant: normal;
+  --type-ratio: 1.2;
+  --label-tracking: 0.12em;
+
+  --border-hair: 1px;
+  --border-rule: 2px;
+  --border-frame: 2px;
+  --radius: 0;
+
+  --grid-cols: 12;
+  --gutter: 24px;
+  --rhythm-stack: 16px;
+  --rhythm-section: 8vh;
+  --frame-inset: 0px;
+
+  --dur-swift: 140ms;
+  --dur-base: 200ms;
+  --dur-slow: 280ms;
+  --dur-reveal: 320ms;
+  --dur-threshold: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --stagger: 30ms;
+  --inertia: 1;
+
+  --texture-image: var(--texture-contour-wide);
+  --texture-opacity: 0.5;
+  --texture-size: auto;
+  --depth-blur: 0px;
+}

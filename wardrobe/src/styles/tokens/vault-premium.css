@@ -1,0 +1,49 @@
+/* Premium Vault · 4,100 m · Alpine Ridge. DESIGN_SYSTEM.md §2. Layered depth, refined editorial. */
+[data-vault="premium"] {
+  --surface: var(--p-1);
+  --surface-raised: var(--p-0);
+  --surface-sunken: var(--p-2);
+  --ink: var(--p-9);
+  --ink-muted: var(--p-6);
+  --line: var(--p-3);
+  --line-strong: var(--p-7);
+
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-text: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, monospace;
+  --display-size: clamp(2.5rem, 6vw, 5rem);
+  --display-weight: 400;
+  --display-tracking: -0.01em;
+  --display-case: none;
+  --display-leading: 1;
+  --display-stretch: normal;
+  --display-style: normal;
+  --data-variant: normal;
+  --type-ratio: 1.25;
+  --label-tracking: 0.18em;
+
+  --border-hair: 1px;
+  --border-rule: 1px;
+  --border-frame: 1px;
+  --radius: 2px;
+
+  --grid-cols: 12;
+  --gutter: 32px;
+  --rhythm-stack: 32px;
+  --rhythm-section: 16vh;
+  --frame-inset: 24px;
+
+  --dur-swift: 240ms;
+  --dur-base: 480ms;
+  --dur-slow: 720ms;
+  --dur-reveal: 900ms;
+  --dur-threshold: 450ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --stagger: 80ms;
+  --inertia: 0.14;
+
+  --texture-image: var(--texture-grain);
+  --texture-opacity: 0.08;
+  --texture-size: 180px;
+  --depth-blur: 6px;
+}

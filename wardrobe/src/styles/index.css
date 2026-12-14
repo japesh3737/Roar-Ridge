@@ -1,80 +1,121 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./fonts.css";
+@import "./tokens/palette.css";
+@import "./textures.css";
+@import "./tokens/base.css";
+@import "./tokens/vault-executive.css";
+@import "./tokens/vault-premium.css";
+@import "./tokens/vault-luxury.css";
+@import "./tokens/vault-elite.css";
 
-:root {
-  --background: #f6f1e9;
-  --foreground: #111111;
-  --card: #fffdf9;
-  --card-foreground: #111111;
-  --muted: #ebe4d8;
-  --muted-foreground: #5c554c;
-  --border: #ddd4c6;
-  --ring: #9b0b1e;
+/*
+ * Tailwind utilities bound to tokens (DESIGN_SYSTEM.md §1). The default palette is cleared,
+ * so palette classes such as bg-red-500 or text-white do not exist.
+ * `reference` keeps Tailwind from emitting its own copies of these variables.
+ */
+@theme inline reference {
+  --color-*: initial;
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-focus: var(--focus);
+  --color-scrim: var(--scrim);
+  --color-signal: var(--signal);
+  --color-shade-light: var(--shade-light);
+  --color-shade-dark: var(--shade-dark);
+
+  /* shortcut: legacy names still used by the allowlisted vault files; remove when Phases 3–5 replace them. */
+  --color-background: var(--surface);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface-raised);
+  --color-card-foreground: var(--ink);
+  --color-muted: var(--surface-sunken);
+  --color-muted-foreground: var(--ink-muted);
+  --color-border: var(--line);
+  --color-ring: var(--focus);
+
+  --font-display: var(--font-display);
+  --font-text: var(--font-text);
+  --font-data: var(--font-data);
+  --font-sans: var(--font-text);
+  --font-serif: var(--font-display);
+  --font-mono: var(--font-data);
+
+  --radius-token: var(--radius);
+  --ease-standard: var(--ease-standard);
+  --ease-enter: var(--ease-enter);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-ring: var(--ring);
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
-  overflow-x: hidden;
-}
-
-@keyframes brand-marquee {
-  from {
-    transform: translateX(0);
+@layer base {
+  html {
+    scroll-behavior: smooth;
   }
-  to {
-    transform: translateX(-50%);
+
+  body {
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-size: var(--text-size);
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: max(2px, var(--border-rule)) solid var(--focus);
+    outline-offset: 3px;
   }
 }
 
-.animate-brand-marquee {
-  display: flex;
-  width: max-content;
-  animation: brand-marquee 30s linear infinite;
-}
-
-.animate-brand-marquee:hover {
-  animation-play-state: paused;
-}
-
-@keyframes brand-word-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px) skewY(2deg);
-    filter: blur(4px);
+@layer components {
+  /* Display type: every value from tokens, so each vault re-binds it. */
+  .type-display {
+    font-family: var(--font-display);
+    font-size: var(--display-size);
+    font-weight: var(--display-weight);
+    font-stretch: var(--display-stretch);
+    font-style: var(--display-style);
+    letter-spacing: var(--display-tracking);
+    line-height: var(--display-leading);
+    text-transform: var(--display-case);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0) skewY(0deg);
-    filter: blur(0);
+
+  .type-label {
+    font-family: var(--font-text);
+    font-size: var(--label-size);
+    font-weight: 500;
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+  }
+
+  .type-data {
+    font-family: var(--font-data);
+    font-size: var(--label-size);
+    font-variant-caps: var(--data-variant);
+    letter-spacing: 0.04em;
   }
 }
 
-.animate-brand-word {
-  animation: brand-word-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes vault-ascent {
-  from {
-    transform: scaleX(0);
+/* Reduced motion collapses every duration (ARCHITECTURE §8.4). After the vault files so it wins. */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-vault] {
+    --dur-swift: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+    --dur-reveal: 0.01ms;
+    --dur-threshold: 0.01ms;
+    --stagger: 0ms;
+    --inertia: 1;
   }
-  to {
-    transform: scaleX(1);
+
+  html {
+    scroll-behavior: auto;
   }
 }
