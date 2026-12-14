@@ -103,6 +103,9 @@ Full list with file references: `ARCHITECTURE.md` §1.4. The ones that change th
 | 2026-12-14 | Keep Vite + React; do not migrate to Next.js/Astro | Client-driven experience; migration cost outweighs SEO gain at this stage |
 | 2026-12-14 | Vaults are routes; piece focus is a query parameter | Deep links, Back button, code splitting, no product page |
 | 2026-12-14 | View Transitions API for the ascent | Shared-element continuity and reduced-motion fallback from the platform; no new library |
+| 2026-12-14 | React Router 8 + React's `<ViewTransition>` instead of React Router 7's `viewTransition` option | The option is deprecated since React Router 8.5.0; React 19.3.1 is installed. Cost: Back/Forward do not animate |
+| 2026-12-14 | Phase 1: catalog and vault cards show blank plates; archive gallery and runway leave the landing page early | Remote images removed before placeholder plates exist (Phase 2). Component files kept for Phase 4 |
+| 2026-12-14 | Phase 1: Elite threshold simulator kept, DEV builds only | Dev panel arrives in Phase 5; until then this is the only way to view unlocked Elite |
 | 2026-12-14 | UI reads `product.tier`; only the API layer runs the tier engine | Sealed pieces have no client-side price |
 | 2026-12-14 | One palette file; Tailwind default colours removed | Makes "no fixed palette" enforceable |
 | 2026-12-14 | No state library, no MSW, no SCSS | Not needed at this size |

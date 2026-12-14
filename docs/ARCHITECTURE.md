@@ -81,9 +81,9 @@ Reviewed: all of `src/` (5,189 lines), `dist/`, and the live server. The browser
 |---|---|---|
 | Build | Vite 8 | Already in place; fast; static output |
 | UI | React 19 + TypeScript | Already in place. React 19 hoists `<title>` and `<meta>` natively, so no head library |
-| Routing | **React Router 7, data mode** (`createBrowserRouter`, lazy routes) — new | Vaults need real URLs, code splitting, and its `viewTransition` navigation option |
+| Routing | **React Router 8, data mode** (`createBrowserRouter`, lazy routes; `RouterProvider` from `react-router/dom`) — new | Vaults need real URLs and code splitting. Its navigations run in `startTransition`, which React's `<ViewTransition>` needs (§8) |
 | Styling | Tailwind 4 utilities bound to CSS custom-property tokens | Already in place. Per-vault theming is a `data-vault` attribute that re-binds tokens |
-| Page transitions | **View Transitions API** (platform) | Native shared-element morph from card to vault; CSS-only reduced-motion fallback; no library |
+| Page transitions | **View Transitions API** via React's `<ViewTransition>` (React 19.3) | Native shared-element morph from card to vault; CSS-only reduced-motion fallback; no library |
 | Scroll and physics | GSAP + ScrollTrigger | Already installed and used |
 | WebGL | three.js, lazy, Luxury only | Already installed; must leave the initial bundle |
 | Tests | **Vitest** — new, dev only | Tier engine and unlock engine are pure logic that must not regress |
@@ -263,24 +263,28 @@ Tests (Vitest): boundaries (`34999`, `35000`), override, zero price, invalid con
 
 ## 8. Transition choreography
 
-One system for every catalog-to-vault journey. Engine: the View Transitions API through React Router's `viewTransition` navigation option. Motion values come from design tokens (`DESIGN_SYSTEM.md` §2).
+One system for every catalog-to-vault journey. Engine: the browser View Transitions API driven by **React's `<ViewTransition>` component** (React ≥ 19.3). Motion values come from design tokens (`DESIGN_SYSTEM.md` §2).
+
+Do **not** use React Router's `viewTransition` option, `useViewTransitionState` or `NavLink` `isTransitioning`. They are deprecated since React Router 8.5.0, and enabling both mechanisms interrupts animations. React Router already wraps navigations in `startTransition`, which is what activates `<ViewTransition>`; never set `useTransitions={false}` on the router and never `flushSync` a navigation. Implementer: read React's `<ViewTransition>` and `addTransitionType` docs before Phase 3.
 
 ### 8.1 Parts
 
 | Part | Role |
 |---|---|
+| `RootLayout` | Wraps `<Outlet />` in one persistent `<ViewTransition>` boundary (never keyed by location) |
 | `VaultLink` | The only way to link to a piece. Renders `<a href>`; on activation calls the director. Modified clicks (ctrl/cmd/middle) behave as normal links |
-| `transition-director.ts` | `routeToVault({ product, originEl, navigate })`. Holds the in-flight lock |
-| `styles/transitions.css` | `::view-transition-*` rules keyed by `html[data-vt-tier]` |
+| `transition-director.ts` | `routeToVault({ product, originEl, navigate })`. Holds the in-flight lock. Navigates inside `startTransition(() => { addTransitionType(\`ascent-${tier}\`); navigate(to); })` |
+| Shared media | Card media and the vault's stage media are each wrapped in `<ViewTransition name={\`piece-${id}\`}>` so React morphs one into the other |
+| `styles/transitions.css` | `::view-transition-*` rules per tier, selected with `:active-view-transition-type(ascent-<tier>)` |
 | `VaultThreshold` | Plate inside each vault: emblem, vault name, elevation. Plays on entry |
 
 ### 8.2 Sequence
 
 | Phase | What happens | Owner |
 |---|---|---|
-| 0 Select | Click or Enter on a card. Director reads `product.tier`, checks access, builds the destination, sets `html[data-vt-tier]`, gives the card's media `view-transition-name: piece-media`, starts preloading the vault chunk and the piece's lead image. Emits `vault_route_start` | director |
+| 0 Select | Click or Enter on a card. Director reads `product.tier`, checks access, builds the destination, starts preloading the vault chunk and the piece's lead image. Emits `vault_route_start` | director |
 | 1 Lift | The chosen card holds; the other cards recede (CSS on `[data-routing]`). Ends when preload settles or after 600 ms, whichever comes first | CSS |
-| 2 Ascent | `navigate(to, { viewTransition: true })`. Old page leaves downward. New page is uncovered by a ridge-line `clip-path` rising from the bottom edge. `piece-media` morphs from the card to the vault's stage position | CSS |
+| 2 Ascent | Navigate with transition type `ascent-<tier>` (§8.1). Old page leaves downward. New page is uncovered by a ridge-line `clip-path` rising from the bottom edge. `piece-<id>` morphs from the card to the vault's stage position | CSS |
 | 3 Threshold | `VaultThreshold` shows vault name and elevation in that vault's display face, holds for `--dur-threshold`, then clears | component |
 | 4 Settle | Vault content enters with the vault's own stagger. Focus moves to the vault `<h1>`. Live region announces "Entered Luxury Vault. Annapurna Parka." Emits `vault_route_complete` | VaultLayout |
 
@@ -291,7 +295,7 @@ Per-tier timing is defined by tokens: Executive is short and linear, Elite is lo
 - **Elite, locked:** no media morph (the piece is sealed). The ascent ends at the gate and the progress bar is the first element to resolve.
 - **Entry by nav or direct URL:** no phases 0–2. Threshold plays in its short form.
 - **Second click during a transition:** ignored while the lock is held.
-- **Back/forward during a transition:** call `skipTransition()` and let the navigation proceed.
+- **Back/forward:** React skips view transitions for `popstate` updates, so Back/Forward navigate without the ascent. The destination vault still plays its short threshold. Accepted limitation.
 - **Chunk fails to load:** navigate without a transition; the route's error element handles the rest.
 - **No View Transitions support:** plain navigation, then phases 3–4. No polyfill.
 

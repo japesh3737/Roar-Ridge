@@ -7,8 +7,8 @@ The app lives in `wardrobe/`. Docs live in `docs/`. Work is done in six phases: 
 ## Stack
 
 - Vite 8, React 19, TypeScript, Tailwind 4 (utilities bound to CSS custom-property tokens)
-- React Router 7 (data mode, lazy vault routes)
-- View Transitions API for catalog-to-vault transitions
+- React Router 8 (data mode, lazy vault routes; `RouterProvider` from `react-router/dom`)
+- React's `<ViewTransition>` for catalog-to-vault transitions. Never React Router's deprecated `viewTransition` option
 - GSAP + ScrollTrigger for scroll scenes; three.js lazy, Luxury vault only
 - Vitest for domain logic; oxlint
 - No state library. No SCSS. No backend: `src/services/api.ts` is a mock behind an interface

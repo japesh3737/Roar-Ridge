@@ -121,7 +121,7 @@ Browser: tab through the catalog (focus ring on each card, Enter navigates); tog
 
 **Tasks**
 
-1. `transition-director.ts`: `routeToVault`, lock, preload, `data-vt-tier`, `view-transition-name` on origin media, fallbacks (§8.3), analytics calls (stub `track` to `console.debug` in dev).
+1. `transition-director.ts`: `routeToVault`, lock, preload, `addTransitionType("ascent-<tier>")` inside `startTransition`, shared `<ViewTransition name>` on card and stage media, persistent `<ViewTransition>` around the outlet in `RootLayout`, fallbacks (§8.3), analytics calls (stub `track` to `console.debug` in dev).
 2. `VaultLink`: plain activation → director; modified clicks untouched. Preload chunk on `pointerenter`/`focusin`.
 3. `styles/transitions.css`: per-tier `::view-transition-*` rules from tokens; lift state; reduced-motion block.
 4. `VaultThreshold` and `VaultLayout` (data attribute, focus to `<h1>`, live region, head tags).
