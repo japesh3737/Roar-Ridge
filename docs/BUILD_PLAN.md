@@ -49,12 +49,14 @@ npm run build
 
 **Acceptance criteria**
 
-- `/`, `/vault/executive`, `/vault/premium`, `/vault/luxury`, `/vault/elite`, `/bag` each render; `/vault/bogus` shows NotFound.
-- `/piece/<luxury id>` lands on `/vault/luxury?piece=<id>`.
-- Browser Back from a vault returns to the landing page.
-- Price thresholds appear only in `src/config/tiers.json`.
-- Tier engine tests cover: both sides of each boundary, override, invalid configs, currency mismatch.
-- No landing-page control changes the bag count.
+Status 2026-12-14: verified by `src/app/routes.test.tsx` (server-renders each route through the real loaders), greps and build. The browser extension was not connected, so nothing was checked visually.
+
+- [x] `/`, `/vault/executive`, `/vault/premium`, `/vault/luxury`, `/vault/elite`, `/bag` each render; `/vault/bogus` shows NotFound.
+- [x] `/piece/<luxury id>` lands on `/vault/luxury?piece=<id>`.
+- [ ] Browser Back from a vault returns to the landing page. *(Not verified: needs a browser. Uses standard history navigation; check manually.)*
+- [x] Price thresholds appear only in `src/config/tiers.json`.
+- [x] Tier engine tests cover: both sides of each boundary, override, invalid configs, currency mismatch.
+- [x] No landing-page control changes the bag count. *(Checked in rendered markup; the rail's click-to-inspect panel was not exercised interactively.)*
 
 **Verify**
 
@@ -67,6 +69,8 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8000/vault/luxury     
 ```
 
 Then in a browser: click three catalog cards of different tiers; confirm the URL changes and Back works.
+
+Note: with a second server bound to IPv4 `127.0.0.1:8000`, the `curl` above must use `localhost` and a client that prefers IPv6, or it hits the wrong server.
 
 ---
 

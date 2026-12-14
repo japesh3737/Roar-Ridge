@@ -123,7 +123,10 @@ wardrobe/
   src/
     main.tsx
     app/
-      router.tsx                 # route table, lazy vault chunks
+      router.tsx                 # createBrowserRouter(routes)
+      routes.tsx                 # route table + loaders (importable by tests)
+      routes.test.tsx            # server-renders every route via the static handler
+      root-context.ts            # outlet context (bag count) until BagProvider, Phase 3
       RootLayout.tsx             # header, announcement, outlet, live region
       providers.tsx              # BagProvider, UnlockProvider
     config/
@@ -134,6 +137,7 @@ wardrobe/
     domain/
       types.ts                   # Product, Tier, Vault, UnlockState ...
       tier-engine.ts  tier-engine.test.ts
+      money.ts  money.test.ts     # formatMoney (minor units)
       unlock-engine.ts  unlock-engine.test.ts
     services/
       api.ts                     # CommerceApi interface + mock implementation
