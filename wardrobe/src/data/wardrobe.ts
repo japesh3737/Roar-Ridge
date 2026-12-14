@@ -1,6 +1,6 @@
-import type { ClothWork } from "@/components/ui/cloth-works-gallery";
-import type { RailGarment } from "@/components/ui/product-rail-gallery";
-import type { RunwayLook } from "@/components/ui/runway-lookbook";
+import type { ClothWork } from "@/routes/vault/luxury/ClothCarousel";
+import type { RailGarment } from "@/routes/landing/ClothingRail";
+import type { RunwayLook } from "@/routes/vault/premium/Lookbook";
 
 export const POPULAR_BRANDS = [
   "ROAR & RIDGE",

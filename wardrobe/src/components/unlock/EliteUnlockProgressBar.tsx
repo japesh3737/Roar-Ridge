@@ -1,5 +1,5 @@
 import { Check, Lock, Sparkles, Unlock } from "lucide-react";
-import { SnowLeopardEmblem } from "@/components/ui/brand-emblem";
+import { SnowLeopardEmblem } from "@/components/brand/SnowLeopardEmblem";
 
 export interface UnlockMilestone {
   percentage: number;

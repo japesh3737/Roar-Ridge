@@ -1,14 +1,15 @@
 import * as React from "react";
 import { ShoppingBag, Sparkles } from "lucide-react";
-import FolioFoldMenu, { type FoldLink } from "@/components/ui/folio-fold-menu";
-import { EditorialAnnouncementBar, SnowLeopardEmblem } from "@/components/ui/brand-emblem";
-import HeroScrollFrames from "@/components/ui/hero-scroll-frames";
-import ClothingRailHero from "@/components/ui/product-rail-gallery";
-import CatalogStream from "@/components/ui/catalog-stream";
-import VaultChambers from "@/components/ui/vault-chambers";
-import VaultTransitionOverlay from "@/components/ui/vault-transition-overlay";
-import ClothWorksGallery from "@/components/ui/cloth-works-gallery";
-import RunwayLookbook from "@/components/ui/runway-lookbook";
+import FolioFoldMenu, { type FoldLink } from "@/components/shell/FolioFoldMenu";
+import { SnowLeopardEmblem } from "@/components/brand/SnowLeopardEmblem";
+import { EditorialAnnouncementBar } from "@/components/shell/AnnouncementBar";
+import HeroScrollFrames from "@/routes/landing/HeroScrollFrames";
+import ClothingRailHero from "@/routes/landing/ClothingRail";
+import CatalogStream from "@/components/catalog/CatalogStream";
+import VaultChambers from "@/routes/vault/VaultChambers";
+import VaultTransitionOverlay from "@/components/transition/VaultTransitionOverlay";
+import ClothWorksGallery from "@/routes/vault/luxury/ClothCarousel";
+import RunwayLookbook from "@/routes/vault/premium/Lookbook";
 import { EDITORIAL_WORKS, POPULAR_BRANDS, RUNWAY_LOOKS, WARDROBE_ITEMS } from "@/data/wardrobe";
 import { evaluateVaultTier, type CatalogGarment, type VaultTierId } from "@/data/vaults";
 

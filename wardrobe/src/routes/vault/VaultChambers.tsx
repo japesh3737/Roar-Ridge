@@ -10,10 +10,10 @@ import {
   ShoppingBag,
   X,
 } from "lucide-react";
-import { SnowLeopardEmblem } from "@/components/ui/brand-emblem";
+import { SnowLeopardEmblem } from "@/components/brand/SnowLeopardEmblem";
 import EliteUnlockProgressBar, {
   type UnlockVisualState,
-} from "@/components/ui/elite-unlock-progress-bar";
+} from "@/components/unlock/EliteUnlockProgressBar";
 import {
   CATALOG_STREAM_ITEMS,
   VAULT_META,

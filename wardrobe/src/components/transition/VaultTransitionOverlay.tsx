@@ -1,4 +1,4 @@
-import { SnowLeopardEmblem } from "@/components/ui/brand-emblem";
+import { SnowLeopardEmblem } from "@/components/brand/SnowLeopardEmblem";
 import { VAULT_META, type CatalogGarment, type VaultTierId } from "@/data/vaults";
 
 export interface VaultTransitionOverlayProps {
