@@ -32,7 +32,7 @@ describe("route map (ARCHITECTURE §4)", () => {
     const { status, html } = await visit("/");
     expect(status).toBe(200);
     expect(html).toContain('id="catalog"');
-    expect(html).toContain("Opens the Luxury Vault");
+    expect(html).toMatch(/Luxury Vault(?:<!-- -->)? · (?:<!-- -->)?5,800 m/);
   });
 
   it("renders the bag stub", async () => {
@@ -78,5 +78,54 @@ describe("landing page has no bag actions (BUILD_PLAN Phase 1)", () => {
     expect(html).not.toMatch(/\b(to bag|shop the look|direct add|acquire|reserve|claim)\b/i);
     expect(html).toMatch(/<a[^>]+href="\/bag"[^>]*>/);
     expect(html).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*Bag \(/s);
+  });
+});
+
+describe("landing page (BUILD_PLAN Phase 2)", () => {
+  const sectionOrder = (html: string) =>
+    [...html.matchAll(/<section[^>]*(?:aria-label="([^"]+)"|id="([^"]+)")/g)].map((m) => m[1] ?? m[2]);
+
+  it("orders announcement bar, hero, teaser, catalog and nothing else", async () => {
+    const { html } = await visit("/");
+    expect(sectionOrder(html)).toEqual(["Announcements", "hero", "Curated pieces", "catalog"]);
+  });
+
+  it("makes the wordmark the only <h1>", async () => {
+    const { html } = await visit("/");
+    expect(html.match(/<h1\b/g)).toHaveLength(1);
+    expect(html).toMatch(/<h1[^>]*class="wordmark[^"]*"[^>]*>.*Roar &amp; Ridge.*<\/h1>/s);
+  });
+
+  it("renders every catalog and teaser card as a link into a vault", async () => {
+    const { html } = await visit("/");
+    const catalog = html.slice(html.indexOf('id="catalog"'));
+    const teaser = html.slice(html.indexOf('aria-label="Curated pieces"'), html.indexOf('id="catalog"'));
+    const cards = [...catalog.matchAll(/<a\s[^>]*class="card[^"]*"[^>]*>/g)].map((m) => m[0]);
+    const hangers = [...teaser.matchAll(/<a\s[^>]*data-garment[^>]*>/g)].map((m) => m[0]);
+    expect(cards.length).toBeGreaterThanOrEqual(16);
+    expect(hangers.length).toBeGreaterThanOrEqual(3);
+    for (const a of [...cards, ...hangers]) expect(a).toMatch(/href="\/vault\//);
+    expect(html).not.toMatch(/role="button"/);
+  });
+
+  it("seals Elite cards: no name, price or image of an Elite piece in the page", async () => {
+    const { html } = await visit("/");
+    expect(html.match(/data-sealed/g)?.length).toBeGreaterThanOrEqual(3);
+    for (const secret of ["Cashmere Monolith", "Summit Carbon", "Ghost Knit", "$6,800", "$5,400", "$480"]) {
+      expect(html).not.toContain(secret);
+    }
+    expect(html).toContain('href="/vault/elite?piece=sa-prototype-001"');
+  });
+
+  it("uses at least three card footprints", async () => {
+    const { html } = await visit("/");
+    expect(new Set([...html.matchAll(/data-rhythm="(\w+)"/g)].map((m) => m[1])).size).toBeGreaterThanOrEqual(3);
+  });
+
+  it("filters the catalog by ?category=", async () => {
+    const { html } = await visit("/?category=accessories");
+    const catalog = html.slice(html.indexOf('id="catalog"'));
+    expect(catalog).toContain("Storm Cap");
+    expect(catalog).not.toContain("Khangri");
   });
 });

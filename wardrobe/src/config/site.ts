@@ -3,7 +3,7 @@ export const SITE = {
   title: "Roar & Ridge",
   nav: [
     { label: "Film", href: "/#hero" },
-    { label: "Wardrobe", href: "/#rail" },
+    { label: "Wardrobe", href: "/#teaser" },
     { label: "Catalog", href: "/#catalog" },
     { label: "Vaults", href: "/vault/executive" },
   ],

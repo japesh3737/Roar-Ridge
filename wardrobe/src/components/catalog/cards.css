@@ -1,0 +1,128 @@
+/* Catalog cards. Footprints differ by span, media ratio and type, never by colour (DESIGN_SYSTEM §4). */
+.card {
+  display: block;
+  height: 100%;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.card-body {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  border: var(--border-hair) solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface-raised);
+  transition: border-color var(--dur-swift) var(--ease-standard);
+}
+
+.card:hover .card-body {
+  border-color: var(--line-strong);
+}
+
+.card-media {
+  transition: transform var(--dur-slow) var(--ease-standard);
+}
+
+.card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 20px 20px;
+}
+
+.card-line {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.card-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  font-size: 1.375rem;
+  line-height: 1.1;
+}
+
+.card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+}
+
+.card-facts dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.card-facts dd {
+  margin: 0;
+}
+
+.card-altitude {
+  margin: auto 0 0;
+  padding-top: 12px;
+  border-top: var(--border-hair) solid var(--line);
+  color: var(--ink-muted);
+}
+
+/* Oversized: lookbook card, large display name. */
+.card-body[data-rhythm="oversized"] .card-name {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+/* Technical: ruled data rows in the data face. */
+.card-body[data-rhythm="technical"] .card-name {
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  letter-spacing: 0;
+}
+
+.card-body[data-rhythm="technical"] .card-facts {
+  flex-direction: column;
+  border-top: var(--border-hair) solid var(--line);
+}
+
+.card-body[data-rhythm="technical"] .card-facts > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: var(--border-hair) solid var(--line);
+}
+
+.card-body[data-rhythm="technical"] .card-facts dt {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  font-family: var(--font-data);
+  font-size: var(--label-size);
+  color: var(--ink-muted);
+}
+
+/* Editorial: offset downward for rhythm on wide screens. */
+@media (min-width: 768px) {
+  .card-body[data-rhythm="editorial"] {
+    margin-top: calc(var(--rhythm-stack) * 2);
+  }
+}
+
+/* Sealed: doubled frame instead of colour. */
+.card-body[data-sealed] {
+  outline: var(--border-hair) solid var(--line-strong);
+  outline-offset: -6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover .card-media {
+    transform: scale(1.015);
+  }
+}

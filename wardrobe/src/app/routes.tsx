@@ -9,6 +9,12 @@ import NotFound, { RouteError } from "@/routes/NotFound";
 import VaultRoute from "@/routes/vault/VaultRoute";
 import { ApiError, api } from "@/services/api";
 
+async function rootLoader() {
+  // The bar is optional: a failed fetch must not take the shell down.
+  const announcements = await api.getAnnouncements().catch(() => []);
+  return { announcements: announcements.filter((a) => a.audience === "all") };
+}
+
 async function landingLoader() {
   const { items } = await api.getCatalog();
   return { entries: items };
@@ -44,7 +50,8 @@ async function pieceLoader({ params }: LoaderFunctionArgs) {
 export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
-    hydrateFallbackElement: <div className="min-h-screen bg-background" />,
+    loader: rootLoader,
+    hydrateFallbackElement: <div className="min-h-screen bg-surface" />,
     children: [
       {
         errorElement: <RouteError />,

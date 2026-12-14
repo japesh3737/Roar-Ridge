@@ -1,64 +1,62 @@
 import * as React from "react";
-import { useLoaderData, useNavigate } from "react-router";
+import { useLoaderData, useNavigate, useSearchParams } from "react-router";
+import { CATEGORIES } from "@/components/catalog/categories";
 import CatalogStream from "@/components/catalog/CatalogStream";
+import { VaultRouteContext } from "@/components/transition/vault-route";
 import VaultTransitionOverlay from "@/components/transition/VaultTransitionOverlay";
 import { vaultHref } from "@/config/vaults";
-import railJson from "@/data/rail.json";
-import { formatMoney } from "@/domain/money";
-import { isSealed, type CatalogEntry, type ProductSummary } from "@/domain/types";
-import ClothingRailHero, { type GarmentKind, type RailGarment } from "@/routes/landing/ClothingRail";
-import HeroScrollFrames from "@/routes/landing/HeroScrollFrames";
-
-type RailSwatch = { productId: string; kind: GarmentKind; color: string; trim: string };
+import { isSealed, type CatalogEntry, type Category, type ProductSummary } from "@/domain/types";
+import { Hero } from "@/routes/landing/Hero";
 
 // shortcut: the legacy overlay's fixed hold before navigating; replaced by the transition director in Phase 3.
 const OVERLAY_HOLD_MS = 900;
 
+const isCategory = (v: string | null): v is Category => CATEGORIES.some((c) => c.id === v);
+
+/** Landing (brief §2): announcement bar (in RootLayout) → hero with teaser → catalog stream. Nothing else. */
 export default function LandingPage() {
   const { entries } = useLoaderData() as { entries: CatalogEntry[] };
   const navigate = useNavigate();
-  const [routing, setRouting] = React.useState<ProductSummary | null>(null);
+  const [params, setParams] = useSearchParams();
+  const [routing, setRouting] = React.useState<CatalogEntry | null>(null);
   const timer = React.useRef<number | undefined>(undefined);
 
   React.useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const products = React.useMemo(() => entries.filter((e): e is ProductSummary => !isSealed(e)), [entries]);
+  const raw = params.get("category");
+  const category = isCategory(raw) ? raw : undefined;
+  const shown = React.useMemo(() => (category ? entries.filter((e) => e.category === category) : entries), [entries, category]);
+  const teaser = React.useMemo(
+    () => entries.filter((e): e is ProductSummary => !isSealed(e) && e.marquee === true),
+    [entries],
+  );
 
-  const railItems = React.useMemo<RailGarment[]>(() => {
-    const byId = new Map(products.map((p) => [p.id, p]));
-    return (railJson as RailSwatch[]).flatMap(({ productId, ...swatch }) => {
-      const p = byId.get(productId);
-      return p
-        ? [{ id: p.id, name: p.name, tag: formatMoney(p.price), details: [p.line, p.edition.label], ...swatch }]
-        : [];
-    });
-  }, [products]);
+  const route = React.useCallback(
+    (entry: CatalogEntry) => {
+      if (timer.current !== undefined) return; // a transition is already in flight
+      setRouting(entry);
+      timer.current = window.setTimeout(() => navigate(vaultHref(entry.tier, entry.id)), OVERLAY_HOLD_MS);
+    },
+    [navigate],
+  );
 
-  const handleRouteToVault = (entry: ProductSummary) => {
-    if (routing) return; // a transition is already in flight
-    setRouting(entry);
-    timer.current = window.setTimeout(() => navigate(vaultHref(entry.tier, entry.id)), OVERLAY_HOLD_MS);
-  };
+  const setCategory = (next: Category | undefined) =>
+    setParams(
+      (p) => {
+        if (next) p.set("category", next);
+        else p.delete("category");
+        return p;
+      },
+      { replace: true, preventScrollReset: true },
+    );
 
   return (
-    <>
-      <title>Roar &amp; Ridge</title>
-      <HeroScrollFrames />
-
-      <section id="rail">
-        <ClothingRailHero
-          items={railItems}
-          hanger="wood"
-          autoplay
-          eyebrow="Curated capsule"
-          heading="Brush the rail. Lift any piece."
-          caption="Hover or drag a hanger to turn it forward."
-        />
-      </section>
-
-      <CatalogStream entries={products} onRouteToVault={handleRouteToVault} />
-
-      <VaultTransitionOverlay garment={routing} targetTier={routing?.tier ?? null} active={routing !== null} />
-    </>
+    <VaultRouteContext value={route}>
+      <title>Roar &amp; Ridge · Himalayan streetwear</title>
+      <meta name="description" content="Roar & Ridge: luxury streetwear from the foothills to the summit. Choose a piece and ascend to its vault." />
+      <Hero teaser={teaser} />
+      <CatalogStream entries={shown} category={category} onCategoryChange={setCategory} />
+      <VaultTransitionOverlay entry={routing} />
+    </VaultRouteContext>
   );
 }

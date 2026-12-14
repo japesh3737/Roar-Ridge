@@ -1,12 +1,13 @@
 import * as React from "react";
-import { createPortal } from "react-dom";
 
 export type GarmentKind = "tee" | "knit" | "hoodie" | "shirt" | "jacket" | "coat";
 
 export interface RailGarment {
   id: string;
-  /** Accessible name, caption and detail title. */
+  /** Accessible name and caption. */
   name: string;
+  /** Where the hanger links: the piece's vault. */
+  href: string;
   description?: string;
   /** Built-in illustration, used when no image is supplied. */
   kind?: GarmentKind;
@@ -22,14 +23,9 @@ export interface RailGarment {
   sideImage?: string;
   /** Short hang-tag text such as a price or a size. */
   tag?: string;
-  /** Short facts listed in the detail view. */
-  details?: string[];
 }
 
 export interface ClothingRailHeroLabels {
-  front: string;
-  back: string;
-  close: string;
   show: string;
 }
 
@@ -48,7 +44,8 @@ export interface ClothingRailHeroProps extends React.ComponentProps<"section"> {
   /** Drawn hanger. Use "none" when your photos already include a hanger with its hook at the top. */
   hanger?: "wood" | "matte" | "none";
   labels?: ClothingRailHeroLabels;
-  onOpenChange?: (index: number | null) => void;
+  /** A hanger was activated (tap, click or Enter) without a drag. Call preventDefault to take over the link. */
+  onActivate?: (index: number, event: React.MouseEvent<HTMLAnchorElement>) => void;
   onActiveChange?: (index: number | null) => void;
 }
 
@@ -63,7 +60,7 @@ const GAP = 0.035;
 const MAX_H = 400;
 const MIN_WIDE_H = 200;
 const CAROUSEL_H = 340;
-const DEFAULT_LABELS: ClothingRailHeroLabels = { front: "Front", back: "Back", close: "Close", show: "Show" };
+const DEFAULT_LABELS: ClothingRailHeroLabels = { show: "Show" };
 
 type Tone = { d: string; t: number };
 type Art = {
@@ -260,7 +257,7 @@ function silhouetteMask(kind: GarmentKind, side: "front" | "back") {
 function mix(color: string, amount: number) {
   if (amount === 0) return color;
   const keep = Math.round((1 - Math.min(1, Math.abs(amount))) * 1000) / 10;
-  return `color-mix(in oklab, ${color} ${keep}%, ${amount > 0 ? "white" : "black"})`;
+  return `color-mix(in oklab, ${color} ${keep}%, ${amount > 0 ? "var(--shade-light)" : "var(--shade-dark)"})`;
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -283,25 +280,25 @@ function Defs({ uid }: { uid: string }) {
           </clipPath>
         )))}
         <linearGradient id={`${uid}-volume`} x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="black" stopOpacity="0.34" />
-          <stop offset="0.16" stopColor="black" stopOpacity="0.1" />
-          <stop offset="0.42" stopColor="white" stopOpacity="0.07" />
-          <stop offset="0.58" stopColor="white" stopOpacity="0.04" />
-          <stop offset="0.84" stopColor="black" stopOpacity="0.12" />
-          <stop offset="1" stopColor="black" stopOpacity="0.38" />
+          <stop offset="0" stopColor="var(--shade-dark)" stopOpacity="0.34" />
+          <stop offset="0.16" stopColor="var(--shade-dark)" stopOpacity="0.1" />
+          <stop offset="0.42" stopColor="var(--shade-light)" stopOpacity="0.07" />
+          <stop offset="0.58" stopColor="var(--shade-light)" stopOpacity="0.04" />
+          <stop offset="0.84" stopColor="var(--shade-dark)" stopOpacity="0.12" />
+          <stop offset="1" stopColor="var(--shade-dark)" stopOpacity="0.38" />
         </linearGradient>
         <linearGradient id={`${uid}-drape`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="white" stopOpacity="0.16" />
-          <stop offset="0.22" stopColor="white" stopOpacity="0" />
-          <stop offset="0.75" stopColor="black" stopOpacity="0.04" />
-          <stop offset="1" stopColor="black" stopOpacity="0.2" />
+          <stop offset="0" stopColor="var(--shade-light)" stopOpacity="0.16" />
+          <stop offset="0.22" stopColor="var(--shade-light)" stopOpacity="0" />
+          <stop offset="0.75" stopColor="var(--shade-dark)" stopOpacity="0.04" />
+          <stop offset="1" stopColor="var(--shade-dark)" stopOpacity="0.2" />
         </linearGradient>
         <linearGradient id={`${uid}-sidevol`} gradientUnits="userSpaceOnUse" x1="80" x2="120" y1="0" y2="0">
-          <stop offset="0" stopColor="white" stopOpacity="0.14" />
-          <stop offset="0.28" stopColor="white" stopOpacity="0.04" />
-          <stop offset="0.7" stopColor="black" stopOpacity="0.08" />
-          <stop offset="0.95" stopColor="black" stopOpacity="0.3" />
-          <stop offset="1" stopColor="black" stopOpacity="0.18" />
+          <stop offset="0" stopColor="var(--shade-light)" stopOpacity="0.14" />
+          <stop offset="0.28" stopColor="var(--shade-light)" stopOpacity="0.04" />
+          <stop offset="0.7" stopColor="var(--shade-dark)" stopOpacity="0.08" />
+          <stop offset="0.95" stopColor="var(--shade-dark)" stopOpacity="0.3" />
+          <stop offset="1" stopColor="var(--shade-dark)" stopOpacity="0.18" />
         </linearGradient>
         <filter id={`${uid}-cloth`} x="-12%" y="-4%" width="124%" height="108%">
           <feTurbulence type="fractalNoise" baseFrequency="0.016 0.028" numOctaves="2" seed="3" result="n" />
@@ -314,28 +311,28 @@ function Defs({ uid }: { uid: string }) {
           </React.Fragment>
         ))}
         <linearGradient id={`${uid}-wood`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="color-mix(in oklab, sienna 55%, white)" />
-          <stop offset="0.45" stopColor="color-mix(in oklab, sienna 80%, black)" />
-          <stop offset="1" stopColor="color-mix(in oklab, sienna 45%, black)" />
+          <stop offset="0" stopColor="color-mix(in oklab, var(--material-wood) 55%, var(--shade-light))" />
+          <stop offset="0.45" stopColor="color-mix(in oklab, var(--material-wood) 80%, var(--shade-dark))" />
+          <stop offset="1" stopColor="color-mix(in oklab, var(--material-wood) 45%, var(--shade-dark))" />
         </linearGradient>
         <linearGradient id={`${uid}-woodgrain`} gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="0" x2="11" y1="0" y2="0.6">
-          <stop offset="0" stopColor="black" stopOpacity="0" />
-          <stop offset="0.45" stopColor="black" stopOpacity="0.16" />
-          <stop offset="0.6" stopColor="white" stopOpacity="0.08" />
-          <stop offset="1" stopColor="black" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--shade-dark)" stopOpacity="0" />
+          <stop offset="0.45" stopColor="var(--shade-dark)" stopOpacity="0.16" />
+          <stop offset="0.6" stopColor="var(--shade-light)" stopOpacity="0.08" />
+          <stop offset="1" stopColor="var(--shade-dark)" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={`${uid}-chrome`} gradientUnits="userSpaceOnUse" x1="98.5" x2="101.7" y1="0" y2="0">
-          <stop offset="0" stopColor="color-mix(in oklab, white 45%, gray)" />
-          <stop offset="0.35" stopColor="white" />
-          <stop offset="0.78" stopColor="color-mix(in oklab, gray 65%, black)" />
-          <stop offset="1" stopColor="color-mix(in oklab, gray 75%, white)" />
+          <stop offset="0" stopColor="color-mix(in oklab, var(--shade-light) 45%, var(--material-chrome))" />
+          <stop offset="0.35" stopColor="var(--shade-light)" />
+          <stop offset="0.78" stopColor="color-mix(in oklab, var(--material-chrome) 65%, var(--shade-dark))" />
+          <stop offset="1" stopColor="color-mix(in oklab, var(--material-chrome) 75%, var(--shade-light))" />
         </linearGradient>
         <pattern id={`${uid}-rib`} width="2.6" height="8" patternUnits="userSpaceOnUse">
-          <rect width="1.1" height="8" fill="black" fillOpacity="0.2" />
-          <rect x="1.3" width="0.7" height="8" fill="white" fillOpacity="0.08" />
+          <rect width="1.1" height="8" fill="var(--shade-dark)" fillOpacity="0.2" />
+          <rect x="1.3" width="0.7" height="8" fill="var(--shade-light)" fillOpacity="0.08" />
         </pattern>
         <pattern id={`${uid}-knit`} width="5" height="4" patternUnits="userSpaceOnUse">
-          <path d="M0,0 L2.5,4 L5,0" fill="none" stroke="black" strokeOpacity="0.09" strokeWidth="0.7" />
+          <path d="M0,0 L2.5,4 L5,0" fill="none" stroke="var(--shade-dark)" strokeOpacity="0.09" strokeWidth="0.7" />
         </pattern>
         <filter id={`${uid}-grain`} x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" />
@@ -360,12 +357,12 @@ const BAR_HI = "M40,54.5 Q71,35.5 100,33.5 Q129,35.5 160,54.5";
 function Hook({ uid }: { uid: string }) {
   return (
     <>
-      <path d={HOOK} fill="none" stroke="black" strokeOpacity="0.28" strokeWidth="3.4" strokeLinecap="round" transform="translate(0.9 1.1)" />
+      <path d={HOOK} fill="none" stroke="var(--shade-dark)" strokeOpacity="0.28" strokeWidth="3.4" strokeLinecap="round" transform="translate(0.9 1.1)" />
       <path d={HOOK} fill="none" stroke={`url(#${uid}-chrome)`} strokeWidth="2.6" strokeLinecap="round" />
-      <path d={HOOK_HI} fill="none" stroke="white" strokeOpacity="0.6" strokeWidth="0.6" strokeLinecap="round" />
-      <ellipse cx="105.9" cy="0.6" rx="1.9" ry="0.9" fill="black" fillOpacity="0.4" />
+      <path d={HOOK_HI} fill="none" stroke="var(--shade-light)" strokeOpacity="0.6" strokeWidth="0.6" strokeLinecap="round" />
+      <ellipse cx="105.9" cy="0.6" rx="1.9" ry="0.9" fill="var(--shade-dark)" fillOpacity="0.4" />
       <rect x="96" y="27" width="8" height="9" rx="2" fill={`url(#${uid}-chrome)`} />
-      <rect x="97.2" y="28.2" width="2" height="6.6" rx="1" fill="white" fillOpacity="0.5" />
+      <rect x="97.2" y="28.2" width="2" height="6.6" rx="1" fill="var(--shade-light)" fillOpacity="0.5" />
     </>
   );
 }
@@ -374,16 +371,16 @@ function Hanger({ uid, side, kind, material }: { uid: string; side: "front" | "b
   const art = kind ? artFor(kind, side) : null;
   const bar = material === "wood" ? `url(#${uid}-wood)` : "currentColor";
   return (
-    <svg aria-hidden="true" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMin meet" className={`absolute inset-0 size-full overflow-visible ${material === "matte" ? "text-foreground/85" : ""}`}>
+    <svg aria-hidden="true" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMin meet" className={`absolute inset-0 size-full overflow-visible ${material === "matte" ? "text-ink/85" : ""}`}>
       {art?.hood && <path d={art.hood} fill="var(--garment-color)" />}
-      {art?.hood && <path d={art.hood} fill="black" fillOpacity="0.22" />}
+      {art?.hood && <path d={art.hood} fill="var(--shade-dark)" fillOpacity="0.22" />}
       {art?.under && <path d={art.under} fill="var(--garment-under)" />}
       {material !== "none" && (
         <>
-          <path d={BAR} fill="none" stroke="black" strokeOpacity="0.25" strokeWidth="9.5" strokeLinecap="round" transform="translate(0.6 1.6)" />
+          <path d={BAR} fill="none" stroke="var(--shade-dark)" strokeOpacity="0.25" strokeWidth="9.5" strokeLinecap="round" transform="translate(0.6 1.6)" />
           <path d={BAR} fill="none" stroke={bar} strokeWidth="8.5" strokeLinecap="round" />
           {material === "wood" && <path d={BAR} fill="none" stroke={`url(#${uid}-woodgrain)`} strokeWidth="8.5" strokeLinecap="round" />}
-          <path d={BAR_HI} fill="none" stroke="white" strokeOpacity={material === "wood" ? 0.3 : 0.14} strokeWidth="1.1" strokeLinecap="round" />
+          <path d={BAR_HI} fill="none" stroke="var(--shade-light)" strokeOpacity={material === "wood" ? 0.3 : 0.14} strokeWidth="1.1" strokeLinecap="round" />
           <Hook uid={uid} />
         </>
       )}
@@ -395,9 +392,9 @@ function SideHanger({ uid, material }: { uid: string; material: "wood" | "matte"
   if (material === "none") return null;
   const bar = material === "wood" ? `url(#${uid}-wood)` : "currentColor";
   return (
-    <svg aria-hidden="true" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMin meet" className={`absolute inset-0 size-full overflow-visible ${material === "matte" ? "text-foreground/85" : ""}`}>
+    <svg aria-hidden="true" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMin meet" className={`absolute inset-0 size-full overflow-visible ${material === "matte" ? "text-ink/85" : ""}`}>
       <path d="M97.8,35 L102.2,35 L104.5,50 L95.5,50 Z" fill={bar} />
-      <path d="M98.6,36 L100,36 L100,49 L97.3,49 Z" fill="white" fillOpacity="0.22" />
+      <path d="M98.6,36 L100,36 L100,49 L97.3,49 Z" fill="var(--shade-light)" fillOpacity="0.22" />
       <Hook uid={uid} />
     </svg>
   );
@@ -417,16 +414,16 @@ function Fabric({ uid, kind, side, color, trim }: { uid: string; kind: GarmentKi
         {art.ribs.map((d) => <path key={d} d={d} fill={mix(trim, 0)} />)}
         {art.ribs.map((d) => <path key={`${d}-rib`} d={d} fill={`url(#${uid}-rib)`} />)}
         <g filter={`url(#${uid}-soft)`} fill="none" strokeLinecap="round">
-          {art.folds.map((d) => <path key={d} d={d} stroke="black" strokeOpacity="0.22" strokeWidth="4" />)}
-          {art.folds.map((d) => <path key={`${d}-hi`} d={d} stroke="white" strokeOpacity="0.1" strokeWidth="2" transform="translate(2.2 0)" />)}
-          {art.sleeves.map((d) => <path key={`${d}-edge`} d={d} stroke="black" strokeOpacity="0.2" strokeWidth="3" />)}
+          {art.folds.map((d) => <path key={d} d={d} stroke="var(--shade-dark)" strokeOpacity="0.22" strokeWidth="4" />)}
+          {art.folds.map((d) => <path key={`${d}-hi`} d={d} stroke="var(--shade-light)" strokeOpacity="0.1" strokeWidth="2" transform="translate(2.2 0)" />)}
+          {art.sleeves.map((d) => <path key={`${d}-edge`} d={d} stroke="var(--shade-dark)" strokeOpacity="0.2" strokeWidth="3" />)}
         </g>
         <rect width={VB_W} height={VB_H} fill={`url(#${uid}-volume)`} />
         <rect width={VB_W} height={VB_H} fill={`url(#${uid}-drape)`} />
         <rect width={VB_W} height={VB_H} filter={`url(#${uid}-grain)`} opacity="0.16" style={{ mixBlendMode: "multiply" }} />
       </g>
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        {art.seams.map((d) => <path key={d} d={d} stroke="black" strokeOpacity="0.22" strokeWidth="0.8" />)}
+        {art.seams.map((d) => <path key={d} d={d} stroke="var(--shade-dark)" strokeOpacity="0.22" strokeWidth="0.8" />)}
         {art.stitches.map((d) => <path key={d} d={d} stroke={mix(color, 0.35)} strokeOpacity="0.5" strokeWidth="0.6" strokeDasharray="1.6 1.4" />)}
         {art.cords?.map((d) => <path key={d} d={d} stroke={trim} strokeWidth="1.8" />)}
       </g>
@@ -437,7 +434,7 @@ function Fabric({ uid, kind, side, color, trim }: { uid: string; kind: GarmentKi
       {art.buttons?.map(([x, y]) => (
         <g key={`${x}-${y}`}>
           <circle cx={x} cy={y} r="2.6" fill={mix(trim, -0.15)} />
-          <circle cx={(x ?? 0) - 0.6} cy={(y ?? 0) - 0.7} r="0.9" fill="white" fillOpacity="0.45" />
+          <circle cx={(x ?? 0) - 0.6} cy={(y ?? 0) - 0.7} r="0.9" fill="var(--shade-light)" fillOpacity="0.45" />
         </g>
       ))}
     </svg>
@@ -453,20 +450,20 @@ function SideArt({ uid, kind, color, trim }: { uid: string; kind: GarmentKind; c
     <svg aria-hidden="true" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMin meet" className="absolute inset-0 size-full overflow-visible">
       <g filter={`url(#${uid}-cloth)`}>
         {hood && <path d={hood} fill={mix(color, -0.14)} />}
-        {hood && <path d={hood} fill="none" stroke="black" strokeOpacity="0.2" strokeWidth="1.2" />}
+        {hood && <path d={hood} fill="none" stroke="var(--shade-dark)" strokeOpacity="0.2" strokeWidth="1.2" />}
         <path d={body} fill={color} />
         <g clipPath={`url(#${uid}-sb-${kind})`}>
           {knitted && <rect width={VB_W} height={VB_H} fill={`url(#${uid}-knit)`} />}
           <g filter={soft} fill="none" strokeLinecap="round">
-            <path d={`M90,${cuff + 10} C87,150 92,190 88,${hem - 4}`} stroke="black" strokeOpacity="0.24" strokeWidth="2.6" />
-            <path d={`M92,${cuff + 10} C89,150 94,190 90,${hem - 4}`} stroke="white" strokeOpacity="0.14" strokeWidth="1.2" />
-            <path d={`M106,${cuff + 6} C109,140 104,186 108,${hem - 2}`} stroke="black" strokeOpacity="0.17" strokeWidth="2.2" />
-            <path d={`M107.6,${cuff + 6} C110.6,140 105.6,186 109.6,${hem - 2}`} stroke="white" strokeOpacity="0.1" strokeWidth="1" />
-            <path d={`M99,${cuff + 30} C97,170 101,205 98,${hem - 2}`} stroke="black" strokeOpacity="0.1" strokeWidth="2" />
-            <path d={`M112,${cuff + 40} C113,170 111,200 113,${hem - 10}`} stroke="black" strokeOpacity="0.12" strokeWidth="1.6" />
-            <path d={`M84,${cuff + 50} C86,160 85,200 86,${hem - 6}`} stroke="white" strokeOpacity="0.2" strokeWidth="1.4" />
-            <path d={`M80,${cuff + 6} C90,${cuff + 12} 110,${cuff + 12} 120,${cuff + 7}`} stroke="black" strokeOpacity="0.4" strokeWidth="6" />
-            <path d={`M84,${hem + 1} C92,${hem + 6} 108,${hem + 6} 116,${hem + 1}`} stroke="black" strokeOpacity="0.32" strokeWidth="6" />
+            <path d={`M90,${cuff + 10} C87,150 92,190 88,${hem - 4}`} stroke="var(--shade-dark)" strokeOpacity="0.24" strokeWidth="2.6" />
+            <path d={`M92,${cuff + 10} C89,150 94,190 90,${hem - 4}`} stroke="var(--shade-light)" strokeOpacity="0.14" strokeWidth="1.2" />
+            <path d={`M106,${cuff + 6} C109,140 104,186 108,${hem - 2}`} stroke="var(--shade-dark)" strokeOpacity="0.17" strokeWidth="2.2" />
+            <path d={`M107.6,${cuff + 6} C110.6,140 105.6,186 109.6,${hem - 2}`} stroke="var(--shade-light)" strokeOpacity="0.1" strokeWidth="1" />
+            <path d={`M99,${cuff + 30} C97,170 101,205 98,${hem - 2}`} stroke="var(--shade-dark)" strokeOpacity="0.1" strokeWidth="2" />
+            <path d={`M112,${cuff + 40} C113,170 111,200 113,${hem - 10}`} stroke="var(--shade-dark)" strokeOpacity="0.12" strokeWidth="1.6" />
+            <path d={`M84,${cuff + 50} C86,160 85,200 86,${hem - 6}`} stroke="var(--shade-light)" strokeOpacity="0.2" strokeWidth="1.4" />
+            <path d={`M80,${cuff + 6} C90,${cuff + 12} 110,${cuff + 12} 120,${cuff + 7}`} stroke="var(--shade-dark)" strokeOpacity="0.4" strokeWidth="6" />
+            <path d={`M84,${hem + 1} C92,${hem + 6} 108,${hem + 6} 116,${hem + 1}`} stroke="var(--shade-dark)" strokeOpacity="0.32" strokeWidth="6" />
           </g>
           <rect width={VB_W} height={VB_H} fill={`url(#${uid}-sidevol)`} />
           <rect width={VB_W} height={VB_H} fill={`url(#${uid}-drape)`} />
@@ -476,14 +473,14 @@ function SideArt({ uid, kind, color, trim }: { uid: string; kind: GarmentKind; c
         <g clipPath={`url(#${uid}-ss-${kind})`}>
           {knitted && <rect width={VB_W} height={VB_H} fill={`url(#${uid}-knit)`} />}
           <g filter={soft} fill="none" strokeLinecap="round">
-            <path d={`M91,62 C88,78 90,${cuff - 14} 91,${cuff}`} stroke="black" strokeOpacity="0.16" strokeWidth="2.6" />
-            <path d={`M92.6,62 C89.6,78 91.6,${cuff - 14} 92.6,${cuff}`} stroke="white" strokeOpacity="0.12" strokeWidth="1.1" />
-            <path d={`M109,58 C112,76 110,${cuff - 14} 109,${cuff}`} stroke="black" strokeOpacity="0.2" strokeWidth="2.6" />
-            <path d={`M86,72 C94,80 104,86 115,${cuff - 10}`} stroke="black" strokeOpacity="0.1" strokeWidth="2.4" />
-            <path d="M84,53 C92,49 108,49 116,53" stroke="black" strokeOpacity="0.24" strokeWidth="3.6" />
-            <path d={`M81,${cuff - 2} C92,${cuff + 4} 108,${cuff + 5} 119,${cuff + 2}`} stroke="black" strokeOpacity="0.34" strokeWidth="3.2" />
-            <path d={`M85,60 C84,80 85,${cuff - 20} 85,${cuff - 4}`} stroke="white" strokeOpacity="0.22" strokeWidth="1.4" />
-            <ellipse cx="94" cy="47.5" rx="6" ry="2.4" fill="white" fillOpacity="0.22" stroke="none" />
+            <path d={`M91,62 C88,78 90,${cuff - 14} 91,${cuff}`} stroke="var(--shade-dark)" strokeOpacity="0.16" strokeWidth="2.6" />
+            <path d={`M92.6,62 C89.6,78 91.6,${cuff - 14} 92.6,${cuff}`} stroke="var(--shade-light)" strokeOpacity="0.12" strokeWidth="1.1" />
+            <path d={`M109,58 C112,76 110,${cuff - 14} 109,${cuff}`} stroke="var(--shade-dark)" strokeOpacity="0.2" strokeWidth="2.6" />
+            <path d={`M86,72 C94,80 104,86 115,${cuff - 10}`} stroke="var(--shade-dark)" strokeOpacity="0.1" strokeWidth="2.4" />
+            <path d="M84,53 C92,49 108,49 116,53" stroke="var(--shade-dark)" strokeOpacity="0.24" strokeWidth="3.6" />
+            <path d={`M81,${cuff - 2} C92,${cuff + 4} 108,${cuff + 5} 119,${cuff + 2}`} stroke="var(--shade-dark)" strokeOpacity="0.34" strokeWidth="3.2" />
+            <path d={`M85,60 C84,80 85,${cuff - 20} 85,${cuff - 4}`} stroke="var(--shade-light)" strokeOpacity="0.22" strokeWidth="1.4" />
+            <ellipse cx="94" cy="47.5" rx="6" ry="2.4" fill="var(--shade-light)" fillOpacity="0.22" stroke="none" />
           </g>
           <rect width={VB_W} height={VB_H} fill={`url(#${uid}-sidevol)`} />
           <rect width={VB_W} height={VB_H} fill={`url(#${uid}-drape)`} />
@@ -494,7 +491,7 @@ function SideArt({ uid, kind, color, trim }: { uid: string; kind: GarmentKind; c
       </g>
       <ellipse cx="100" cy="46" rx="10" ry="3.2" fill={trim} />
       <ellipse cx="100" cy="46" rx="10" ry="3.2" fill={`url(#${uid}-rib)`} />
-      <ellipse cx="100" cy="46" rx="10" ry="3.2" fill="none" stroke="black" strokeOpacity="0.2" strokeWidth="0.6" />
+      <ellipse cx="100" cy="46" rx="10" ry="3.2" fill="none" stroke="var(--shade-dark)" strokeOpacity="0.2" strokeWidth="0.6" />
     </svg>
   );
 }
@@ -531,7 +528,7 @@ export function ClothingRailHero({
   interval = 2600,
   hanger = "wood",
   labels = DEFAULT_LABELS,
-  onOpenChange,
+  onActivate,
   onActiveChange,
   className,
   ...rest
@@ -539,7 +536,7 @@ export function ClothingRailHero({
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const count = items.length;
   const stageRef = React.useRef<HTMLDivElement | null>(null);
-  const slots = React.useRef<(HTMLButtonElement | null)[]>([]);
+  const slots = React.useRef<(HTMLAnchorElement | null)[]>([]);
   const swings = React.useRef<(HTMLSpanElement | null)[]>([]);
   const turns = React.useRef<(HTMLSpanElement | null)[]>([]);
   const sides = React.useRef<(HTMLSpanElement | null)[]>([]);
@@ -551,16 +548,13 @@ export function ClothingRailHero({
   const [size, setSize] = React.useState({ width: 0, h: 300, carousel: false });
   const [active, setActive] = React.useState<number | null>(null);
   const [focusIndex, setFocusIndex] = React.useState(0);
-  const [openIndex, setOpenIndex] = React.useState<number | null>(null);
   const [reduced, setReduced] = React.useState(false);
   const [playing, setPlaying] = React.useState(autoplay);
-  const [lifted, setLifted] = React.useState<number | null>(null);
-  const returnFocus = React.useRef<number | null>(null);
   const pendingOpen = React.useRef(-1);
   const pointer = React.useRef({ id: -1, index: -1, x: 0, y: 0, t: 0, moved: false, kind: "", swipe: 0, lastX: 0, lastT: 0, v: 0 });
   const sideWidths = React.useMemo(() => items.map((item) => (item.image ? (item.sideImage ? 0.3 : 0.4) : SIDE[item.kind ?? "tee"].width)), [items]);
-  const live = React.useRef({ active: null as number | null, size, reduced, count, openIndex: null as number | null, carouselIndex: 0, sideWidths });
-  live.current = { ...live.current, active, size, reduced, count, openIndex, sideWidths };
+  const live = React.useRef({ active: null as number | null, size, reduced, count, carouselIndex: 0, sideWidths });
+  live.current = { ...live.current, active, size, reduced, count, sideWidths };
 
   const carouselIndex = size.carousel ? (active ?? live.current.carouselIndex) : null;
 
@@ -759,12 +753,6 @@ export function ClothingRailHero({
 
   React.useEffect(() => () => { cancelAnimationFrame(sim.current.raf); sim.current.raf = 0; }, []);
 
-  React.useLayoutEffect(() => {
-    if (openIndex !== null || lifted !== null || returnFocus.current === null) return;
-    const index = returnFocus.current;
-    returnFocus.current = null;
-    slots.current[index]?.focus({ preventScroll: true });
-  }, [openIndex, lifted]);
 
   const choose = React.useCallback((index: number | null) => {
     setActive((old) => {
@@ -779,26 +767,15 @@ export function ClothingRailHero({
   const stop = React.useCallback(() => setPlaying(false), []);
 
   React.useEffect(() => {
-    if (!playing || reduced || openIndex !== null || count === 0 || !size.width) return;
+    if (!playing || reduced || count === 0 || !size.width) return;
     let timer = window.setTimeout(function advance() {
       const current = live.current.active;
       choose(current === null ? 0 : (current + 1) % live.current.count);
       timer = window.setTimeout(advance, interval);
     }, active === null ? 1100 : interval);
     return () => window.clearTimeout(timer);
-  }, [playing, reduced, openIndex, count, interval, size.width, choose, active]);
+  }, [playing, reduced, count, interval, size.width, choose, active]);
 
-  const open = React.useCallback((index: number) => {
-    stop();
-    setActive(index);
-    setOpenIndex(index);
-    onOpenChange?.(index);
-  }, [onOpenChange, stop]);
-
-  const close = React.useCallback(() => {
-    setOpenIndex(null);
-    onOpenChange?.(null);
-  }, [onOpenChange]);
 
   function nearest(clientX: number, clientY: number) {
     const stage = stageRef.current;
@@ -854,7 +831,7 @@ export function ClothingRailHero({
       }
       return;
     }
-    if (event.pointerType !== "mouse" || live.current.size.carousel || live.current.openIndex !== null) return;
+    if (event.pointerType !== "mouse" || live.current.size.carousel) return;
     const hit = nearest(event.clientX, event.clientY);
     const current = live.current.active;
     if (current !== null && hit !== current) {
@@ -928,13 +905,13 @@ export function ClothingRailHero({
       data-mode={size.carousel ? "carousel" : "rail"}
       data-active={active ?? ""}
       aria-roledescription="clothing rail"
-      className={`relative isolate w-full overflow-hidden bg-background text-foreground ${className ?? ""}`}
+      className={`relative isolate w-full overflow-hidden bg-surface text-ink ${className ?? ""}`}
     >
       <Defs uid={uid} />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(120% 70% at 18% 0%, color-mix(in oklab, var(--color-foreground) 7%, transparent), transparent 62%), linear-gradient(to bottom, transparent 55%, color-mix(in oklab, var(--color-foreground) 5%, transparent))" }} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(120% 70% at 18% 0%, color-mix(in oklab, var(--ink) 7%, transparent), transparent 62%), linear-gradient(to bottom, transparent 55%, color-mix(in oklab, var(--ink) 5%, transparent))" }} />
       {(eyebrow || heading) && (
         <header className="relative z-10 flex flex-col items-center gap-2 px-6 pt-8 text-center">
-          {eyebrow && <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-muted-foreground">{eyebrow}</p>}
+          {eyebrow && <p className="text-[0.75rem] font-medium uppercase tracking-[0.28em] text-ink-muted">{eyebrow}</p>}
           {heading && <h2 className="text-balance text-2xl font-medium tracking-tight sm:text-3xl">{heading}</h2>}
         </header>
       )}
@@ -954,43 +931,43 @@ export function ClothingRailHero({
         onKeyDown={onKeyDown}
       >
         <div aria-hidden="true" data-rail className="pointer-events-none absolute inset-x-0 z-0" style={{ top: railY - railR, height: railR * 2 }}>
-          <div className="absolute inset-x-0 h-3 rounded-full bg-foreground/10 blur-[5px]" style={{ top: railR * 2 + 1 }} />
-          <div className="absolute inset-0 rounded-full" style={{ background: "linear-gradient(to bottom, color-mix(in oklab, var(--color-muted-foreground) 35%, white) 0%, white 18%, color-mix(in oklab, var(--color-muted-foreground) 70%, white) 38%, var(--color-muted-foreground) 62%, color-mix(in oklab, var(--color-muted-foreground) 55%, black) 100%)", boxShadow: "0 1px 0 color-mix(in oklab, var(--color-foreground) 18%, transparent)" }} />
-          <div className="absolute inset-0 rounded-full opacity-40 mix-blend-overlay" style={{ background: "repeating-linear-gradient(90deg, transparent 0 2px, color-mix(in oklab, white 40%, transparent) 2px 3px, transparent 3px 7px)" }} />
+          <div className="absolute inset-x-0 h-3 rounded-full bg-ink/10 blur-[5px]" style={{ top: railR * 2 + 1 }} />
+          <div className="absolute inset-0 rounded-full" style={{ background: "linear-gradient(to bottom, color-mix(in oklab, var(--ink-muted) 35%, var(--shade-light)) 0%, var(--shade-light) 18%, color-mix(in oklab, var(--ink-muted) 70%, var(--shade-light)) 38%, var(--ink-muted) 62%, color-mix(in oklab, var(--ink-muted) 55%, var(--shade-dark)) 100%)", boxShadow: "0 1px 0 color-mix(in oklab, var(--ink) 18%, transparent)" }} />
+          <div className="absolute inset-0 rounded-full opacity-40 mix-blend-overlay" style={{ background: "repeating-linear-gradient(90deg, transparent 0 2px, color-mix(in oklab, var(--shade-light) 40%, transparent) 2px 3px, transparent 3px 7px)" }} />
           {[0, 1].map((side) => (
-            <div key={side} className="absolute top-1/2 h-7 w-4 -translate-y-1/2 rounded-[3px]" style={{ [side ? "right" : "left"]: 6, background: "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground) 60%, white), var(--color-muted-foreground) 55%, color-mix(in oklab, var(--color-muted-foreground) 60%, black))", boxShadow: "0 3px 6px color-mix(in oklab, var(--color-foreground) 18%, transparent)" }}>
-              <span className="absolute left-1/2 top-1 size-1 -translate-x-1/2 rounded-full bg-foreground/35" />
-              <span className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-foreground/35" />
+            <div key={side} className="absolute top-1/2 h-7 w-4 -translate-y-1/2 rounded-[3px]" style={{ [side ? "right" : "left"]: 6, background: "linear-gradient(to right, color-mix(in oklab, var(--ink-muted) 60%, var(--shade-light)), var(--ink-muted) 55%, color-mix(in oklab, var(--ink-muted) 60%, var(--shade-dark)))", boxShadow: "0 3px 6px color-mix(in oklab, var(--ink) 18%, transparent)" }}>
+              <span className="absolute left-1/2 top-1 size-1 -translate-x-1/2 rounded-full bg-ink/35" />
+              <span className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-ink/35" />
             </div>
           ))}
         </div>
 
         {items.map((item, i) => {
           const kind = item.kind ?? "tee";
-          const color = item.color ?? "var(--color-muted-foreground)";
+          const color = item.color ?? "var(--ink-muted)";
           const trim = item.trim ?? mix(color, -0.12);
           const turned = active === i;
           const mask = item.image ? `url("${item.image}")` : silhouetteMask(kind, "front");
           const photoBox = hanger === "none" ? "inset-0" : "inset-x-0 bottom-0 top-[8%]";
           return (
-            <button
+            <a
               key={item.id}
               ref={(node) => { slots.current[i] = node; }}
-              type="button"
+              href={item.href}
+              draggable={false}
               data-garment={i}
               data-front={turned || undefined}
               tabIndex={i === (active ?? focusIndex) ? 0 : -1}
               aria-label={item.name}
               aria-describedby={`${uid}-caption`}
-              aria-pressed={turned}
-              className="absolute left-0 cursor-pointer rounded-xl outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-              style={{ top: railY - (HOOK_TOP / VB_H) * h, width: boxW, height: h, zIndex: turned ? 30 : 10 + i, visibility: lifted === i ? "hidden" : undefined, transform: `translate3d(${((sim.current.x[i] ?? 0) - boxW / 2).toFixed(2)}px,0,0)` }}
+              className="absolute left-0 cursor-pointer rounded-xl outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+              style={{ top: railY - (HOOK_TOP / VB_H) * h, width: boxW, height: h, zIndex: turned ? 30 : 10 + i, transform: `translate3d(${((sim.current.x[i] ?? 0) - boxW / 2).toFixed(2)}px,0,0)` }}
               onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0) { stop(); choose(i); } }}
-              onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail === 0 || pending === i) open(i); }}
+              onClick={(event) => { const pending = pendingOpen.current; pendingOpen.current = -1; if (event.detail !== 0 && pending !== i) { event.preventDefault(); return; } stop(); onActivate?.(i, event); }}
             >
               <span ref={(node) => { swings.current[i] = node; }} className="absolute inset-0" style={{ transformOrigin: `50% ${(HOOK_TOP / VB_H) * 100}%` }}>
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ filter: `blur(${Math.max(3, h * 0.022).toFixed(1)}px)` }}>
-                  <span ref={(node) => { shadows.current[i] = node; }} className={`absolute block bg-black opacity-[0.16] dark:opacity-60 ${item.image ? photoBox : "inset-0"}`} style={{ WebkitMask: `${mask} top center / contain no-repeat`, mask: `${mask} top center / contain no-repeat` }} />
+                  <span ref={(node) => { shadows.current[i] = node; }} className={`absolute block bg-shade-dark opacity-[0.16] ${item.image ? photoBox : "inset-0"}`} style={{ WebkitMask: `${mask} top center / contain no-repeat`, mask: `${mask} top center / contain no-repeat` }} />
                 </span>
                 {(item.sideImage || !item.image) && (
                   <span ref={(node) => { sides.current[i] = node; }} data-face="side" className="absolute inset-0" style={{ transform: `perspective(${PERSPECTIVE}px) rotateY(0deg)` }}>
@@ -1006,22 +983,22 @@ export function ClothingRailHero({
                         {item.image
                           ? <Photo src={(side === "back" ? item.backImage : undefined) ?? item.image} alt="" full={hanger === "none"} />
                           : <Fabric uid={uid} kind={kind} side={side} color={color} trim={trim} />}
-                        <span ref={side === "front" ? (node) => { shades.current[i] = node; } : undefined} className={`pointer-events-none absolute bg-black ${item.image ? photoBox : "inset-0"}`} style={{ opacity: "var(--shade, 0.2)", WebkitMask: `${item.image ? `url("${(side === "back" ? item.backImage : undefined) ?? item.image}")` : silhouetteMask(kind, side)} top center / contain no-repeat`, mask: `${item.image ? `url("${(side === "back" ? item.backImage : undefined) ?? item.image}")` : silhouetteMask(kind, side)} top center / contain no-repeat` }} />
+                        <span ref={side === "front" ? (node) => { shades.current[i] = node; } : undefined} className={`pointer-events-none absolute bg-shade-dark ${item.image ? photoBox : "inset-0"}`} style={{ opacity: "var(--shade, 0.2)", WebkitMask: `${item.image ? `url("${(side === "back" ? item.backImage : undefined) ?? item.image}")` : silhouetteMask(kind, side)} top center / contain no-repeat`, mask: `${item.image ? `url("${(side === "back" ? item.backImage : undefined) ?? item.image}")` : silhouetteMask(kind, side)} top center / contain no-repeat` }} />
                       </span>
                     </span>
                   ))}
                 </span>
                 {item.tag && (
                   <span ref={(node) => { tags.current[i] = node; }} aria-hidden="true" className="pointer-events-none absolute left-1/2 origin-top" style={{ top: (32 / VB_H) * h, transform: "rotate(-12deg)" }}>
-                    <span className="block h-[14px] w-px translate-x-[3px] bg-foreground/35" />
-                    <span className="block -translate-x-1/2 translate-x-[3px] whitespace-nowrap rounded-[3px] border border-foreground/10 bg-card px-1.5 pb-1 pt-2 text-[9px] font-semibold leading-none tracking-wide text-card-foreground shadow-[0_2px_6px_color-mix(in_oklab,var(--color-foreground)_18%,transparent)]">
-                      <span className="absolute left-1/2 top-[3px] size-[3px] -translate-x-1/2 rounded-full bg-foreground/30" />
+                    <span className="block h-[14px] w-px translate-x-[3px] bg-ink/35" />
+                    <span className="block -translate-x-1/2 translate-x-[3px] whitespace-nowrap rounded-[3px] border border-ink/10 bg-surface-raised px-1.5 pb-1 pt-2 text-[0.75rem] font-semibold leading-none tracking-wide text-ink shadow-[0_2px_6px_color-mix(in_oklab,var(--ink)_18%,transparent)]">
+                      <span className="absolute left-1/2 top-[3px] size-[3px] -translate-x-1/2 rounded-full bg-ink/30" />
                       {item.tag}
                     </span>
                   </span>
                 )}
               </span>
-            </button>
+            </a>
           );
         })}
       </div>
@@ -1029,7 +1006,7 @@ export function ClothingRailHero({
       {size.carousel && count > 1 && (
         <div className="relative z-10 mt-1 flex justify-center gap-1.5" role="group" aria-label={labels.show}>
           {items.map((item, i) => (
-            <button key={item.id} type="button" aria-label={`${labels.show} ${item.name}`} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring ${carouselIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
+            <button key={item.id} type="button" aria-label={`${labels.show} ${item.name}`} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-focus ${carouselIndex === i ? "w-6 bg-ink" : "w-1.5 bg-ink/25 hover:bg-ink/45"}`} />
           ))}
         </div>
       )}
@@ -1037,202 +1014,12 @@ export function ClothingRailHero({
       <div className="relative z-10 flex flex-col items-center gap-4 px-6 pb-8 pt-4 text-center">
         <div id={`${uid}-caption`} aria-live="polite" className="min-h-[3.25rem]">
           <p key={current?.id ?? "caption"} className="animate-in fade-in text-sm font-medium [animation-duration:300ms] motion-reduce:animate-none">{current ? current.name : caption}</p>
-          {current?.description && <p key={`${current.id}-d`} className="mx-auto mt-1 max-w-[42ch] text-[13px] leading-relaxed text-muted-foreground">{current.description}</p>}
+          {current?.description && <p key={`${current.id}-d`} className="mx-auto mt-1 max-w-[42ch] text-sm leading-relaxed text-ink-muted">{current.description}</p>}
         </div>
         {action}
       </div>
 
-      {openIndex !== null && items[openIndex] && (
-        <Detail
-          uid={uid}
-          item={items[openIndex]}
-          index={openIndex}
-          total={count}
-          hanger={hanger}
-          labels={labels}
-          reduced={reduced}
-          source={() => turns.current[openIndex]?.getBoundingClientRect() ?? null}
-          onLift={(lift) => setLifted(lift ? openIndex : null)}
-          onClose={() => { const index = openIndex; returnFocus.current = index; close(); impulse(index, (index % 2 ? 1 : -1) * 44); }}
-        />
-      )}
     </section>
-  );
-}
-
-function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLift, onClose }: {
-  uid: string;
-  item: RailGarment;
-  index: number;
-  total: number;
-  hanger: "wood" | "matte" | "none";
-  labels: ClothingRailHeroLabels;
-  reduced: boolean;
-  source: () => DOMRect | null;
-  onLift: (lifted: boolean) => void;
-  onClose: () => void;
-}) {
-  const dialogRef = React.useRef<HTMLDivElement | null>(null);
-  const figureRef = React.useRef<HTMLDivElement | null>(null);
-  const spinRef = React.useRef<HTMLDivElement | null>(null);
-  const closeRef = React.useRef<HTMLButtonElement | null>(null);
-  const [side, setSide] = React.useState<"front" | "back">("front");
-  const [shown, setShown] = React.useState(false);
-  const angle = React.useRef({ value: 0, target: 0, velocity: 0, raf: 0, last: 0, dragging: false, startX: 0, startAngle: 0 });
-  const closing = React.useRef(false);
-  const kind = item.kind ?? "tee";
-  const color = item.color ?? "var(--color-muted-foreground)";
-  const trim = item.trim ?? mix(color, -0.12);
-  const titleId = `${uid}-detail-title`;
-
-  const spin = React.useCallback(() => {
-    const a = angle.current;
-    const node = spinRef.current;
-    const loop = (now: number) => {
-      const dt = a.last ? Math.min(0.034, (now - a.last) / 1000) : 1 / 60;
-      a.last = now;
-      const accel = -90 * (a.value - a.target) - 2 * Math.sqrt(90) * 0.82 * a.velocity;
-      a.velocity += accel * dt;
-      a.value += a.velocity * dt;
-      if (node) node.style.transform = `rotateY(${a.value.toFixed(2)}deg)`;
-      if (Math.abs(a.value - a.target) < 0.05 && Math.abs(a.velocity) < 0.05) { a.value = a.target; if (node) node.style.transform = `rotateY(${a.value}deg)`; a.raf = 0; a.last = 0; return; }
-      a.raf = requestAnimationFrame(loop);
-    };
-    if (reduced) { a.value = a.target; if (node) node.style.transform = `rotateY(${a.value}deg)`; return; }
-    if (!a.raf) a.raf = requestAnimationFrame(loop);
-  }, [reduced]);
-
-  const turnTo = React.useCallback((next: "front" | "back") => {
-    const a = angle.current;
-    const base = Math.round(a.value / 360) * 360;
-    a.target = base + (next === "back" ? 180 : 0);
-    if (Math.abs(a.target - a.value) > 180) a.target -= 360 * Math.sign(a.target - a.value);
-    setSide(next);
-    spin();
-  }, [spin]);
-
-  React.useLayoutEffect(() => {
-    const figure = figureRef.current;
-    const from = source();
-    closeRef.current?.focus({ preventScroll: true });
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    let animation = null as Animation | null;
-    if (figure && from && !reduced && from.width > 0) {
-      const to = figure.getBoundingClientRect();
-      const scale = from.height / to.height;
-      const dx = from.left + from.width / 2 - (to.left + to.width / 2);
-      const dy = from.top - to.top;
-      const lift = Math.min(90, Math.abs(dy) * 0.25 + 30);
-      onLift(true);
-      animation = figure.animate([
-        { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
-        { transform: `translate(${dx * 0.4}px, ${dy * 0.4 - lift}px) scale(${(scale + 1) / 2 * 1.03}) rotate(${dx > 0 ? -2.5 : 2.5}deg)`, offset: 0.5 },
-        { transform: "none" },
-      ], { duration: 680, easing: "cubic-bezier(.22,.85,.3,1)" });
-    }
-    const raf = requestAnimationFrame(() => setShown(true));
-    return () => { cancelAnimationFrame(raf); animation?.cancel(); document.body.style.overflow = overflow; cancelAnimationFrame(angle.current.raf); onLift(false); };
-  }, [source, reduced, onLift]);
-
-  const dismiss = React.useCallback(() => {
-    if (closing.current) return;
-    closing.current = true;
-    setShown(false);
-    const figure = figureRef.current;
-    const to = source();
-    if (!figure || !to || reduced || to.width === 0) { onClose(); return; }
-    const from = figure.getBoundingClientRect();
-    const scale = to.height / from.height;
-    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-    const dy = to.top - from.top;
-    const animation = figure.animate([
-      { transform: "none" },
-      { transform: `translate(${dx * 0.6}px, ${dy * 0.6 - 30}px) scale(${(scale + 1) / 2})`, offset: 0.55 },
-      { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
-    ], { duration: 560, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
-    animation.onfinish = () => onClose();
-  }, [source, reduced, onClose]);
-
-  React.useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const dialog = dialogRef.current;
-      if (!dialog || dialog.contains(event.target as Node)) return;
-      if (event.key === "Escape") { event.preventDefault(); dismiss(); }
-      else if (event.key === "ArrowLeft" || event.key === "ArrowRight") turnTo(side === "front" ? "back" : "front");
-      else if (event.key === "Tab") { const first = dialog.querySelector("button"); if (first) { event.preventDefault(); first.focus(); } }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [dismiss, turnTo, side]);
-
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === "Escape") { event.preventDefault(); dismiss(); return; }
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") { turnTo(side === "front" ? "back" : "front"); return; }
-    if (event.key !== "Tab") return;
-    const controls = [...(dialogRef.current?.querySelectorAll("button") ?? [])].filter((node) => !node.disabled);
-    const first = controls[0];
-    const last = controls.at(-1);
-    if (!first || !last) return;
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-  };
-
-  const stage = (
-    <div ref={figureRef} className="relative mx-auto aspect-[200/310] h-[min(62vh,560px)] max-h-full origin-top">
-      <div aria-hidden="true" className="absolute left-1/2 h-[40vh] w-[3px] -translate-x-1/2 rounded-full" style={{ background: "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground) 50%, white), var(--color-muted-foreground), color-mix(in oklab, var(--color-muted-foreground) 50%, black))", top: `calc(-40vh + ${(HOOK_TOP / VB_H) * 100}%)` }} />
-      <div
-        className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
-        style={{ perspective: "1400px" }}
-        onPointerDown={(event) => { const a = angle.current; a.dragging = true; a.startX = event.clientX; a.startAngle = a.value; cancelAnimationFrame(a.raf); a.raf = 0; a.last = 0; event.currentTarget.setPointerCapture(event.pointerId); }}
-        onPointerMove={(event) => { const a = angle.current; if (!a.dragging) return; a.value = clamp(a.startAngle + (event.clientX - a.startX) * 0.45, a.startAngle - 220, a.startAngle + 220); if (spinRef.current) spinRef.current.style.transform = `rotateY(${a.value.toFixed(2)}deg)`; }}
-        onPointerUp={() => { const a = angle.current; if (!a.dragging) return; a.dragging = false; const facing = (((a.value % 360) + 360) % 360); turnTo(facing > 90 && facing < 270 ? "back" : "front"); }}
-        onPointerCancel={() => { angle.current.dragging = false; turnTo(side); }}
-      >
-        <div ref={spinRef} className="absolute inset-0 [transform-style:preserve-3d]">
-          {(["front", "back"] as const).map((face) => (
-            <div key={face} className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: face === "back" ? "rotateY(180deg)" : undefined, ["--garment-color" as string]: color, ["--garment-under" as string]: mix(color, -0.42) }}>
-              <Hanger uid={uid} side={face} kind={item.image ? null : kind} material={hanger} />
-              {item.image
-                ? <Photo src={(face === "back" ? item.backImage : undefined) ?? item.image} alt={face === "front" ? item.name : ""} full={hanger === "none"} />
-                : <Fabric uid={uid} kind={kind} side={face} color={color} trim={trim} />}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-
-  return createPortal(
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-6 text-foreground" onKeyDown={onKeyDown}>
-      <div aria-hidden="true" className={`absolute inset-0 bg-background/90 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} onClick={dismiss} />
-      <button ref={closeRef} type="button" onClick={dismiss} className={`absolute right-5 top-5 z-10 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium tracking-wide text-muted-foreground outline-none transition-[opacity,color] duration-300 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}>
-        {labels.close}
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
-      </button>
-      <div className="relative grid w-full max-w-5xl items-center gap-10 pt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-        {stage}
-        <div className={`flex flex-col gap-4 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none md:text-left ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
-          <p className="font-mono text-[11px] tracking-[0.2em] text-muted-foreground">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
-          <h3 id={titleId} className="text-2xl font-medium tracking-tight sm:text-3xl">{item.name}</h3>
-          {item.description && <p className="text-sm leading-relaxed text-muted-foreground">{item.description}</p>}
-          {item.details && item.details.length > 0 && (
-            <ul className="flex flex-wrap justify-center gap-2 md:justify-start">
-              {item.details.map((detail) => <li key={detail} className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{detail}</li>)}
-            </ul>
-          )}
-          <div role="group" aria-label={`${labels.front} / ${labels.back}`} className="mt-2 inline-flex justify-center gap-6 md:justify-start">
-            {(["front", "back"] as const).map((face) => (
-              <button key={face} type="button" aria-pressed={side === face} onClick={() => turnTo(face)} className={`relative pb-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${side === face ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-                {face === "front" ? labels.front : labels.back}
-                <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-px origin-left bg-foreground transition-transform duration-300 motion-reduce:transition-none ${side === face ? "scale-x-100" : "scale-x-0"}`} />
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>,
-    document.body,
   );
 }
 

@@ -7,11 +7,11 @@ export default function BagPage() {
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-start justify-center gap-4 px-6 py-24">
       <title>Bag · Roar &amp; Ridge</title>
-      <h1 className="text-4xl font-semibold tracking-tight">Your bag</h1>
-      <p className="text-muted-foreground">
+      <h1 className="font-display text-4xl font-semibold tracking-tight">Your bag</h1>
+      <p className="text-ink-muted">
         {bagCount === 0 ? "Nothing reserved yet." : `${bagCount} ${bagCount === 1 ? "piece" : "pieces"} reserved.`}
       </p>
-      <Link to="/" className="border-b border-foreground pb-0.5 text-sm font-medium">
+      <Link to="/" className="border-b border-ink pb-0.5 text-sm font-medium">
         Continue the ascent
       </Link>
     </main>

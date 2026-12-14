@@ -1,0 +1,109 @@
+/* Hero: ≤ 250vh runway (ARCHITECTURE §11). --hero-p (0–1) is written by the scroll handler. */
+.hero {
+  position: relative;
+  height: 240vh;
+}
+
+.hero-stage {
+  --hero-p: 0;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.hero-night {
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* The Himalayan range, clipped to a ridge line along the lower third. */
+.hero-range {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 58%;
+  object-fit: cover;
+  object-position: 50% 35%;
+  opacity: 0.85;
+  clip-path: polygon(0 34%, 9% 22%, 16% 30%, 27% 6%, 36% 24%, 44% 16%, 55% 0, 63% 20%, 72% 12%, 83% 30%, 91% 18%, 100% 28%, 100% 100%, 0 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, var(--ink) 30%);
+  transform: translateY(calc((1 - var(--hero-p)) * 6%));
+}
+
+.hero-grain {
+  position: absolute;
+  inset: 0;
+}
+
+/* Near ridge in the page surface: rises with scroll and hands over to the teaser. */
+.hero-ridge {
+  position: absolute;
+  inset: auto 0 0;
+  height: 34%;
+  background: var(--surface);
+  clip-path: polygon(0 62%, 12% 44%, 21% 56%, 34% 24%, 46% 50%, 58% 34%, 69% 58%, 80% 40%, 90% 52%, 100% 38%, 100% 100%, 0 100%);
+  transform: translateY(calc((1 - var(--hero-p)) * 55%));
+}
+
+.hero-title {
+  position: absolute;
+  inset: 12vh 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rhythm-stack);
+  padding: 0 var(--frame-inset);
+  text-align: center;
+  opacity: calc(1 - var(--hero-p) * 2.5);
+  transform: translateY(calc(var(--hero-p) * -8vh));
+}
+
+.hero-wordmark {
+  text-shadow: 0 2px 32px var(--scrim);
+}
+
+.hero-tagline {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.hero-caption {
+  position: absolute;
+  left: var(--frame-inset);
+  bottom: 38%;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(2rem, 5vw, 4rem);
+  letter-spacing: var(--display-tracking);
+  line-height: 1;
+  text-shadow: 0 2px 24px var(--scrim);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--dur-slow) var(--ease-standard), transform var(--dur-slow) var(--ease-standard);
+}
+
+.hero-caption[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Reduced motion: one still frame, static ridge, title stays put. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-range,
+  .hero-ridge,
+  .hero-title {
+    transform: none;
+  }
+
+  .hero-title {
+    opacity: 1;
+  }
+
+  .hero-ridge {
+    transform: translateY(40%);
+  }
+}

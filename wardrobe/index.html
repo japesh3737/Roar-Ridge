@@ -4,7 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Roar &amp; Ridge — Curated Wardrobe</title>
+    <title>Roar &amp; Ridge</title>
+    <!-- Landing font pair only (ARCHITECTURE §11, ≤ 2 preloaded files). Vault faces load with their vault. -->
+    <link rel="preload" href="/fonts/fraunces-600-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Hero poster (frame 1) is the LCP image. -->
+    <link rel="preload" href="/frames/f_0001.webp" as="image" type="image/webp" media="(min-width: 800px)" fetchpriority="high" />
+    <link rel="preload" href="/frames-mobile/f_0001.webp" as="image" type="image/webp" media="(max-width: 799px)" fetchpriority="high" />
   </head>
   <body>
     <div id="root"></div>
