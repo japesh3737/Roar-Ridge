@@ -69,7 +69,11 @@ export function SiteHeader({ links, right, className }: SiteHeaderProps) {
             <i />
             <i />
           </span>
-          <span>{open ? "Close" : "Menu"}</span>
+          {/* Original sliding label: "Menu" rolls up to "Close". The button's state is aria-expanded. */}
+          <span className="site-header-label">
+            <span>Menu</span>
+            <span aria-hidden="true">Close</span>
+          </span>
         </button>
 
         <Wordmark as="a" withEmblem size="nav" className="site-header-brand" />

@@ -21,7 +21,7 @@ All photos are from Unsplash under the [Unsplash License](https://unsplash.com/l
 
 ## Restored from the original build (TEMPORARY)
 
-These ten photos were hot-linked from `images.unsplash.com` in the original build (commit `8376c0e`). They are now copied locally by `scripts/fetch-assets.mjs` and encoded as AVIF and WebP. Unsplash License. The photographer is not recorded in the original build; the Unsplash photo id identifies each image (`https://images.unsplash.com/photo-<id>`). Replace with brand photography before launch (`docs/ASSETS_TODO.md`).
+These ten photos were hot-linked from `images.unsplash.com` in the original build (commit `8376c0e`). They are now copied locally by `scripts/fetch-assets.mjs` and encoded as AVIF and WebP. Unsplash License. The photographer is not recorded in the original build; each image is identified by its Unsplash photo id. Replace with brand photography before launch (`docs/ASSETS_TODO.md`).
 
 | Path | Unsplash photo id | Note |
 |---|---|---|
