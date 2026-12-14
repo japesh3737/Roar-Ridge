@@ -1,50 +1,90 @@
 import * as React from "react";
+import { ChevronRight, Pause, Play } from "lucide-react";
+import { Link } from "react-router";
 import { SnowLeopardEmblem } from "@/components/brand/SnowLeopardEmblem";
+import { usePrefersReducedMotion } from "@/components/media/use-media-query";
+import type { Announcement } from "@/domain/types";
+
+export interface AnnouncementBarProps {
+  items: Announcement[];
+  intervalMs?: number;
+  className?: string;
+}
 
 /**
- * Discreet Announcement & Editorial Bar (Brief §2: Above the Fold)
+ * Discreet announcement bar (brief §2, above the fold). Rotates one line at a time.
+ * Stops on hover and focus; has a pause control; does not rotate under reduced motion (ARCHITECTURE §13).
  */
-export function EditorialAnnouncementBar({
-  onOpenVaults,
-}: {
-  onOpenVaults?: () => void;
-}) {
-  const notices = [
-    "AW26 · HIMALAYAN ASCENT — DROP 04 NOW OPEN",
-    "PRICING-BASED SMART ROUTING ACTIVE ACROSS ALL 4 VAULTS",
-    "ELITE VAULT (8,848M) · PROGRESS-GATED ARCHIVE ALLOCATION",
-  ];
-  const [idx, setIdx] = React.useState(0);
+export function AnnouncementBar({ items, intervalMs = 5000, className }: AnnouncementBarProps) {
+  const reduced = usePrefersReducedMotion();
+  const [index, setIndex] = React.useState(0);
+  const [paused, setPaused] = React.useState(false);
+  const [held, setHeld] = React.useState(false);
+  const rotating = items.length > 1 && !paused && !held && !reduced;
 
   React.useEffect(() => {
-    const id = window.setInterval(() => {
-      setIdx((prev) => (prev + 1) % notices.length);
-    }, 4200);
+    if (!rotating) return;
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % items.length), intervalMs);
     return () => window.clearInterval(id);
-  }, [notices.length]);
+  }, [rotating, items.length, intervalMs]);
+
+  if (items.length === 0) return null;
+  const item = items[index % items.length];
 
   return (
-    <div className="relative z-40 border-b border-white/10 bg-[#0d0c0a] px-4 pt-[63px] text-[10px] uppercase tracking-[0.24em] text-neutral-300">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 py-2">
-        <span className="hidden items-center gap-2 text-neutral-500 sm:inline-flex">
-          <SnowLeopardEmblem className="size-4 text-red-500" />
-          <span>27.9881° N · 86.9250° E</span>
-        </span>
+    <section
+      aria-label="Announcements"
+      data-tone="night"
+      className={`relative z-40 border-b border-line bg-surface text-ink ${className ?? ""}`}
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false);
+      }}
+    >
+      <div className="mx-auto flex min-h-10 max-w-7xl items-center gap-4 px-[var(--frame-inset)]">
+        <SnowLeopardEmblem className="hidden size-4 shrink-0 text-ink-muted sm:block" />
 
-        <p key={idx} className="animate-brand-word mx-auto truncate text-center font-medium text-neutral-200">
-          {notices[idx]}
+        <p key={item.id} className="m-0 animate-in fade-in [animation-duration:var(--dur-slow)] min-w-0 flex-1 truncate text-center type-label">
+          {item.href ? (
+            <Link to={item.href} className="text-ink underline-offset-4 hover:underline">
+              {item.text}
+            </Link>
+          ) : (
+            item.text
+          )}
         </p>
 
-        {onOpenVaults ? (
-          <button
-            type="button"
-            onClick={onOpenVaults}
-            className="hidden shrink-0 border border-white/15 px-2.5 py-0.5 text-[9px] tracking-[0.22em] text-neutral-200 transition hover:border-white hover:bg-white hover:text-black sm:inline-flex"
-          >
-            ENTER VAULTS
-          </button>
-        ) : null}
+        {items.length > 1 && (
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="hidden text-ink-muted type-data sm:inline">
+              {index + 1} / {items.length}
+            </span>
+            {reduced ? (
+              <button
+                type="button"
+                onClick={() => setIndex((i) => (i + 1) % items.length)}
+                aria-label="Next announcement"
+                className="inline-flex size-8 items-center justify-center border border-line text-ink"
+              >
+                <ChevronRight className="size-3.5" aria-hidden="true" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPaused((p) => !p)}
+                aria-label={paused ? "Play announcements" : "Pause announcements"}
+                className="inline-flex size-8 items-center justify-center border border-line text-ink"
+              >
+                {paused ? <Play className="size-3.5" aria-hidden="true" /> : <Pause className="size-3.5" aria-hidden="true" />}
+              </button>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+    </section>
   );
 }
+
+export default AnnouncementBar;

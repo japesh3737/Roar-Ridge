@@ -1,15 +1,28 @@
+export interface SnowLeopardEmblemProps {
+  /** Width and height. Number = px. Omit to size with className. */
+  size?: number | string;
+  /** Accessible name. Without it the emblem is decorative (aria-hidden). */
+  title?: string;
+  className?: string;
+}
+
 /**
  * Geometric Snow Leopard & Himalayan Ridge Emblem
  * Serves as the recurring brand anchor across the interface.
  */
-export function SnowLeopardEmblem({ className = "size-6" }: { className?: string }) {
+export function SnowLeopardEmblem({ size, title, className = size === undefined ? "size-6" : undefined }: SnowLeopardEmblemProps) {
   return (
     <svg
       viewBox="0 0 40 40"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
       className={className}
-      aria-hidden="true"
+      role={title ? "img" : undefined}
+      aria-hidden={title ? undefined : true}
+      aria-label={title}
+      focusable="false"
     >
       {/* Himalayan Ridge Frame */}
       <path

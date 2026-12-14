@@ -1,0 +1,38 @@
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  color: inherit;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  font-style: var(--display-style);
+  letter-spacing: var(--display-tracking);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.wordmark[data-size="nav"] {
+  font-size: 1.25rem;
+}
+
+.wordmark[data-size="hero"] {
+  flex-direction: column;
+  gap: 0.18em;
+  font-size: var(--display-size);
+  line-height: var(--display-leading);
+  text-transform: var(--display-case);
+}
+
+.wordmark-emblem {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+
+.wordmark[data-size="hero"] .wordmark-emblem {
+  width: 0.9em;
+  height: 0.9em;
+}
