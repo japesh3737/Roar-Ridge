@@ -10,13 +10,15 @@ So the system has three separable layers:
 | Unlock engine — rule arithmetic | `src/domain/unlock-engine.ts` | Config and inputs. No React, no network |
 | Unlock source — where truth comes from | `src/services/unlock-source.ts` | Mock storage today, backend later |
 
-`UnlockProvider` (`src/state/unlock.tsx`) connects source to UI. `EliteGate` places the module in the vault.
+`UnlockProvider` (`src/state/unlock.tsx`) connects source to UI. `EliteGate` places the module in the vault. `DemoPanel` (§10) is the original simulator; it ships in production behind a demo toggle.
 
 ---
 
 ## 1. Existing component
 
-`elite-unlock-progress-bar.tsx` already takes `percentage`, `milestones`, an optional `state` override and `onEnterVault`. Keep that shape. Fix:
+`elite-unlock-progress-bar.tsx` (now `components/unlock/EliteUnlockProgressBar.tsx`) already takes `percentage`, `milestones`, an optional `state` override and `onEnterVault`. Keep that shape, and keep everything it shows: the emblem, the title, the percent, the track with its fill, the four milestone cells with labels and altitudes, the state line with its icon, and the "Enter" action when unlocked (`FEATURE_INVENTORY.md` F29). `UnlockProgress` replaces it only when it shows all of that.
+
+Fix:
 
 - Milestones sit in `grid-cols-4`; a fifth milestone or one at 10 % breaks the layout. Position by percentage.
 - States differ by colour only (amber, red). Use icon, text and border weight.
@@ -54,7 +56,7 @@ export interface UnlockProgressProps {
   /** Fill from 0 to value on first paint. Default true. */
   animateOnMount?: boolean;
   orientation?: "horizontal" | "vertical";     // default horizontal
-  size?: "full" | "compact";                   // compact = bar + percent only (AscentNav, cards)
+  size?: "full" | "compact";                   // compact = bar + percent only (ChamberTiles, cards)
   labels?: Partial<UnlockLabels>;
   icon?: React.ReactNode;                      // emblem slot
   onMilestoneReached?: (m: UnlockMilestone, value: number) => void;
@@ -212,7 +214,7 @@ export interface UnlockSource {
 }
 ```
 
-**Today — `LocalUnlockSource`.** Stores `inputs` and `unlockedAt` in `localStorage` (`rr.unlock.v1`). Computes `percent` with `computeProgress`. Subscribes to the `storage` event so tabs stay in step. The dev panel at `/dev/unlock` writes inputs through it. Default inputs put a new visitor at a placeholder 0 %.
+**Today — `LocalUnlockSource`.** Stores `inputs` and `unlockedAt` in `localStorage` (`rr.unlock.v1`). Computes `percent` with `computeProgress`. Subscribes to the `storage` event so tabs stay in step. Default inputs put a new visitor at a placeholder 0 %. The demo panel does **not** write here: demo mode wraps the source (§10), so a demonstration never changes a visitor's real progress.
 
 **Later — `RemoteUnlockSource`.** Selected when `VITE_API_BASE` is set.
 
@@ -259,10 +261,65 @@ Standalone, with nothing else from the app:
 
 ## 9. Acceptance
 
-- Renders in isolation at `/dev/unlock` with a slider (−10 to 110, step 0.01), a status override, and an editable milestone list.
+- Renders in isolation at `/dev/unlock`, and in any build with `?demo=1`, with a slider (−10 to 110, step 0.01), a status override, and an editable milestone list.
 - All three states are distinguishable in a greyscale screenshot.
 - 0, 1, 4 and 12 milestones lay out without overlap at 320 px and 1440 px wide (labels collapse to ticks when they would collide).
 - Sliding from 99.99 to 100 plays the sequence once; reloading at 100 after `markUnlockSeen` does not.
 - With reduced motion on, no element animates position or size.
 - Screen reader output on unlock: one announcement.
 - Engine tests pass for `weighted`, `any`, `all`.
+
+---
+
+## 10. Demo mode
+
+The original build had a "Simulate Threshold" slider and a "Test Unlock" button beside the Elite bar. They stay, as a demo panel that works in production, so the unlock can be shown to anyone without real spend or an account (`DECISIONS.md` R4).
+
+### Turning it on and off
+
+| Action | Result |
+|---|---|
+| Open any page with `?demo=1` | Demo mode on for this tab. Stored in `sessionStorage` (`rr.demo.v1`), so it survives navigation and reload in the tab. The parameter is then removed from the address bar |
+| `?demo=0`, or "Exit demo" in the panel | Demo mode off; the visitor's real unlock state returns |
+| New tab or window without the parameter | Off |
+| Development build | `/dev/unlock` shows the same panel full-page. `?demo=1` works as in production |
+
+`state/demo.ts` owns this: `isDemo()`, `setDemo(on)`, `subscribe`. Nothing else reads the parameter.
+
+### What the panel does
+
+`components/unlock/DemoPanel.tsx`, docked at the bottom edge on every page while demo mode is on, collapsed to a "Demo" tab by default except at the Elite gate.
+
+| Control | Effect |
+|---|---|
+| Value slider, 0–100, step 0.01 (and a number field) | Sets the percent the gate sees. This is the original "Simulate Threshold" |
+| "Test unlock" | Plays the unlocking sequence from the current value, as the original button did |
+| State switch: locked / unlocking / unlocked | Forces a state, to show each of the three |
+| Milestone editor | Add, move, rename, remove milestones (any count, any position) |
+| Rule inputs | Spend, loyalty tier, drop tokens: shows the engine computing the percent from `unlock.json` |
+| "Replay reveal" | Clears the seen-sequence mark so the reveal plays again |
+| "Reset" / "Exit demo" | Back to 0 % locked / leave demo mode |
+
+### How it is wired
+
+- `DemoUnlockSource` wraps the real source. While demo mode is on, `UnlockProvider` uses it; its snapshot lives in `sessionStorage` (`rr.demo.unlock.v1`). The real source and `rr.unlock.v1` are never written by the panel.
+- With demo mode off, the wrapper passes everything through. The gate, the vault, the tiles and the catalog cannot tell the difference: they read `useUnlock()` as always.
+- An unlock reached in demo mode behaves like a real one on screen: the gate opens, Elite pieces load, sealed catalog cards unseal. Leaving demo mode re-seals them.
+- The panel and the wrapper are one lazy chunk, fetched only when demo mode is on.
+- A "Demo" mark stays visible on the gate and the header while it is on, in text, not colour alone.
+- Analytics: one `demo_mode` event when it turns on; unlock events fired in demo mode carry `demo: true`.
+
+### Limits
+
+- **It is not access control.** Anyone who knows the flag can open the Elite vault. That is acceptable only while the unlock is a browser-side mock (`DECISIONS.md` Q19).
+- With a remote source (§7), Elite data comes from the server only for unlocked accounts. Demo mode must then either be removed from production or be granted by the server (a signed demo token) and serve demo fixtures, never real archive data. Decide before the backend ships.
+- `/vault/elite` stays `noindex` in demo mode.
+
+### Acceptance
+
+- Production build, no flag: no simulator control exists in the DOM on any route, and the demo chunk is not requested.
+- Production build, `/vault/elite?demo=1`: the panel is present; the slider moves the bar; "Test unlock" plays the sequence once; the vault opens; the catalog shows real Elite cards.
+- Reload in the same tab keeps demo mode and the demo value. A new tab starts clean.
+- After "Exit demo", `localStorage` `rr.unlock.v1` is byte-for-byte what it was before demo mode.
+- All three states can be shown from the panel in under a minute.
+- Panel controls are reachable by keyboard and labelled; the panel never covers the gate's Enter button.
