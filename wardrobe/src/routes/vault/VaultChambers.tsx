@@ -1,5 +1,4 @@
 import * as React from "react";
-import { Link } from "react-router";
 import {
   ChevronLeft,
   ChevronRight,
@@ -12,10 +11,11 @@ import {
   X,
 } from "lucide-react";
 import { SnowLeopardEmblem } from "@/components/brand/SnowLeopardEmblem";
+import { ChamberTiles } from "@/components/shell/ChamberTiles";
 import EliteUnlockProgressBar, {
   type UnlockVisualState,
 } from "@/components/unlock/EliteUnlockProgressBar";
-import { VAULT_BY_ID, VAULT_ORDER } from "@/config/vaults";
+import { VAULT_BY_ID } from "@/config/vaults";
 import { formatMoney } from "@/domain/money";
 import type { MediaImage, Product, TierId } from "@/domain/types";
 
@@ -103,42 +103,17 @@ export default function VaultChambers({
             </h1>
           </div>
 
-          <nav aria-label="Vaults" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {VAULT_ORDER.map((tierId, index) => {
-              const tier = VAULT_BY_ID[tierId];
-              const isCurrent = tierId === activeVault;
-              return (
-                <Link
-                  key={tierId}
-                  to={tier.path}
-                  aria-current={isCurrent ? "page" : undefined}
-                  className={`flex flex-col items-start border px-4 py-3 text-left transition ${
-                    isCurrent
-                      ? "border-white bg-white text-black"
-                      : "border-white/15 bg-white/[0.03] text-neutral-300 hover:border-white/40 hover:text-white"
-                  }`}
-                >
-                  <span className="flex w-full items-center justify-between text-[9px] font-semibold uppercase tracking-[0.22em] opacity-75">
-                    <span>0{index + 1}</span>
-                    {tierId === "elite" && !isEliteUnlocked ? (
-                      <Lock className="size-3" />
-                    ) : null}
-                  </span>
-                  <span className="mt-1 text-xs font-bold uppercase tracking-[0.16em]">
-                    {tier.name.replace(" Vault", "")}
-                  </span>
-                  <span className="mt-0.5 text-[10px] opacity-70">
-                    {tier.elevation.label}
-                  </span>
-                </Link>
-              );
-            })}
-          </nav>
         </div>
 
         <p className="mt-8 max-w-2xl text-sm text-neutral-300">
           {VAULT_BY_ID[activeVault].description}
         </p>
+
+        {/* The landing's chamber tiles and fact banner, kept at the top of every vault (FEATURE_INVENTORY F22, F23). */}
+        {/* shortcut: night tone matches this legacy dark chamber; drop it when Phases 3–5 put the vaults on tokens. */}
+        <div data-tone="night" className="mt-8">
+          <ChamberTiles activeVault={activeVault} className="border-x" />
+        </div>
 
         {/* ================================================================
             CHAMBER 1: EXECUTIVE VAULT

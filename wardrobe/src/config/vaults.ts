@@ -11,6 +11,7 @@ export const VAULTS: Vault[] = [
     path: "/vault/executive",
     checkout: "express",
     description: "Foundational silhouettes and core tailoring. Balance, discipline, structure.",
+    atmosphere: "Clean lines and steady footing, like the lower foothills.",
   },
   {
     id: "premium",
@@ -20,6 +21,7 @@ export const VAULTS: Vault[] = [
     path: "/vault/premium",
     checkout: "bag",
     description: "Elevated materials in limited runs. Depth, layering, a slower ascent.",
+    atmosphere: "Thinner air and deeper layers as the ridge rises.",
   },
   {
     id: "luxury",
@@ -29,6 +31,7 @@ export const VAULTS: Vault[] = [
     path: "/vault/luxury",
     checkout: "bag",
     description: "Heavyweight statement pieces and collector editions, shown in isolation.",
+    atmosphere: "Alpine stillness: one piece at a time, at full scale.",
   },
   {
     id: "elite",
@@ -38,6 +41,7 @@ export const VAULTS: Vault[] = [
     path: "/vault/elite",
     checkout: "bag",
     description: "Prototypes and one-of-one archive pieces. Clearance required.",
+    atmosphere: "The summit: quiet, concealed, revealed only to those who climb.",
   },
 ];
 

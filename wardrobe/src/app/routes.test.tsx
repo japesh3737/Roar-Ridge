@@ -86,9 +86,9 @@ describe("landing page (BUILD_PLAN Phase 2)", () => {
   const sectionOrder = (html: string) =>
     [...html.matchAll(/<section[^>]*(?:aria-label="([^"]+)"|id="([^"]+)")/g)].map((m) => m[1] ?? m[2]);
 
-  it("keeps the original sections in order: announcements, hero, houses, rail, catalog", async () => {
+  it("keeps the original sections in order: announcements, hero, houses, rail, catalog, chambers", async () => {
     const { html } = await visit("/");
-    expect(sectionOrder(html)).toEqual(["Announcements", "hero", "Houses", "The wardrobe rail", "catalog"]);
+    expect(sectionOrder(html)).toEqual(["Announcements", "hero", "Houses", "The wardrobe rail", "catalog", "vaults"]);
   });
 
   it("makes the wordmark the only <h1>", async () => {
@@ -130,6 +130,14 @@ describe("landing page (BUILD_PLAN Phase 2)", () => {
     expect(html).toContain("Curated capsule · 10 houses");
     expect(html).toContain("Brush the rail. Lift any piece.");
     expect(html).toMatch(/GABLE &amp; TARN · \$/);
+  });
+
+  it("links all four chamber tiles into their vaults, with price bands from tiers.json", async () => {
+    const { html } = await visit("/");
+    const chambers = html.slice(html.indexOf('id="vaults"'));
+    for (const tier of ["executive", "premium", "luxury", "elite"]) expect(chambers).toContain(`href="/vault/${tier}"`);
+    expect(chambers).toMatch(/\$1,000(?:<!-- -->)?<\/span> – <span[^>]*>\$5,000/);
+    expect(chambers).toContain("Sealed");
   });
 
   it("uses at least three card footprints", async () => {

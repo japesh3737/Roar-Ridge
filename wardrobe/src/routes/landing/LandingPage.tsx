@@ -8,6 +8,7 @@ import { vaultHref } from "@/config/vaults";
 import { isSealed, type CatalogEntry, type Category, type ProductSummary } from "@/domain/types";
 import housesJson from "@/data/houses.json";
 import type { House } from "@/domain/types";
+import { ChamberTiles } from "@/components/shell/ChamberTiles";
 import { Hero } from "@/routes/landing/Hero";
 import { Teaser } from "@/routes/landing/Teaser";
 
@@ -59,6 +60,7 @@ export default function LandingPage() {
       <Hero />
       <Teaser products={open} houses={HOUSES} />
       <CatalogStream entries={shown} category={category} onCategoryChange={setCategory} houses={HOUSES} />
+      <ChamberTiles id="vaults" />
       <VaultTransitionOverlay entry={routing} />
     </VaultRouteContext>
   );

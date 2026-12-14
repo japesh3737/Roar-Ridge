@@ -96,6 +96,8 @@ export interface Vault {
   path: string;
   checkout: "express" | "bag";
   description: string;
+  /** One line on how the vault feels (the original "atmospheric cue", in customer words). */
+  atmosphere: string;
 }
 
 export type UnlockStatus = "locked" | "unlocking" | "unlocked";
