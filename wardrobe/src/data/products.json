@@ -1,0 +1,273 @@
+[
+  {
+    "id": "fl-khangri-hoodie",
+    "line": "Foothill Line",
+    "name": "Khangri Heavyweight Hoodie",
+    "category": "hoodies",
+    "price": { "amount": 29000, "currency": "USD" },
+    "edition": { "label": "Core · 01" },
+    "summary": "520 gsm brushed-back cotton fleece with articulated raglan sleeves.",
+    "materials": ["520 gsm loopback cotton", "Double-layer storm hood", "Tonal emblem embroidery"],
+    "specs": [
+      { "label": "Weight", "value": "520 gsm" },
+      { "label": "Cut", "value": "Boxy" },
+      { "label": "Hood", "value": "Double layer" }
+    ],
+    "media": { "images": [] },
+    "variants": [
+      { "id": "fl-khangri-hoodie-s", "size": "S", "stock": "in" },
+      { "id": "fl-khangri-hoodie-m", "size": "M", "stock": "in" },
+      { "id": "fl-khangri-hoodie-l", "size": "L", "stock": "low" },
+      { "id": "fl-khangri-hoodie-xl", "size": "XL", "stock": "out" }
+    ],
+    "card": { "rhythm": "technical" },
+    "marquee": true
+  },
+  {
+    "id": "fl-terai-field-jacket",
+    "line": "Foothill Line",
+    "name": "Terai Canvas Field Jacket",
+    "category": "outerwear",
+    "price": { "amount": 26500, "currency": "USD" },
+    "edition": { "label": "Core · 02" },
+    "summary": "12 oz organic canvas, triple-stitched seams and matte gunmetal hardware.",
+    "materials": ["12 oz organic canvas", "Corduroy collar", "Blanket-lined body"],
+    "specs": [
+      { "label": "Shell", "value": "Organic cotton" },
+      { "label": "Hardware", "value": "Gunmetal" },
+      { "label": "Lining", "value": "Wool blanket" }
+    ],
+    "media": { "images": [] },
+    "variants": [
+      { "id": "fl-terai-field-jacket-m", "size": "M", "stock": "in" },
+      { "id": "fl-terai-field-jacket-l", "size": "L", "stock": "in" }
+    ],
+    "card": { "rhythm": "technical" }
+  },
+  {
+    "id": "fl-storm-cap",
+    "line": "Foothill Line",
+    "name": "Storm Cap & Gaiter",
+    "category": "accessories",
+    "price": { "amount": 19500, "currency": "USD" },
+    "edition": { "label": "Core · 03" },
+    "summary": "Wind-resistant ripstop crown with a detachable merino storm gaiter.",
+    "materials": ["Nylon ripstop", "Merino liner", "Laser-etched crest"],
+    "specs": [
+      { "label": "Membrane", "value": "Windproof 3L" },
+      { "label": "Lining", "value": "Merino" },
+      { "label": "Fit", "value": "Toggle adjust" }
+    ],
+    "media": { "images": [] },
+    "variants": [{ "id": "fl-storm-cap-os", "size": "One size", "stock": "in" }],
+    "card": { "rhythm": "editorial" }
+  },
+  {
+    "id": "fl-contour-overshirt",
+    "line": "Foothill Line",
+    "name": "Contour Twill Overshirt",
+    "category": "structured",
+    "price": { "amount": 24000, "currency": "USD" },
+    "edition": { "label": "Core · 04" },
+    "summary": "Heavy cotton twill with a sharp collar stand and concealed placket.",
+    "materials": ["14 oz cotton twill", "Horn-effect buttons", "Bar-tacked pockets"],
+    "specs": [
+      { "label": "Fabric", "value": "14 oz twill" },
+      { "label": "Collar", "value": "Stand" },
+      { "label": "Placket", "value": "Concealed" }
+    ],
+    "media": { "images": [] },
+    "variants": [
+      { "id": "fl-contour-overshirt-s", "size": "S", "stock": "in" },
+      { "id": "fl-contour-overshirt-m", "size": "M", "stock": "in" },
+      { "id": "fl-contour-overshirt-l", "size": "L", "stock": "in" }
+    ],
+    "card": { "rhythm": "editorial" }
+  },
+  {
+    "id": "fl-basecamp-crew",
+    "line": "Foothill Line",
+    "name": "Basecamp Loopback Crew",
+    "category": "hoodies",
+    "price": { "amount": 21000, "currency": "USD" },
+    "edition": { "label": "Core · 05" },
+    "summary": "Mid-weight loopback crew with ribbed side panels and a dropped shoulder.",
+    "materials": ["420 gsm loopback cotton", "Rib side panels"],
+    "specs": [
+      { "label": "Weight", "value": "420 gsm" },
+      { "label": "Shoulder", "value": "Dropped" },
+      { "label": "Rib", "value": "2×2" }
+    ],
+    "media": { "images": [] },
+    "variants": [
+      { "id": "fl-basecamp-crew-m", "size": "M", "stock": "in" },
+      { "id": "fl-basecamp-crew-l", "size": "L", "stock": "in" }
+    ],
+    "card": { "rhythm": "technical" }
+  },
+  {
+    "id": "rl-the-stripe-coat",
+    "line": "Ridge Line",
+    "name": "The Stripe Faux-Fur Coat",
+    "category": "outerwear",
+    "price": { "amount": 89000, "currency": "USD" },
+    "edition": { "label": "Drop 04 · 001 / 120", "run": 120, "number": 1 },
+    "summary": "Long-pile ivory faux fur with an obsidian stripe intarsia and satin lining.",
+    "materials": ["High-density faux fur", "Cupro satin lining", "Concealed magnetic placket"],
+    "specs": [
+      { "label": "Edition", "value": "120 numbered" },
+      { "label": "Pile", "value": "42 mm" },
+      { "label": "Closure", "value": "Magnetic" }
+    ],
+    "media": { "images": [] },
+    "variants": [
+      { "id": "rl-the-stripe-coat-s", "size": "S", "stock": "low" },
+      { "id": "rl-the-stripe-coat-m", "size": "M", "stock": "in" },
+      { "id": "rl-the-stripe-coat-l", "size": "L", "stock": "in" }
+    ],
+    "card": { "rhythm": "oversized" },
+    "marquee": true
+  },
+  {
+    "id": "rl-alpine-mohair-crew",
+    "line": "Ridge Line",
+    "name": "Alpine Mohair Crewneck",
+    "category": "structured",
+    "price": { "amount": 54000, "currency": "USD" },
+    "edition": { "label": "Limited · 45", "run": 45 },
+    "summary": "Lofty brushed mohair and wool knit with a sculptural dropped shoulder.",
+    "materials": ["38% kid mohair", "32% virgin wool", "30% polyamide"],
+    "specs": [
+      { "label": "Gauge", "value": "5 gauge" },
+      { "label": "Finish", "value": "Hand-brushed" },
+      { "label": "Run", "value": "45 pieces" }
+    ],
+    "media": { "images": [] },
+    "variants": [
+      { "id": "rl-alpine-mohair-crew-m", "size": "M", "stock": "in" },
+      { "id": "rl-alpine-mohair-crew-l", "size": "L", "stock": "low" }
+    ],
+    "card": { "rhythm": "editorial" }
+  },
+  {
+    "id": "rl-scree-jersey",
+    "line": "Ridge Line",
+    "name": "Scree Structured Jersey",
+    "category": "structured",
+    "price": { "amount": 65000, "currency": "USD" },
+    "edition": { "label": "Studio · 80", "run": 80 },
+    "summary": "340 gsm dry-hand jersey with bonded seams and a raw-cut hem.",
+    "materials": ["340 gsm cotton jersey", "Bonded shoulder tape", "Enzyme wash"],
+    "specs": [
+      { "label": "Fabric", "value": "340 gsm" },
+      { "label": "Seam", "value": "Ultrasonic bonded" },
+      { "label": "Run", "value": "80 pieces" }
+    ],
+    "media": { "images": [] },
+    "variants": [
+      { "id": "rl-scree-jersey-s", "size": "S", "stock": "in" },
+      { "id": "rl-scree-jersey-m", "size": "M", "stock": "in" }
+    ],
+    "card": { "rhythm": "technical" }
+  },
+  {
+    "id": "rl-cornice-hoodie",
+    "line": "Ridge Line",
+    "name": "Cornice Bonded Hoodie",
+    "category": "hoodies",
+    "price": { "amount": 42000, "currency": "USD" },
+    "edition": { "label": "Limited · 60", "run": 60 },
+    "summary": "Bonded double-face fleece with a sculpted hood and sealed seams.",
+    "materials": ["Double-face fleece", "Sealed seams", "Waxed drawcord"],
+    "specs": [
+      { "label": "Fabric", "value": "Double face" },
+      { "label": "Seams", "value": "Sealed" },
+      { "label": "Run", "value": "60 pieces" }
+    ],
+    "media": { "images": [] },
+    "variants": [
+      { "id": "rl-cornice-hoodie-m", "size": "M", "stock": "in" },
+      { "id": "rl-cornice-hoodie-l", "size": "L", "stock": "in" }
+    ],
+    "card": { "rhythm": "oversized" }
+  },
+  {
+    "id": "gl-annapurna-parka",
+    "line": "Glacier Line",
+    "name": "Annapurna Expedition Parka",
+    "category": "outerwear",
+    "price": { "amount": 320000, "currency": "USD" },
+    "edition": { "label": "Collector · 25", "run": 25 },
+    "summary": "Baffled silhouette packed with 900-fill down and a reinforced ripstop shell.",
+    "materials": ["3L reinforced ripstop", "900-fill responsible down", "Reflective lining"],
+    "specs": [
+      { "label": "Thermal", "value": "−35 °C" },
+      { "label": "Fill power", "value": "900" },
+      { "label": "Run", "value": "25 pieces" }
+    ],
+    "media": { "images": [] },
+    "variants": [
+      { "id": "gl-annapurna-parka-m", "size": "M", "stock": "in" },
+      { "id": "gl-annapurna-parka-l", "size": "L", "stock": "low" }
+    ],
+    "card": { "rhythm": "oversized" },
+    "marquee": true
+  },
+  {
+    "id": "gl-nocturne-blouson",
+    "line": "Glacier Line",
+    "name": "Nocturne Wool & Leather Blouson",
+    "category": "structured",
+    "price": { "amount": 279000, "currency": "USD" },
+    "edition": { "label": "Atelier · 18", "run": 18 },
+    "summary": "Virgin wool body framed by full-grain leather shoulder panels and a silk lining.",
+    "materials": ["Virgin wool", "Full-grain leather", "Silk lining"],
+    "specs": [
+      { "label": "Tailoring", "value": "Atelier" },
+      { "label": "Trim", "value": "Aniline leather" },
+      { "label": "Run", "value": "18 pieces" }
+    ],
+    "media": { "images": [] },
+    "variants": [
+      { "id": "gl-nocturne-blouson-m", "size": "M", "stock": "in" },
+      { "id": "gl-nocturne-blouson-l", "size": "L", "stock": "in" }
+    ],
+    "card": { "rhythm": "editorial" }
+  },
+  {
+    "id": "gl-moraine-cape",
+    "line": "Glacier Line",
+    "name": "Moraine Felted Cape",
+    "category": "outerwear",
+    "price": { "amount": 185000, "currency": "USD" },
+    "edition": { "label": "Collector · 30", "run": 30 },
+    "summary": "Dense boiled-wool cape with a funnel collar and hand-finished edges.",
+    "materials": ["Boiled wool", "Hand-finished edges", "Horn toggle"],
+    "specs": [
+      { "label": "Weight", "value": "980 gsm" },
+      { "label": "Collar", "value": "Funnel" },
+      { "label": "Run", "value": "30 pieces" }
+    ],
+    "media": { "images": [] },
+    "variants": [{ "id": "gl-moraine-cape-os", "size": "One size", "stock": "in" }],
+    "card": { "rhythm": "oversized" }
+  },
+  {
+    "id": "gl-serac-holdall",
+    "line": "Glacier Line",
+    "name": "Serac Leather Holdall",
+    "category": "accessories",
+    "price": { "amount": 140000, "currency": "USD" },
+    "edition": { "label": "Collector · 40", "run": 40 },
+    "summary": "Vegetable-tanned leather holdall on a rigid base with forged hardware.",
+    "materials": ["Vegetable-tanned leather", "Forged hardware", "Canvas lining"],
+    "specs": [
+      { "label": "Volume", "value": "38 L" },
+      { "label": "Base", "value": "Rigid" },
+      { "label": "Run", "value": "40 pieces" }
+    ],
+    "media": { "images": [] },
+    "variants": [{ "id": "gl-serac-holdall-os", "size": "One size", "stock": "in" }],
+    "card": { "rhythm": "technical" }
+  }
+]
