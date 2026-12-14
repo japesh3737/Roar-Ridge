@@ -6,14 +6,19 @@ import { VaultRouteContext } from "@/components/transition/vault-route";
 import VaultTransitionOverlay from "@/components/transition/VaultTransitionOverlay";
 import { vaultHref } from "@/config/vaults";
 import { isSealed, type CatalogEntry, type Category, type ProductSummary } from "@/domain/types";
+import housesJson from "@/data/houses.json";
+import type { House } from "@/domain/types";
 import { Hero } from "@/routes/landing/Hero";
+import { Teaser } from "@/routes/landing/Teaser";
+
+const HOUSES = housesJson as House[];
 
 // shortcut: the legacy overlay's fixed hold before navigating; replaced by the transition director in Phase 3.
 const OVERLAY_HOLD_MS = 900;
 
 const isCategory = (v: string | null): v is Category => CATEGORIES.some((c) => c.id === v);
 
-/** Landing (brief §2): announcement bar (in RootLayout) → hero with teaser → catalog stream. Nothing else. */
+/** Landing (FEATURE_INVENTORY): announcement bar (in RootLayout) → hero → house banner and marquee → rail → catalog. */
 export default function LandingPage() {
   const { entries } = useLoaderData() as { entries: CatalogEntry[] };
   const navigate = useNavigate();
@@ -26,10 +31,7 @@ export default function LandingPage() {
   const raw = params.get("category");
   const category = isCategory(raw) ? raw : undefined;
   const shown = React.useMemo(() => (category ? entries.filter((e) => e.category === category) : entries), [entries, category]);
-  const teaser = React.useMemo(
-    () => entries.filter((e): e is ProductSummary => !isSealed(e) && e.marquee === true),
-    [entries],
-  );
+  const open = React.useMemo(() => entries.filter((e): e is ProductSummary => !isSealed(e)), [entries]);
 
   const route = React.useCallback(
     (entry: CatalogEntry) => {
@@ -54,7 +56,8 @@ export default function LandingPage() {
     <VaultRouteContext value={route}>
       <title>Roar &amp; Ridge · Himalayan streetwear</title>
       <meta name="description" content="Roar & Ridge: luxury streetwear from the foothills to the summit. Choose a piece and ascend to its vault." />
-      <Hero teaser={teaser} />
+      <Hero />
+      <Teaser products={open} houses={HOUSES} />
       <CatalogStream entries={shown} category={category} onCategoryChange={setCategory} />
       <VaultTransitionOverlay entry={routing} />
     </VaultRouteContext>

@@ -10,6 +10,8 @@ export interface VaultLinkProps {
   children: ReactNode;
   className?: string;
   "aria-label"?: string;
+  /** -1 for a visual duplicate (e.g. the marquee's second copy) that must still work on click. */
+  tabIndex?: number;
 }
 
 /** The only way to link to a piece (CLAUDE.md). A real <a href="/vault/<tier>?piece=<id>">. */
@@ -21,6 +23,7 @@ export function VaultLink({ entry, origin, children, className, ...rest }: Vault
       className={className}
       data-tier={entry.tier}
       aria-label={rest["aria-label"]}
+      tabIndex={rest.tabIndex}
       onClick={(e) => {
         if (!route || !isPlainClick(e)) return;
         e.preventDefault();

@@ -85,9 +85,9 @@ describe("landing page (BUILD_PLAN Phase 2)", () => {
   const sectionOrder = (html: string) =>
     [...html.matchAll(/<section[^>]*(?:aria-label="([^"]+)"|id="([^"]+)")/g)].map((m) => m[1] ?? m[2]);
 
-  it("orders announcement bar, hero, teaser, catalog and nothing else", async () => {
+  it("keeps the original sections in order: announcements, hero, houses, rail, catalog", async () => {
     const { html } = await visit("/");
-    expect(sectionOrder(html)).toEqual(["Announcements", "hero", "Curated pieces", "catalog"]);
+    expect(sectionOrder(html)).toEqual(["Announcements", "hero", "Houses", "The wardrobe rail", "catalog"]);
   });
 
   it("makes the wordmark the only <h1>", async () => {
@@ -96,15 +96,18 @@ describe("landing page (BUILD_PLAN Phase 2)", () => {
     expect(html).toMatch(/<h1[^>]*class="wordmark[^"]*"[^>]*>.*Roar &amp; Ridge.*<\/h1>/s);
   });
 
-  it("renders every catalog and teaser card as a link into a vault", async () => {
+  it("renders every catalog card, hanger and marquee house as a link into a vault", async () => {
     const { html } = await visit("/");
     const catalog = html.slice(html.indexOf('id="catalog"'));
-    const teaser = html.slice(html.indexOf('aria-label="Curated pieces"'), html.indexOf('id="catalog"'));
+    const teaser = html.slice(html.indexOf('id="rail"'), html.indexOf('id="catalog"'));
+    const marquee = html.slice(html.indexOf('aria-label="Houses"'), html.indexOf('id="rail"'));
+    const houses = [...marquee.matchAll(/<a\s[^>]*>/g)].map((m) => m[0]);
     const cards = [...catalog.matchAll(/<a\s[^>]*class="card[^"]*"[^>]*>/g)].map((m) => m[0]);
     const hangers = [...teaser.matchAll(/<a\s[^>]*data-garment[^>]*>/g)].map((m) => m[0]);
     expect(cards.length).toBeGreaterThanOrEqual(16);
-    expect(hangers.length).toBeGreaterThanOrEqual(3);
-    for (const a of [...cards, ...hangers]) expect(a).toMatch(/href="\/vault\//);
+    expect(hangers).toHaveLength(10);
+    expect(houses).toHaveLength(20); // two marquee copies; the second is out of the tab order
+    for (const a of [...cards, ...hangers, ...houses]) expect(a).toMatch(/href="\/vault\//);
     expect(html).not.toMatch(/role="button"/);
   });
 
@@ -115,6 +118,17 @@ describe("landing page (BUILD_PLAN Phase 2)", () => {
       expect(html).not.toContain(secret);
     }
     expect(html).toContain('href="/vault/elite?piece=sa-prototype-001"');
+  });
+
+  it("names fictional houses only: ten on the marquee, house tags on the hangers", async () => {
+    const { html } = await visit("/");
+    const marquee = html.slice(html.indexOf('aria-label="Houses"'), html.indexOf('id="rail"'));
+    for (const name of ["Roar &amp; Ridge", "Maison Moraine", "Gable &amp; Tarn", "Icefall", "Terai Club", "Firn Studios", "Nocturne Col", "Still Air", "Dzo Works", "Cairn Paris"]) {
+      expect(marquee).toContain(`>${name}<`);
+    }
+    expect(html).toContain("Curated capsule · 10 houses");
+    expect(html).toContain("Brush the rail. Lift any piece.");
+    expect(html).toMatch(/GABLE &amp; TARN · \$/);
   });
 
   it("uses at least three card footprints", async () => {

@@ -2,8 +2,6 @@ import * as React from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { FrameSequence } from "@/components/media/FrameSequence";
 import { useMediaQuery } from "@/components/media/use-media-query";
-import type { ProductSummary } from "@/domain/types";
-import { Teaser } from "@/routes/landing/Teaser";
 import "./Hero.css";
 
 const FRAME_COUNT = 596;
@@ -15,15 +13,11 @@ const CAPTIONS = [
   { from: 0.6, to: 1.01, text: "Raised at altitude." },
 ];
 
-export interface HeroProps {
-  teaser: ProductSummary[];
-}
-
 /**
  * Landing hero (brief §2): wordmark and emblem as the <h1>, the leopard sequence on a short scroll runway,
- * a Himalayan ridge layer, then the teaser. The scroll handler writes to a ref and the DOM only.
+ * a Himalayan ridge layer. The scroll handler writes to a ref and the DOM only.
  */
-export function Hero({ teaser }: HeroProps) {
+export function Hero() {
   const runway = React.useRef<HTMLElement | null>(null);
   const stage = React.useRef<HTMLDivElement | null>(null);
   const progress = React.useRef(0);
@@ -104,7 +98,6 @@ export function Hero({ teaser }: HeroProps) {
           <div className="hero-ridge" aria-hidden="true" />
         </div>
       </section>
-      <Teaser products={teaser} />
     </>
   );
 }

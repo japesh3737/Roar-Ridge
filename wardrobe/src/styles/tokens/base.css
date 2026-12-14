@@ -69,6 +69,9 @@
   --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
   --stagger: 60ms;
   --inertia: 0.2;
+  /* Original landing set pieces (DESIGN_SYSTEM §2.2): brand marquee loop, house-banner name change. */
+  --marquee-dur: 30s;
+  --banner-interval: 2200ms;
 
   /* Texture */
   --texture-image: var(--texture-grain);
