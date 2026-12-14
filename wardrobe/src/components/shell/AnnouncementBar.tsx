@@ -3,6 +3,7 @@ import { ChevronRight, Pause, Play } from "lucide-react";
 import { Link } from "react-router";
 import { SnowLeopardEmblem } from "@/components/brand/SnowLeopardEmblem";
 import { usePrefersReducedMotion } from "@/components/media/use-media-query";
+import { SITE } from "@/config/site";
 import type { Announcement } from "@/domain/types";
 
 export interface AnnouncementBarProps {
@@ -44,9 +45,12 @@ export function AnnouncementBar({ items, intervalMs = 5000, className }: Announc
       }}
     >
       <div className="mx-auto flex min-h-10 max-w-7xl items-center gap-4 px-[var(--frame-inset)]">
-        <SnowLeopardEmblem className="hidden size-4 shrink-0 text-ink-muted sm:block" />
+        <span className="hidden shrink-0 items-center gap-2 text-ink-muted type-data sm:inline-flex">
+          <SnowLeopardEmblem className="size-4" />
+          <span>{SITE.coordinates}</span>
+        </span>
 
-        <p key={item.id} className="m-0 animate-in fade-in [animation-duration:var(--dur-slow)] min-w-0 flex-1 truncate text-center type-label">
+        <p key={item.id} className="m-0 min-w-0 flex-1 animate-in fade-in slide-in-from-bottom-3 truncate text-center [animation-duration:var(--dur-slow)] type-label motion-reduce:animate-none">
           {item.href ? (
             <Link to={item.href} className="text-ink underline-offset-4 hover:underline">
               {item.text}
@@ -55,6 +59,13 @@ export function AnnouncementBar({ items, intervalMs = 5000, className }: Announc
             item.text
           )}
         </p>
+
+        <Link
+          to="/#vaults"
+          className="hidden min-h-8 shrink-0 items-center border border-line px-2.5 text-ink no-underline type-label hover:border-line-strong md:inline-flex"
+        >
+          Enter vaults
+        </Link>
 
         {items.length > 1 && (
           <div className="flex shrink-0 items-center gap-2">
