@@ -17,7 +17,7 @@ Nothing here blocks phase 1. Each question lists the assumption the plan uses un
 | Q7 | **Checkout per vault.** The brief gives "direct checkout" to Executive only. What do the others do? | Executive: "Checkout now" skips bag review. Premium/Luxury/Elite: add to bag; labels "Add to bag" / "Reserve this piece" / "Claim". Checkout itself is a stub | Phase 3 |
 | Q8 | **Hero footage.** The sequence is a snow leopard and a model on a studio backdrop. There is no Himalayan landscape. Is new mountain footage coming? | Keep the footage; add the mountain as a CSS ridge-line layer and textures | Phase 2 |
 | Q9 | **SEO depth.** Is organic search a launch requirement? | No. Client-rendered SPA with per-route meta. Prerendering is a follow-up, not in the six phases | Phase 6 |
-| Q10 | **Real product media.** Who supplies photography and 360 spin sets, and in what format? | None yet. Placeholder plates; one generated spin set for testing. 36 frames per spin | Phase 4 |
+| Q10 | **Real product media.** Who supplies photography and 360 spin sets, and in what format? | Interim (2026-12-14, user request): free-licence Unsplash photos, self-hosted under `public/media/`, credits in `public/media/CREDITS.md`. Replace with brand photography when supplied. Missing images still render the placeholder plate. Spin sets: one generated set for testing, 36 frames | Phase 4 |
 | Q11 | **Analytics vendor and consent.** Which tool, and which regions' consent rules apply? | Vendor-neutral `dataLayer` events, no vendor script, no consent banner | Phase 6 |
 | Q12 | **Hosting.** Which host and domain? | Any static host with SPA fallback; GitHub Actions for CI | Phase 6 |
 | Q13 | **Git.** The folder is not a repository. OK to `git init` at `r f/` in phase 1? | Yes, after asking once at the start of phase 1 | Phase 1 |
@@ -109,3 +109,9 @@ Full list with file references: `ARCHITECTURE.md` §1.4. The ones that change th
 | 2026-12-14 | UI reads `product.tier`; only the API layer runs the tier engine | Sealed pieces have no client-side price |
 | 2026-12-14 | One palette file; Tailwind default colours removed | Makes "no fixed palette" enforceable |
 | 2026-12-14 | No state library, no MSW, no SCSS | Not needed at this size |
+| 2026-12-14 | Phase 2: interim product and landscape photos from Unsplash (Unsplash License), self-hosted at 480/960/1600 px (landscape 960/1600/2400) | User asked for real images now; no remote host. Several are rough matches (see `public/media/CREDITS.md`) |
+| 2026-12-14 | Phase 2: minimal `VaultLink` (an `<a href>`; plain click shows the legacy overlay, then navigates; modified clicks act as links). Phase 3 swaps in `routeToVault` | Cards had to be links before the director exists |
+| 2026-12-14 | Phase 2: mock `getCatalog` returns `SealedProduct` for Elite pieces now; `getVaultProducts("elite")` stays open until Phase 5 | Acceptance needs sealed cards; the mock unlock is always locked |
+| 2026-12-14 | Phase 2: hero frames beyond the poster load on the first scroll, not after first paint | Keeps the landing under 1.5 MB before interaction (measured 373 KB desktop, 285 KB mobile) |
+| 2026-12-14 | Phase 2: rail migrated to tokens (not allowlisted). Palette gains `--p-light`, `--p-shadow`, `--p-wood`, `--p-chrome` for illustrated light and materials, bound to roles `--shade-light`, `--shade-dark`, `--material-wood`, `--material-chrome` | Allowlist holds only vault-phase files; no later phase migrates the rail |
+| 2026-12-14 | Phase 2: `[data-tone="night"]` re-binds roles to dark ramp steps for the announcement bar, hero stage and sealed plates | Dark bands on the light landing without colour literals |

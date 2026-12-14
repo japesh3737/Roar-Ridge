@@ -98,13 +98,15 @@ Note: with a second server bound to IPv4 `127.0.0.1:8000`, the `curl` above must
 
 **Acceptance criteria**
 
-- Landing order: announcement bar → hero (wordmark + emblem, leopard sequence, ridge) with teaser → catalog stream. Nothing else.
-- First catalog card is reachable within about 3 viewport heights of scroll.
-- Every catalog and teaser card is an `<a>` whose `href` starts with `/vault/`. Elite entries render as sealed cards with no name, price or image.
-- At least three distinct card footprints appear in the stream.
-- With reduced motion: hero shows one still frame; announcement does not rotate.
-- `lint:tokens` passes; allowlist contains only vault-phase files.
-- Fonts load from `/fonts/` (Network panel shows no font or image request to another origin).
+Status 2026-12-14: verified by `src/app/routes.test.tsx` (server render) and a scripted headless-Chrome run over CDP at 1440×900 and 390×844, against the dev server and the production build (`npm run preview`). The Claude browser extension was not connected; the checks below were read from screenshots and DOM/network data, not by hand in DevTools.
+
+- [x] Landing order: announcement bar → hero (wordmark + emblem, leopard sequence, ridge) with teaser → catalog stream. Nothing else.
+- [x] First catalog card is reachable within about 3 viewport heights of scroll. *(2.6 vh desktop, 2.8 vh mobile.)*
+- [x] Every catalog and teaser card is an `<a>` whose `href` starts with `/vault/`. Elite entries render as sealed cards with no name, price or image. *(Elite fixtures still ship in the entry chunk until Phase 5.)*
+- [x] At least three distinct card footprints appear in the stream.
+- [x] With reduced motion: hero shows one still frame; announcement does not rotate.
+- [x] `lint:tokens` passes; allowlist contains only vault-phase files. *(VaultChambers, Lookbook, ClothCarousel, EliteUnlockProgressBar.)*
+- [x] Fonts load from `/fonts/` (Network panel shows no font or image request to another origin). *(Production build before first scroll: 21 requests, 373 KB desktop / 285 KB mobile, no other origin.)*
 
 **Verify**
 

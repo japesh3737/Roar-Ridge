@@ -351,7 +351,7 @@ export interface Product {
 }
 
 export type ProductSummary =
-  Pick<Product, "id" | "line" | "name" | "category" | "price" | "tier" | "edition" | "card"> &
+  Pick<Product, "id" | "line" | "name" | "category" | "price" | "tier" | "edition" | "card" | "marquee"> &
   { image?: MediaImage };
 
 export interface SealedProduct {   // what a locked visitor receives for an Elite piece
@@ -419,7 +419,7 @@ Contract rules:
 | Asset | Rule |
 |---|---|
 | Product images | `public/media/products/<id>/<role>-<width>.webp` at 480, 960, 1600. `Media` builds `srcset` from that convention and always sets `width`/`height`. Until real images exist, omit `image` and the placeholder plate renders |
-| Hero frames | Keep the existing sets. `FrameSequence` takes a `step` prop; the hero uses every 5th frame (120 frames). First frame is the LCP poster and is preloaded in `index.html`. Remaining frames load after first paint in the existing coarse-to-fine order. Scroll runway ≤ `250vh`. Delete unused frames in phase 6 |
+| Hero frames | Keep the existing sets. `FrameSequence` takes a `step` prop; the hero uses every 5th frame (120 frames). First frame is the LCP poster and is preloaded in `index.html`. Remaining frames load on the first scroll, in the existing coarse-to-fine order (keeps the pre-interaction budget). Scroll runway ≤ `250vh`. Delete unused frames in phase 6 |
 | 360 spins | 36 frames at 10° steps, 1,200 px wide, `public/media/spins/<id>/000.webp … 035.webp`, declared in `product.media.spin`. `Spin360` drives `FrameSequence` by drag instead of scroll. No spin data → the control is not rendered. Never fake a spin with CSS rotation |
 | Video | Optional short loops, `preload="none"`, with a poster, muted, `playsinline`. Not required by any phase |
 | Fonts | Self-hosted woff2 in `public/fonts`, `font-display: swap`. Only the landing pairing is preloaded; each vault's faces load with its chunk |

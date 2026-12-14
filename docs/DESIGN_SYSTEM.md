@@ -32,6 +32,10 @@ Paths are relative to `wardrobe/src/`.
 | `--focus` | Focus outline |
 | `--scrim` | Overlays |
 | `--signal` | At most one emphasis role. Never the only carrier of meaning |
+| `--shade-light`, `--shade-dark` | Light and shadow inside illustrated media (rail garments). Not for UI surfaces |
+| `--material-wood`, `--material-chrome` | Illustrated hanger materials |
+
+`[data-tone="night"]` re-binds the roles to dark ramp steps for dark bands on a light page (announcement bar, hero stage, sealed plates).
 
 Vault files may map roles to different ramp steps (Elite is darkest). They may not introduce new colours.
 
@@ -43,7 +47,7 @@ Allowed outside `palette.css`: `currentColor`, `transparent`, `color-mix()` over
 
 | Group | Tokens |
 |---|---|
-| Type | `--font-display`, `--font-text`, `--font-data`, `--display-size`, `--display-weight`, `--display-tracking`, `--display-case`, `--display-leading`, `--text-size`, `--label-size`, `--label-tracking`, `--type-ratio`, `--measure` |
+| Type | `--font-display`, `--font-text`, `--font-data`, `--display-size`, `--display-weight`, `--display-tracking`, `--display-case`, `--display-leading`, `--display-stretch` (Executive condensed), `--display-style` (Elite italic), `--data-variant` (Luxury small caps), `--text-size`, `--label-size`, `--label-tracking`, `--type-ratio`, `--measure` |
 | Border | `--border-hair`, `--border-rule`, `--border-frame`, `--radius` |
 | Space | `--space-unit`, `--gutter`, `--rhythm-stack`, `--rhythm-section`, `--frame-inset`, `--grid-cols` |
 | Motion | `--dur-swift`, `--dur-base`, `--dur-slow`, `--dur-reveal`, `--dur-threshold`, `--ease-standard`, `--ease-enter`, `--ease-exit`, `--stagger`, `--inertia` |
