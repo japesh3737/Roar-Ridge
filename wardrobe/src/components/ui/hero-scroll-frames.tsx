@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 
 const FRAME_COUNT = 596;
