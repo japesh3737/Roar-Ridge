@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Link } from "react-router";
 import {
   ChevronLeft,
   ChevronRight,
@@ -14,20 +15,24 @@ import { SnowLeopardEmblem } from "@/components/brand/SnowLeopardEmblem";
 import EliteUnlockProgressBar, {
   type UnlockVisualState,
 } from "@/components/unlock/EliteUnlockProgressBar";
-import {
-  CATALOG_STREAM_ITEMS,
-  VAULT_META,
-  VAULT_ORDER,
-  evaluateVaultTier,
-  type CatalogGarment,
-  type VaultTierId,
-} from "@/data/vaults";
+import { VAULT_BY_ID, VAULT_ORDER } from "@/config/vaults";
+import { formatMoney } from "@/domain/money";
+import type { MediaImage, Product, TierId } from "@/domain/types";
 
 export interface VaultChambersProps {
-  activeVault: VaultTierId;
-  selectedGarment: CatalogGarment | null;
-  onSelectVault: (tier: VaultTierId) => void;
-  onAddToBag: (garment: CatalogGarment) => void;
+  activeVault: TierId;
+  /** Products of activeVault only. */
+  products: Product[];
+  focusedId: string | null;
+  onAddToBag: (product: Product) => void;
+}
+
+const imageOf = (p: Product, role: MediaImage["role"] = "product"): MediaImage | undefined =>
+  p.media.images.find((i) => i.role === role) ?? p.media.images[0];
+
+/** Image, or nothing: the frame behind it acts as a blank plate until Phase 2's Media placeholder. */
+function PlateImage({ image, className, style }: { image?: MediaImage; className?: string; style?: React.CSSProperties }) {
+  return image ? <img src={image.src} alt={image.alt} className={className} style={style} /> : null;
 }
 
 /**
@@ -37,11 +42,10 @@ export interface VaultChambersProps {
  */
 export default function VaultChambers({
   activeVault,
-  selectedGarment,
-  onSelectVault,
+  products,
+  focusedId,
   onAddToBag,
 }: VaultChambersProps) {
-  const meta = VAULT_META[activeVault];
 
   // Premium Vault: Dynamic View Toggle (Editorial Lookbook vs. Technical Material Breakdown)
   const [premiumMode, setPremiumMode] = React.useState<"editorial" | "technical">(
@@ -49,11 +53,10 @@ export default function VaultChambers({
   );
 
   // Luxury Vault: 360-degree inspection angle, carousel index, and fullscreen zoom
-  const luxuryItems = React.useMemo(
-    () => CATALOG_STREAM_ITEMS.filter((i) => evaluateVaultTier(i.price) === "luxury"),
-    []
+  const luxuryItems = activeVault === "luxury" ? products : [];
+  const [luxuryIdx, setLuxuryIdx] = React.useState(() =>
+    Math.max(0, luxuryItems.findIndex((i) => i.id === focusedId))
   );
-  const [luxuryIdx, setLuxuryIdx] = React.useState(0);
   const [inspectAngle, setInspectAngle] = React.useState(0);
   const [zoomOpen, setZoomOpen] = React.useState(false);
 
@@ -62,22 +65,7 @@ export default function VaultChambers({
   const [eliteStateOverride, setEliteStateOverride] =
     React.useState<UnlockVisualState | undefined>(undefined);
 
-  React.useEffect(() => {
-    if (!selectedGarment) return;
-    const tier = evaluateVaultTier(selectedGarment.price);
-    if (tier === "luxury") {
-      const idx = luxuryItems.findIndex((i) => i.id === selectedGarment.id);
-      if (idx >= 0) setLuxuryIdx(idx);
-    }
-  }, [selectedGarment, luxuryItems]);
-
-  const vaultItems = React.useMemo(
-    () =>
-      CATALOG_STREAM_ITEMS.filter(
-        (item) => evaluateVaultTier(item.price) === activeVault
-      ),
-    [activeVault]
-  );
+  const vaultItems = products;
 
   const triggerUnlockSequence = () => {
     setEliteStateOverride("unlocking");
@@ -110,20 +98,20 @@ export default function VaultChambers({
               <SnowLeopardEmblem className="size-4 text-red-400" />
               <span>Four-Vault Tiered Architecture</span>
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-5xl">
-              Ascend the Chambers
-            </h2>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+              {VAULT_BY_ID[activeVault].name}
+            </h1>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <nav aria-label="Vaults" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {VAULT_ORDER.map((tierId, index) => {
-              const tier = VAULT_META[tierId];
+              const tier = VAULT_BY_ID[tierId];
               const isCurrent = tierId === activeVault;
               return (
-                <button
+                <Link
                   key={tierId}
-                  type="button"
-                  onClick={() => onSelectVault(tierId)}
+                  to={tier.path}
+                  aria-current={isCurrent ? "page" : undefined}
                   className={`flex flex-col items-start border px-4 py-3 text-left transition ${
                     isCurrent
                       ? "border-white bg-white text-black"
@@ -140,45 +128,17 @@ export default function VaultChambers({
                     {tier.name.replace(" Vault", "")}
                   </span>
                   <span className="mt-0.5 text-[10px] opacity-70">
-                    {tier.priceBand}
+                    {tier.elevation.label}
                   </span>
-                </button>
+                </Link>
               );
             })}
-          </div>
+          </nav>
         </div>
 
-        {/* Active Vault Telemetry Banner */}
-        <div className="mt-8 grid gap-4 border border-white/10 bg-white/[0.02] p-6 md:grid-cols-4">
-          <div>
-            <span className="text-[10px] uppercase tracking-[0.22em] text-neutral-500">
-              Chamber
-            </span>
-            <p className="mt-1 text-sm font-semibold uppercase tracking-[0.14em] text-white">
-              {meta.name}
-            </p>
-          </div>
-          <div>
-            <span className="text-[10px] uppercase tracking-[0.22em] text-neutral-500">
-              Elevation
-            </span>
-            <p className="mt-1 text-sm font-semibold uppercase tracking-[0.14em] text-neutral-200">
-              {meta.elevation}
-            </p>
-          </div>
-          <div>
-            <span className="text-[10px] uppercase tracking-[0.22em] text-neutral-500">
-              Gating & Logic
-            </span>
-            <p className="mt-1 text-xs text-neutral-300">{meta.gating}</p>
-          </div>
-          <div>
-            <span className="text-[10px] uppercase tracking-[0.22em] text-neutral-500">
-              Atmospheric Cue
-            </span>
-            <p className="mt-1 text-xs text-neutral-300">{meta.atmosphericCue}</p>
-          </div>
-        </div>
+        <p className="mt-8 max-w-2xl text-sm text-neutral-300">
+          {VAULT_BY_ID[activeVault].description}
+        </p>
 
         {/* ================================================================
             CHAMBER 1: EXECUTIVE VAULT
@@ -202,7 +162,7 @@ export default function VaultChambers({
 
             <div className="mt-8 grid gap-6 md:grid-cols-3">
               {vaultItems.map((item) => {
-                const isHighlighted = selectedGarment?.id === item.id;
+                const isHighlighted = focusedId === item.id;
                 return (
                   <div
                     key={item.id}
@@ -211,17 +171,13 @@ export default function VaultChambers({
                     }`}
                   >
                     <div className="aspect-[4/3] overflow-hidden border-b border-white/10">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="size-full object-cover"
-                      />
+                      <PlateImage image={imageOf(item)} className="size-full object-cover" />
                     </div>
                     <div className="flex flex-1 flex-col justify-between p-5">
                       <div>
                         <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-neutral-400">
-                          <span>{item.brand}</span>
-                          <span>{item.edition}</span>
+                          <span>{item.line}</span>
+                          <span>{item.edition.label}</span>
                         </div>
                         <h4 className="mt-2 text-base font-semibold text-white">
                           {item.name}
@@ -234,7 +190,7 @@ export default function VaultChambers({
                       <div className="mt-5 border-t border-white/10 pt-4">
                         <div className="flex items-center justify-between">
                           <span className="text-lg font-bold text-white">
-                            ${item.price}
+                            {formatMoney(item.price)}
                           </span>
                           <button
                             type="button"
@@ -308,11 +264,8 @@ export default function VaultChambers({
                   className="flex flex-col overflow-hidden rounded-sm border border-white/15 bg-[#12100e] shadow-2xl transition-all duration-500"
                 >
                   <div className="relative aspect-[4/5] overflow-hidden">
-                    <img
-                      src={
-                        premiumMode === "editorial" ? item.lookbookImage : item.image
-                      }
-                      alt={item.name}
+                    <PlateImage
+                      image={imageOf(item, premiumMode === "editorial" ? "lookbook" : "detail")}
                       className="size-full object-cover transition-transform duration-700 hover:scale-105"
                     />
                     <span className="absolute left-4 top-4 bg-black/70 px-3 py-1 text-[10px] uppercase tracking-[0.22em] text-white backdrop-blur-sm">
@@ -323,7 +276,7 @@ export default function VaultChambers({
                   <div className="flex flex-1 flex-col justify-between p-6">
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.22em] text-neutral-400">
-                        {item.brand} · {item.edition}
+                        {item.line} · {item.edition.label}
                       </p>
                       <h4 className="mt-1.5 text-lg font-semibold text-white">
                         {item.name}
@@ -347,7 +300,7 @@ export default function VaultChambers({
 
                     <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
                       <span className="text-base font-semibold text-white">
-                        ${item.price}
+                        {formatMoney(item.price)}
                       </span>
                       <button
                         type="button"
@@ -413,9 +366,8 @@ export default function VaultChambers({
             <div className="mt-10 grid items-center gap-10 lg:grid-cols-12">
               <div className="relative overflow-hidden border border-white/10 bg-black lg:col-span-7">
                 <div className="relative aspect-[4/3] overflow-hidden">
-                  <img
-                    src={activeLuxuryItem.image}
-                    alt={activeLuxuryItem.name}
+                  <PlateImage
+                    image={imageOf(activeLuxuryItem)}
                     style={{
                       transform: `perspective(900px) rotateY(${
                         ((inspectAngle - 180) / 180) * 16
@@ -453,7 +405,7 @@ export default function VaultChambers({
 
               <div className="space-y-6 lg:col-span-5">
                 <p className="text-[10px] uppercase tracking-[0.28em] text-neutral-400">
-                  {activeLuxuryItem.brand} · {activeLuxuryItem.edition}
+                  {activeLuxuryItem.line} · {activeLuxuryItem.edition.label}
                 </p>
                 <h4 className="font-serif text-3xl text-white">
                   {activeLuxuryItem.name}
@@ -475,7 +427,7 @@ export default function VaultChambers({
 
                 <div className="flex items-center justify-between pt-2">
                   <span className="text-2xl font-semibold text-white">
-                    ${activeLuxuryItem.price.toLocaleString()}
+                    {formatMoney(activeLuxuryItem.price)}
                   </span>
                   <button
                     type="button"
@@ -506,7 +458,8 @@ export default function VaultChambers({
                 </h3>
               </div>
 
-              {/* Interactive State Simulator for Testing All 3 Progress Bar States */}
+              {/* shortcut: DEV-only threshold simulator until the /dev/unlock panel (BUILD_PLAN Phase 5). */}
+              {import.meta.env.DEV && (
               <div className="flex flex-wrap items-center gap-3 border border-white/10 bg-white/[0.03] px-4 py-2.5">
                 <label
                   htmlFor="elite-progress-sim"
@@ -531,6 +484,7 @@ export default function VaultChambers({
                   Test Unlock
                 </button>
               </div>
+              )}
             </div>
 
             {/* Componentized Unlock System */}
@@ -553,9 +507,8 @@ export default function VaultChambers({
                   }`}
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-black">
-                    <img
-                      src={item.image}
-                      alt={item.name}
+                    <PlateImage
+                      image={imageOf(item)}
                       className={`size-full object-cover transition-all duration-700 ${
                         isEliteUnlocked
                           ? "scale-100 opacity-100 blur-0"
@@ -578,7 +531,7 @@ export default function VaultChambers({
                   <div className="mt-5 flex items-start justify-between gap-4">
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.24em] text-amber-300/80">
-                        {item.edition}
+                        {item.edition.label}
                       </p>
                       <h4 className="mt-1 text-lg font-semibold text-white">
                         {isEliteUnlocked ? item.name : "CLASSIFIED · SUMMIT ARCHIVE"}
@@ -596,7 +549,7 @@ export default function VaultChambers({
                         onClick={() => onAddToBag(item)}
                         className="shrink-0 border border-amber-200 bg-amber-200 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-white"
                       >
-                        ${item.price.toLocaleString()} · Claim
+                        {formatMoney(item.price)} · Claim
                       </button>
                     ) : null}
                   </div>
@@ -623,11 +576,7 @@ export default function VaultChambers({
           >
             <X className="size-5" />
           </button>
-          <img
-            src={activeLuxuryItem.image}
-            alt={activeLuxuryItem.name}
-            className="max-h-[88vh] max-w-full object-contain"
-          />
+          <PlateImage image={imageOf(activeLuxuryItem)} className="max-h-[88vh] max-w-full object-contain" />
         </div>
       ) : null}
     </section>

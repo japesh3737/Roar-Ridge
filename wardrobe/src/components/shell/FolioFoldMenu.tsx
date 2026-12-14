@@ -153,7 +153,7 @@ export default function FolioFoldMenu({
       </div>
 
       <header className="ffm-bar">
-        <a href="#hero" className="ffm-brand">{brand}</a>
+        <a href="/" className="ffm-brand">{brand}</a>
         <div className="ffm-actions">
           {rightAction}
           <button

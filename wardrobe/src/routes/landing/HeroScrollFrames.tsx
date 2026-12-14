@@ -6,7 +6,7 @@ const CAPTIONS = [
   { from: 0, to: 0.28, title: "Faux fur.\nReal attitude.", isH1: true },
   { from: 0.3, to: 0.55, title: "Born wild." },
   { from: 0.58, to: 0.82, title: "Walk it like\nyou own it." },
-  { from: 0.86, to: 1.01, title: "The Stripe", cta: { label: "Shop the Stripe", href: "#rail" } },
+  { from: 0.86, to: 1.01, title: "The Stripe", cta: { label: "Discover the Stripe", href: "/piece/rl-the-stripe-coat" } },
 ];
 
 export function HeroScrollFrames() {

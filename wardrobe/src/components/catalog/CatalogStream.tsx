@@ -1,14 +1,10 @@
 import * as React from "react";
 import { ArrowUpRight, Lock, Mountain } from "lucide-react";
-import {
-  CATALOG_STREAM_ITEMS,
-  VAULT_META,
-  evaluateVaultTier,
-  type CatalogGarment,
-  type GarmentCategory,
-} from "@/data/vaults";
+import { VAULT_BY_ID } from "@/config/vaults";
+import { formatMoney } from "@/domain/money";
+import type { Category, ProductSummary } from "@/domain/types";
 
-const CATEGORIES: { id: "all" | GarmentCategory; label: string }[] = [
+const CATEGORIES: { id: "all" | Category; label: string }[] = [
   { id: "all", label: "All Classifications" },
   { id: "outerwear", label: "Outerwear" },
   { id: "hoodies", label: "Hoodies" },
@@ -17,7 +13,8 @@ const CATEGORIES: { id: "all" | GarmentCategory; label: string }[] = [
 ];
 
 export interface CatalogStreamProps {
-  onRouteToVault: (garment: CatalogGarment) => void;
+  entries: ProductSummary[];
+  onRouteToVault: (entry: ProductSummary) => void;
 }
 
 /**
@@ -25,15 +22,15 @@ export interface CatalogStreamProps {
  * Variable layout rhythms (oversized lookbook shots + technical detail cards)
  * with Pricing-Based Smart Routing on click.
  */
-export default function CatalogStream({ onRouteToVault }: CatalogStreamProps) {
-  const [category, setCategory] = React.useState<"all" | GarmentCategory>("all");
+export default function CatalogStream({ entries, onRouteToVault }: CatalogStreamProps) {
+  const [category, setCategory] = React.useState<"all" | Category>("all");
 
   const filtered = React.useMemo(
     () =>
       category === "all"
-        ? CATALOG_STREAM_ITEMS
-        : CATALOG_STREAM_ITEMS.filter((item) => item.category === category),
-    [category]
+        ? entries
+        : entries.filter((item) => item.category === category),
+    [category, entries]
   );
 
   return (
@@ -47,14 +44,14 @@ export default function CatalogStream({ onRouteToVault }: CatalogStreamProps) {
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#9b0b1e]">
               <Mountain className="size-3.5" />
-              <span>Continuous Catalog Stream · Smart Tier Routing</span>
+              <span>The catalog</span>
             </p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
               Select any garment to ascend into its Vault.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#5c554c]">
-              Every silhouette is evaluated by price tier in real time. Clicking a piece initiates
-              an ascent transition directly into the Executive, Premium, Luxury, or Elite Vault.
+              Every piece lives at its own altitude. Choose one and ascend into the vault that
+              holds it.
             </p>
           </div>
 
@@ -83,10 +80,10 @@ export default function CatalogStream({ onRouteToVault }: CatalogStreamProps) {
         {/* Variable Rhythm Media Grid */}
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-12">
           {filtered.map((item) => {
-            const tierId = evaluateVaultTier(item.price);
-            const tier = VAULT_META[tierId];
-            const isOversized = item.layoutRhythm === "oversized";
-            const isTechnical = item.layoutRhythm === "technical";
+            const tierId = item.tier;
+            const tier = VAULT_BY_ID[tierId];
+            const isOversized = item.card.rhythm === "oversized";
+            const isTechnical = item.card.rhythm === "technical";
             const colSpan = isOversized
               ? "md:col-span-7"
               : isTechnical
@@ -105,7 +102,7 @@ export default function CatalogStream({ onRouteToVault }: CatalogStreamProps) {
                 }}
                 tabIndex={0}
                 role="button"
-                aria-label={`${item.name} — $${item.price.toLocaleString()} — Route to ${tier.name}`}
+                aria-label={`${item.name}, ${formatMoney(item.price)}. Opens the ${tier.name}`}
                 className={`${colSpan} group relative flex cursor-pointer flex-col overflow-hidden border border-[#ddd4c6] bg-[#fffdf9] transition-all duration-500 hover:-translate-y-1 hover:border-[#111111] hover:shadow-xl focus-visible:outline-2 focus-visible:outline-[#9b0b1e]`}
               >
                 <div
@@ -113,18 +110,22 @@ export default function CatalogStream({ onRouteToVault }: CatalogStreamProps) {
                     isOversized ? "aspect-[16/10]" : "aspect-[4/3]"
                   }`}
                 >
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    loading="lazy"
-                    className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
+                  {item.image ? (
+                    <img
+                      src={item.image.src}
+                      alt={item.image.alt}
+                      width={item.image.width}
+                      height={item.image.height}
+                      loading="lazy"
+                      className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                  ) : null}
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
 
                   {/* Top Telemetry */}
                   <div className="absolute inset-x-4 top-4 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.22em] text-white">
                     <span className="bg-black/65 px-2.5 py-1 backdrop-blur-sm">
-                      {item.edition}
+                      {item.edition.label}
                     </span>
                     <span className="inline-flex items-center gap-1.5 bg-black/65 px-2.5 py-1 backdrop-blur-sm">
                       {tierId === "elite" && <Lock className="size-3 text-amber-300" />}
@@ -136,36 +137,22 @@ export default function CatalogStream({ onRouteToVault }: CatalogStreamProps) {
                   <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-4 text-white">
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.24em] text-neutral-300">
-                        {item.brand} · {item.altitudeTag}
+                        {item.line} · {tier.elevation.label}
                       </p>
                       <h3 className="mt-1 text-lg font-semibold tracking-tight sm:text-xl">
                         {item.name}
                       </h3>
                     </div>
                     <span className="shrink-0 text-base font-semibold tracking-wide">
-                      ${item.price.toLocaleString()}
+                      {formatMoney(item.price)}
                     </span>
                   </div>
                 </div>
 
-                {/* Technical Spec Strip */}
-                <div className="flex flex-1 flex-col justify-between gap-4 p-5">
-                  <p className="text-xs leading-relaxed text-[#5c554c]">{item.summary}</p>
-
-                  <div className="grid grid-cols-3 gap-2 border-t border-[#ebe4d8] pt-3 text-[10px] uppercase tracking-[0.16em]">
-                    {item.specs.map((spec) => (
-                      <div key={spec.label}>
-                        <span className="block text-[#8a8074]">{spec.label}</span>
-                        <span className="mt-0.5 block font-semibold text-[#111111]">
-                          {spec.value}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
+                <div className="flex flex-1 flex-col justify-end gap-4 p-5">
                   <div className="flex items-center justify-between border-t border-[#ebe4d8] pt-3 text-[11px] font-semibold uppercase tracking-[0.2em]">
                     <span className="text-[#9b0b1e]">
-                      Auto-Route → {tier.name}
+                      Enter the {tier.name}
                     </span>
                     <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </div>

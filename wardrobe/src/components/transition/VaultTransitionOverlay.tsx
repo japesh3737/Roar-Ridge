@@ -1,9 +1,11 @@
 import { SnowLeopardEmblem } from "@/components/brand/SnowLeopardEmblem";
-import { VAULT_META, type CatalogGarment, type VaultTierId } from "@/data/vaults";
+import { VAULT_BY_ID } from "@/config/vaults";
+import { formatMoney } from "@/domain/money";
+import type { ProductSummary, TierId } from "@/domain/types";
 
 export interface VaultTransitionOverlayProps {
-  garment: CatalogGarment | null;
-  targetTier: VaultTierId | null;
+  garment: ProductSummary | null;
+  targetTier: TierId | null;
   active: boolean;
 }
 
@@ -18,7 +20,7 @@ export default function VaultTransitionOverlay({
   active,
 }: VaultTransitionOverlayProps) {
   if (!active || !targetTier) return null;
-  const meta = VAULT_META[targetTier];
+  const meta = VAULT_BY_ID[targetTier];
 
   return (
     <div
@@ -32,12 +34,12 @@ export default function VaultTransitionOverlay({
         </div>
 
         <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.32em] text-red-400">
-          Pricing-Based Smart Routing
+          Ascending
         </p>
 
         {garment ? (
           <p className="mt-2 text-xs uppercase tracking-[0.2em] text-neutral-400">
-            {garment.name} · ${garment.price.toLocaleString()}
+            {garment.name} · {formatMoney(garment.price)}
           </p>
         ) : null}
 
@@ -45,7 +47,7 @@ export default function VaultTransitionOverlay({
           {meta.name}
         </h2>
         <p className="mt-2 text-xs font-medium uppercase tracking-[0.28em] text-neutral-300">
-          {meta.elevation}
+          {meta.elevation.label}
         </p>
 
         {/* Ascent progress bar */}
@@ -53,7 +55,7 @@ export default function VaultTransitionOverlay({
           <div className="h-full w-full origin-left animate-[vault-ascent_0.85s_cubic-bezier(0.22,1,0.36,1)_forwards] bg-gradient-to-r from-red-600 via-white to-white" />
         </div>
 
-        <p className="mt-4 text-[11px] text-neutral-400">{meta.atmosphericCue}</p>
+        <p className="mt-4 text-[11px] text-neutral-400">{meta.description}</p>
       </div>
     </div>
   );

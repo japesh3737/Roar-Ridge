@@ -13,7 +13,7 @@ export type ClothWork = {
 export interface ClothWorksGalleryProps {
   /** Section height. Must be a definite length. */
   height?: string
-  works?: ClothWork[]
+  works: ClothWork[]
   /** Pills in the top-left corner. */
   links?: { label: string; href: string; active?: boolean }[]
   /** The dark pill in the top-right corner, or null for none. */
@@ -21,21 +21,10 @@ export interface ClothWorksGalleryProps {
   /** Starts in the Index grid instead of the cloth row. */
   defaultView?: "gallery" | "index"
   autoPlay?: boolean
-  /** Google Fonts stylesheet, or null to bring your own Outfit and Inter. */
+  /** Optional stylesheet URL for Outfit and Inter; null (default) uses the page fonts. */
   fontHref?: string | null
   className?: string
 }
-
-const FONT_HREF = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Outfit:wght@800&display=swap"
-const IMG = "https://kedhar-components.pages.dev/cloth-works-gallery/"
-const ABOUT = "Curated archive of iconic fashion houses, outerwear silhouettes, and editorial campaigns."
-
-const DEFAULT_WORKS: ClothWork[] = [
-  { src: IMG + "project-01.webp", title: "Project 01", description: ABOUT, tags: ["Brand identity", "Lettering"] },
-  { src: IMG + "project-02.webp", title: "Project 02", description: ABOUT, tags: ["Packaging", "Brand identity"] },
-  { src: IMG + "project-03.webp", title: "Project 03", description: ABOUT, tags: ["Packaging", "Illustration"] },
-  { src: IMG + "project-04.webp", title: "Project 04", description: ABOUT, tags: ["Poster", "Illustration"] },
-]
 
 const DEFAULT_LINKS = [
   { label: "Wardrobe", href: "#rail" },
@@ -537,12 +526,12 @@ const CSS = [
 
 export default function ClothWorksGallery({
   height = "100svh",
-  works = DEFAULT_WORKS,
+  works,
   links = DEFAULT_LINKS,
   cta = null,
   defaultView = "gallery",
   autoPlay = false,
-  fontHref = FONT_HREF,
+  fontHref = null,
   className,
 }: ClothWorksGalleryProps) {
   const rootRef = React.useRef<HTMLElement | null>(null)
@@ -559,7 +548,7 @@ export default function ClothWorksGallery({
   const viewRef = React.useRef(view)
   viewRef.current = view
 
-  const list = works.length ? works : DEFAULT_WORKS
+  const list = works
   const shown = view === "index" && picked !== null ? picked : active
   const work = list[shown % list.length]
 

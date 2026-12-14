@@ -1,0 +1,12 @@
+[
+  { "productId": "rl-the-stripe-coat", "kind": "coat", "color": "#F3EFE6", "trim": "#18181B" },
+  { "productId": "fl-khangri-hoodie", "kind": "hoodie", "color": "#C9C2B6", "trim": "#ADA496" },
+  { "productId": "gl-annapurna-parka", "kind": "coat", "color": "#1C1D20", "trim": "#111214" },
+  { "productId": "rl-scree-jersey", "kind": "tee", "color": "#2A2A2D", "trim": "#18181B" },
+  { "productId": "fl-contour-overshirt", "kind": "shirt", "color": "#8C7A64", "trim": "#5E5040" },
+  { "productId": "rl-alpine-mohair-crew", "kind": "knit", "color": "#6E7B68", "trim": "#556150" },
+  { "productId": "gl-nocturne-blouson", "kind": "jacket", "color": "#141416", "trim": "#F5F5F4" },
+  { "productId": "fl-basecamp-crew", "kind": "knit", "color": "#EBE5D9", "trim": "#B9B1A3" },
+  { "productId": "fl-terai-field-jacket", "kind": "jacket", "color": "#8C5A32", "trim": "#231F20" },
+  { "productId": "rl-cornice-hoodie", "kind": "hoodie", "color": "#3B3F45", "trim": "#2A2D31" }
+]
