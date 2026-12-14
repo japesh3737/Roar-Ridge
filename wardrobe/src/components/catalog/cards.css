@@ -6,13 +6,18 @@
 }
 
 .card-body {
+  position: relative;
   display: flex;
+  height: 100%;
   flex-direction: column;
   border: var(--border-hair) solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--surface-raised);
-  transition: border-color var(--dur-swift) var(--ease-standard);
+  transition:
+    border-color var(--dur-swift) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-standard);
 }
 
 .card:hover .card-body {
@@ -20,15 +25,52 @@
 }
 
 .card-media {
-  transition: transform var(--dur-slow) var(--ease-standard);
+  transition: transform var(--dur-reveal) var(--ease-standard);
 }
 
 .card-text {
   display: flex;
   flex: 1;
   flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 18px;
+}
+
+/* Media frame with the original overlay: chips on top, house/name and price at the foot. */
+.card-frame {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 16px;
+  color: var(--ink);
+  background: linear-gradient(to top, var(--scrim) 0%, color-mix(in oklab, var(--scrim) 16%, transparent) 45%, transparent 70%);
+  pointer-events: none;
+}
+
+.card-chips {
+  display: flex;
+  justify-content: space-between;
   gap: 8px;
-  padding: 16px 20px 20px;
+}
+
+.card-chip {
+  padding: 4px 10px;
+  background: color-mix(in oklab, var(--surface) 72%, transparent);
+  backdrop-filter: blur(var(--depth-blur, 0px));
+}
+
+.card-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .card-line {
@@ -37,7 +79,7 @@
 }
 
 .card-name {
-  margin: 0;
+  margin: 4px 0 0;
   font-family: var(--font-display);
   font-weight: var(--display-weight);
   letter-spacing: var(--display-tracking);
@@ -45,30 +87,53 @@
   line-height: 1.1;
 }
 
-.card-facts {
+.card-price {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.card-summary {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+/* Three-spec strip. */
+.card-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: var(--border-hair) solid var(--line);
+  font-size: var(--label-size);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.card-specs dt {
+  color: var(--ink-muted);
+}
+
+.card-specs dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.card-foot {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-  margin: 0;
-}
-
-.card-facts dt {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.card-facts dd {
-  margin: 0;
-}
-
-.card-altitude {
+  align-items: center;
+  justify-content: space-between;
   margin: auto 0 0;
   padding-top: 12px;
   border-top: var(--border-hair) solid var(--line);
-  color: var(--ink-muted);
+}
+
+.card-arrow {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--dur-base) var(--ease-standard);
 }
 
 /* Oversized: lookbook card, large display name. */
@@ -76,7 +141,7 @@
   font-size: clamp(1.75rem, 3vw, 2.5rem);
 }
 
-/* Technical: ruled data rows in the data face. */
+/* Technical: data face and ruled spec rows. */
 .card-body[data-rhythm="technical"] .card-name {
   font-family: var(--font-text);
   font-weight: 600;
@@ -84,26 +149,21 @@
   letter-spacing: 0;
 }
 
-.card-body[data-rhythm="technical"] .card-facts {
-  flex-direction: column;
-  border-top: var(--border-hair) solid var(--line);
+.card-body[data-rhythm="technical"] .card-specs {
+  grid-template-columns: 1fr;
+  gap: 0;
+  font-family: var(--font-data);
 }
 
-.card-body[data-rhythm="technical"] .card-facts > div {
+.card-body[data-rhythm="technical"] .card-specs > div {
   display: flex;
   justify-content: space-between;
   padding: 6px 0;
   border-bottom: var(--border-hair) solid var(--line);
 }
 
-.card-body[data-rhythm="technical"] .card-facts dt {
-  position: static;
-  width: auto;
-  height: auto;
-  clip-path: none;
-  font-family: var(--font-data);
-  font-size: var(--label-size);
-  color: var(--ink-muted);
+.card-body[data-rhythm="technical"] .card-specs dd {
+  margin: 0;
 }
 
 /* Editorial: offset downward for rhythm on wide screens. */
@@ -126,7 +186,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .card:hover .card-body,
+  .card:focus-visible .card-body {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -24px var(--scrim);
+  }
   .card:hover .card-media {
-    transform: scale(1.015);
+    transform: scale(1.05);
+  }
+  .card:hover .card-arrow {
+    transform: translate(2px, -2px);
   }
 }

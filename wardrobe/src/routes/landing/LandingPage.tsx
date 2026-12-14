@@ -58,7 +58,7 @@ export default function LandingPage() {
       <meta name="description" content="Roar & Ridge: luxury streetwear from the foothills to the summit. Choose a piece and ascend to its vault." />
       <Hero />
       <Teaser products={open} houses={HOUSES} />
-      <CatalogStream entries={shown} category={category} onCategoryChange={setCategory} />
+      <CatalogStream entries={shown} category={category} onCategoryChange={setCategory} houses={HOUSES} />
       <VaultTransitionOverlay entry={routing} />
     </VaultRouteContext>
   );

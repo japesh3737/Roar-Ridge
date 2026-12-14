@@ -32,7 +32,8 @@ describe("route map (ARCHITECTURE §4)", () => {
     const { status, html } = await visit("/");
     expect(status).toBe(200);
     expect(html).toContain('id="catalog"');
-    expect(html).toMatch(/Luxury Vault(?:<!-- -->)? · (?:<!-- -->)?5,800 m/);
+    expect(html).toMatch(/Ascend to the (?:<!-- -->)?Luxury Vault/);
+    expect(html).toContain("5,800 m");
   });
 
   it("renders the bag stub", async () => {
