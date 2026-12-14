@@ -1,0 +1,9 @@
+{
+  "baseCurrency": "USD",
+  "tiers": [
+    { "id": "executive", "rank": 1, "minPrice": 0 },
+    { "id": "premium", "rank": 2, "minPrice": 35000 },
+    { "id": "luxury", "rank": 3, "minPrice": 100000 },
+    { "id": "elite", "rank": 4, "minPrice": 500000 }
+  ]
+}
