@@ -71,7 +71,7 @@ Status 2026-12-14: verified by `src/app/routes.test.tsx` (server-renders each ro
 
 - [x] `/`, `/vault/executive`, `/vault/premium`, `/vault/luxury`, `/vault/elite`, `/bag` each render; `/vault/bogus` shows NotFound.
 - [x] `/piece/<luxury id>` lands on `/vault/luxury?piece=<id>`.
-- [ ] Browser Back from a vault returns to the landing page. *(Not verified: needs a browser. Uses standard history navigation; check manually.)*
+- [x] Browser Back from a vault returns to the landing page. *(Verified in Phase 2 in headless Chrome: card → `/vault/executive?piece=…` → Back → `/`.)*
 - [x] Price thresholds appear only in `src/config/tiers.json`.
 - [x] Tier engine tests cover: both sides of each boundary, override, invalid configs, currency mismatch.
 - [x] No landing-page control changes the bag count. *(Checked in rendered markup; the rail's click-to-inspect panel was not exercised interactively.)*
@@ -94,7 +94,7 @@ Note: with a second server bound to IPv4 `127.0.0.1:8000`, the `curl` above must
 
 ---
 
-## Phase 2 — Restore the landing page and its assets
+## Phase 2 — Restore the landing page and its assets (done)
 
 **Goal.** The landing page has every section of the original again, in the original order, with local images and fictional house names: announcement bar → hero → house banner and marquee → hanging rail with inspect view → catalog → "Ascend the Chambers" → cloth archive → runway.
 
@@ -130,13 +130,15 @@ Note: with a second server bound to IPv4 `127.0.0.1:8000`, the `curl` above must
 
 **Acceptance criteria**
 
-- Landing order matches the original nine sections, with the hero lockup and mountain layer still present. Each of `#hero #rail #catalog #vaults #archive #runway` scrolls to its section.
-- Inventory rows F1, F3, F5, F10–F18, F20, F22, F23, F25, F31–F33 read "kept" when compared with port 8001.
-- Clicking a hanger opens the inspect view; front/back turns by drag, buttons and arrow keys; Esc closes and focus returns to the hanger; its action lands on `/vault/<tier>?piece=<id>`.
-- No landing control changes the bag count (test).
-- No request leaves the origin. No third-party brand name in `src/` or `dist/`.
-- three.js and GSAP are absent from the entry chunk.
-- CLS on the landing ≤ 0.05 at both viewports.
+*Checked in headless Chrome over the DevTools protocol (the Chrome extension was not connected), against the dev server on 8000 and the baseline on 8001.*
+
+- [x] Landing order matches the original nine sections, with the hero lockup and mountain layer still present. Each of `#hero #rail #catalog #vaults #archive #runway` scrolls to its section. *(Menu links clicked one by one; each section lands 64–96 px from the top, below the 61 px header.)*
+- [x] Inventory rows F1, F3, F5, F10–F18, F20, F22, F23, F25, F31–F33 read "kept" when compared with port 8001. *(Banner, marquee, rail and inspect compared side by side; see `FEATURE_INVENTORY.md`. The accent disc uses `--signal`, which is grey on the landing palette, not the original red.)*
+- [x] Clicking a hanger opens the inspect view; front/back turns by drag, buttons and arrow keys; Esc closes and focus returns to the hanger; its action lands on `/vault/<tier>?piece=<id>`. *(Opened by keyboard, focus starts on Close; opened by mouse, focus rests on the dialog itself, which is the browser default for a click.)*
+- [x] No landing control changes the bag count (test). *(Markup test in `routes.test.tsx`; in the browser all 29 landing buttons were clicked and "Shop the look" was used: the bag stayed at 0.)*
+- [x] No request leaves the origin. No third-party brand name in `src/` or `dist/`. *(Resource hosts on load and full scroll: `localhost:8000` only. Brand grep: no hits in `src/`; `dist/` hits are random bytes in image files and "rAlph" inside minified three.js.)*
+- [x] three.js and GSAP are absent from the entry chunk. *(`WebGLRenderer` only in `ClothGallery-*.js`, `ScrollTrigger` only in `Lookbook-*.js`; neither is requested before the sections near the viewport.)*
+- [x] CLS on the landing ≤ 0.05 at both viewports. *(Slow 4G, cache off, 4× CPU on mobile, load plus a full scroll: 0 at 390 px and at 1440 px. Measured with a layout-shift observer installed before page scripts; no video recorded.)*
 
 **Verify**
 
