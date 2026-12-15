@@ -4,9 +4,8 @@ import { FrameSequence } from "@/components/media/FrameSequence";
 import { useMediaQuery } from "@/components/media/use-media-query";
 import "./Hero.css";
 
-const FRAME_COUNT = 596;
-/** Hero uses every 5th frame: 120 frames (ARCHITECTURE §11). */
-const FRAME_STEP = 5;
+const FRAME_COUNT = 477;
+const FRAME_STEP = 1;
 
 const CAPTIONS = [
   { from: 0.25, to: 0.6, text: "Born wild." },
@@ -14,15 +13,16 @@ const CAPTIONS = [
 ];
 
 /**
- * Landing hero (brief §2): wordmark and emblem as the <h1>, the leopard sequence on a short scroll runway,
- * a Himalayan ridge layer. The scroll handler writes to a ref and the DOM only.
+ * Landing hero (brief §2): wordmark and emblem as the <h1> and the leopard sequence on a short scroll runway.
+ * The scroll handler writes to a ref and the DOM only.
  */
 export function Hero() {
   const runway = React.useRef<HTMLElement | null>(null);
   const stage = React.useRef<HTMLDivElement | null>(null);
   const progress = React.useRef(0);
   const mobile = useMediaQuery("(max-width: 799px)");
-  const frames = mobile ? "/frames-mobile/f_" : "/frames/f_";
+  const basePath = mobile ? "/assets/hero/mobile/f_" : "/assets/hero/desktop/f_";
+  const posterWebp = mobile ? "/assets/hero/poster-mobile.webp" : "/assets/hero/poster-desktop.webp";
 
   React.useEffect(() => {
     const el = runway.current;
@@ -30,10 +30,13 @@ export function Hero() {
     if (!el || !st) return;
     const captions = [...st.querySelectorAll<HTMLElement>("[data-caption]")];
     let raf = 0;
+    let lastP = -1;
     const update = () => {
       raf = 0;
       const max = Math.max(1, el.offsetHeight - window.innerHeight);
       const p = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / max));
+      if (p === lastP) return;
+      lastP = p;
       progress.current = p;
       st.style.setProperty("--hero-p", p.toFixed(4));
       captions.forEach((c, i) => c.toggleAttribute("data-on", p >= CAPTIONS[i].from && p < CAPTIONS[i].to));
@@ -57,32 +60,14 @@ export function Hero() {
         <div ref={stage} className="hero-stage">
           <div data-tone="night" className="hero-night">
             <FrameSequence
-              basePath={frames}
+              basePath={basePath}
               count={FRAME_COUNT}
               step={FRAME_STEP}
+              ext="webp"
               progress={progress}
-              poster={`${frames}0001.webp`}
+              poster={posterWebp}
               className="absolute inset-0"
             />
-            <picture>
-              <source
-                type="image/avif"
-                srcSet="/assets/landscape/himalaya-960.avif 960w, /assets/landscape/himalaya-1600.avif 1600w, /assets/landscape/himalaya-2400.avif 2400w"
-                sizes="100vw"
-              />
-              <img
-              className="hero-range"
-              src="/assets/landscape/himalaya-1600.webp"
-              srcSet="/assets/landscape/himalaya-960.webp 960w, /assets/landscape/himalaya-1600.webp 1600w, /assets/landscape/himalaya-2400.webp 2400w"
-              sizes="100vw"
-              width={2400}
-              height={1350}
-              alt=""
-              aria-hidden="true"
-              decoding="async"
-              />
-            </picture>
-            <div className="hero-grain grain" aria-hidden="true" />
 
             <div className="hero-title">
               <Wordmark as="h1" withEmblem size="hero" className="hero-wordmark" />
@@ -95,7 +80,6 @@ export function Hero() {
               </p>
             ))}
           </div>
-          <div className="hero-ridge" aria-hidden="true" />
         </div>
       </section>
     </>

@@ -101,9 +101,9 @@ describe("mock CommerceApi methods", () => {
     await expect(fresh.startCheckout()).rejects.toMatchObject({ error: "bag_empty" });
     await fresh.addToBag("fl-storm-cap-os", 2);
     const bag = await fresh.addToBag("fl-khangri-hoodie-m", 1);
-    expect(bag.total).toEqual({ amount: 19500 * 2 + 29000, currency: "USD" });
+    expect(bag.total).toEqual({ amount: 1650000 * 2 + 2465000, currency: "INR" });
     const after = await fresh.removeFromBag(bag.lines[0].id);
-    expect(after.total.amount).toBe(29000);
+    expect(after.total.amount).toBe(2465000);
     await expect(fresh.addToBag("nope", 1)).rejects.toMatchObject({ status: 404 });
   });
 });

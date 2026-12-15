@@ -35,7 +35,6 @@ export function AnnouncementBar({ items, intervalMs = 5000, className }: Announc
   return (
     <section
       aria-label="Announcements"
-      data-tone="night"
       className={`relative z-40 border-b border-line bg-surface text-ink ${className ?? ""}`}
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
@@ -61,8 +60,8 @@ export function AnnouncementBar({ items, intervalMs = 5000, className }: Announc
         </p>
 
         <Link
-          to="/#vaults"
-          className="hidden min-h-8 shrink-0 items-center border border-line px-2.5 text-ink no-underline type-label hover:border-line-strong md:inline-flex"
+          to="/vault/executive"
+          className="hidden min-h-8 shrink-0 items-center rounded-md border border-line px-2.5 text-ink no-underline type-label hover:border-line-strong md:inline-flex"
         >
           Enter vaults
         </Link>
@@ -77,7 +76,7 @@ export function AnnouncementBar({ items, intervalMs = 5000, className }: Announc
                 type="button"
                 onClick={() => setIndex((i) => (i + 1) % items.length)}
                 aria-label="Next announcement"
-                className="inline-flex size-8 items-center justify-center border border-line text-ink"
+                className="inline-flex size-8 items-center justify-center rounded-md border border-line text-ink"
               >
                 <ChevronRight className="size-3.5" aria-hidden="true" />
               </button>
@@ -86,7 +85,7 @@ export function AnnouncementBar({ items, intervalMs = 5000, className }: Announc
                 type="button"
                 onClick={() => setPaused((p) => !p)}
                 aria-label={paused ? "Play announcements" : "Pause announcements"}
-                className="inline-flex size-8 items-center justify-center border border-line text-ink"
+                className="inline-flex size-8 items-center justify-center rounded-md border border-line text-ink"
               >
                 {paused ? <Play className="size-3.5" aria-hidden="true" /> : <Pause className="size-3.5" aria-hidden="true" />}
               </button>

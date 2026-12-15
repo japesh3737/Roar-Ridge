@@ -15,6 +15,17 @@
   --focus: var(--p-9);
   --scrim: color-mix(in oklab, var(--p-9) 72%, transparent);
   --signal: var(--p-signal);
+  --color-background: var(--surface);
+  --color-primary: var(--primary);
+  --primary: var(--p-9);
+  --primary-foreground: var(--p-0);
+  --secondary: var(--p-1);
+  --secondary-foreground: var(--p-9);
+  --accent: var(--p-1);
+  --accent-foreground: var(--p-9);
+  --destructive: var(--p-auth-danger);
+  --destructive-foreground: var(--p-auth-bg);
+  --input: var(--p-3);
 
   /* Illustration roles (rail garments): light, shadow, materials */
   --shade-light: var(--p-light);
@@ -24,6 +35,7 @@
 
   /* Type */
   --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-royal: "Jim Nightshade", "Cormorant Garamond", ui-serif, Georgia, serif;
   --font-text: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-data: "IBM Plex Mono", ui-monospace, monospace;
   /* Original set-piece faces: cloth archive title, fold-menu links. */
@@ -94,4 +106,39 @@
   --line-strong: var(--p-2);
   --focus: var(--p-0);
   --scrim: color-mix(in oklab, var(--p-9) 64%, transparent);
+  --hero-badge: var(--p-gold-soft);
+  --hero-badge-accent: var(--p-gold);
+  --hero-badge-sub: var(--p-0);
+  --hero-badge-scrim: var(--p-royal-scrim);
+  --hero-badge-shadow: var(--p-royal-shadow);
+}
+
+/* Pure-white fashion-editorial authentication surface. */
+[data-auth-theme] {
+  --surface: var(--p-auth-bg);
+  --surface-raised: var(--p-auth-bg);
+  --surface-sunken: var(--p-auth-subtle);
+  --ink: var(--p-auth-ink);
+  --ink-muted: var(--p-auth-muted);
+  --ink-faint: var(--p-auth-muted);
+  --line: var(--p-auth-border);
+  --line-strong: var(--p-auth-ink);
+  --focus: var(--p-auth-ink);
+  --primary: var(--p-auth-ink);
+  --primary-foreground: var(--p-auth-bg);
+  --secondary: var(--p-auth-subtle);
+  --secondary-foreground: var(--p-auth-ink);
+  --accent: var(--p-auth-subtle);
+  --accent-foreground: var(--p-auth-ink);
+  --destructive: var(--p-auth-danger);
+  --destructive-foreground: var(--p-auth-bg);
+  --input: var(--p-auth-border);
+}
+
+:root {
+  --star: var(--p-star);
+  --deal-bg: var(--p-deal-bg);
+  --deal-ink: var(--p-deal-ink);
+  --savings-bg: var(--p-savings-bg);
+  --savings-ink: var(--p-savings-ink);
 }

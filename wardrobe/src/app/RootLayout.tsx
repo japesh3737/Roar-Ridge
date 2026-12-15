@@ -1,15 +1,21 @@
 import * as React from "react";
-import { Outlet, ScrollRestoration, useLoaderData } from "react-router";
+import { Outlet, ScrollRestoration, useLoaderData, useLocation, useParams } from "react-router";
 import type { RootOutletContext } from "@/app/root-context";
 import { AnnouncementBar } from "@/components/shell/AnnouncementBar";
 import { BagButton } from "@/components/shell/BagButton";
 import { SiteHeader } from "@/components/shell/SiteHeader";
 import { SITE } from "@/config/site";
+import { isTierId } from "@/config/vaults";
 import type { Announcement } from "@/domain/types";
 import { api } from "@/services/api";
 
 export default function RootLayout() {
   const { announcements } = (useLoaderData() as { announcements?: Announcement[] } | undefined) ?? {};
+  const { pathname } = useLocation();
+  const { tier } = useParams();
+  const activeVault = isTierId(tier) ? tier : undefined;
+  const isLanding = pathname === "/";
+  const isLogin = pathname === "/login";
   const [bagCount, setBagCount] = React.useState(0);
 
   const addToBag = React.useCallback(async (variantId: string) => {
@@ -18,9 +24,13 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-surface text-ink">
-      <AnnouncementBar items={announcements ?? []} />
-      <SiteHeader links={[...SITE.nav]} right={<BagButton count={bagCount} />} />
+    <div data-vault={activeVault} className="min-h-screen bg-surface text-ink">
+      {!isLanding && !isLogin && (
+        <>
+          <AnnouncementBar items={announcements ?? []} />
+          <SiteHeader links={[...SITE.nav]} right={<BagButton count={bagCount} />} />
+        </>
+      )}
       <main>
         <Outlet context={{ addToBag, bagCount } satisfies RootOutletContext} />
       </main>

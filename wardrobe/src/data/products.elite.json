@@ -6,8 +6,8 @@
     "name": "Prototype 001 · Cashmere Monolith",
     "category": "outerwear",
     "price": {
-      "amount": 680000,
-      "currency": "USD"
+      "amount": 57800000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Archive · 1 of 1",
@@ -55,8 +55,8 @@
     "name": "Summit Carbon & Leather Trunk",
     "category": "accessories",
     "price": {
-      "amount": 540000,
-      "currency": "USD"
+      "amount": 45900000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Archive · 1 of 3",
@@ -103,8 +103,8 @@
     "name": "Ghost Knit Balaclava, Prototype",
     "category": "accessories",
     "price": {
-      "amount": 48000,
-      "currency": "USD"
+      "amount": 4080000,
+      "currency": "INR"
     },
     "tierOverride": "elite",
     "edition": {

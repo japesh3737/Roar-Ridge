@@ -73,15 +73,15 @@ Added in the first Phase 2 pass. Different photos from the baseline's. Kept, and
 
 ## 5. Hero film
 
-Footage of the snow leopard and the model in the Stripe coat. Source of the footage is not recorded; confirm ownership before launch.
+Himalayan snow leopard and model in the Stripe coat (`wardrobe/.asset-masters/hero.mp4`, encoded by `wardrobe/scripts/encode-hero.mjs`).
 
 | Set | Path now | Files | Size | Status |
 |---|---|---|---|---|
-| Desktop frames | `public/frames/f_0001.webp … f_0596.webp` | 596 | 32.4 MB | TEMPORARY · to encode |
-| Mobile frames | `public/frames-mobile/f_0001.webp … f_0596.webp` | 596 | 14.3 MB | TEMPORARY · to encode |
-| Poster (first frame) | `public/frames/f_0001.webp` | 1 | 83 KB | TEMPORARY · local |
+| Desktop frames (1920×1080) | `public/assets/hero/desktop/f_0001.webp … f_0477.webp` | 477 | 38.61 MB WebP | local |
+| Mobile frames (1080×608) | `public/assets/hero/mobile/f_0001.webp … f_0477.webp` | 477 | 16.46 MB WebP | local |
+| Posters (frame 1) | `public/assets/hero/poster-{desktop,mobile}.webp` | 2 | 1920px / 1080px WebP | local |
 
-Target after Phase 3 (`ARCHITECTURE.md` §11): `public/assets/hero/{desktop,mobile}/` as an AVIF sequence with WebP fallback, at most 6 MB desktop and 3 MB mobile, plus `poster-{desktop,mobile}.avif`. The original 596-frame WebP sets stay in git history and in the baseline worktree as the encoding source.
+The original 596-frame WebP sets (`public/frames/`, 32.4 MB and `public/frames-mobile/`, 14.3 MB) stay in git history (`8376c0e`) and in the baseline worktree.
 
 ## 6. Fonts
 

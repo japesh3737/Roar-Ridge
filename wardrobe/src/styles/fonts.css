@@ -69,6 +69,14 @@
   font-display: swap;
   src: url("/fonts/outfit-800-latin.woff2") format("woff2");
 }
+/* Display face for the landing hero badge and captions (SIL OFL 1.1). */
+@font-face {
+  font-family: "Jim Nightshade";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jim-nightshade-400-latin.woff2") format("woff2");
+}
 @font-face {
   font-family: "Instrument Serif";
   font-style: normal;

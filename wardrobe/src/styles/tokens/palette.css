@@ -5,7 +5,7 @@
  */
 :root {
   /* Neutral ramp, light to dark */
-  --p-0: oklch(0.985 0 0);
+  --p-0: #ffffff;
   --p-1: oklch(0.955 0 0);
   --p-2: oklch(0.915 0 0);
   --p-3: oklch(0.84 0 0);
@@ -26,4 +26,70 @@
   /* Illustrated materials: hanger wood and chrome. */
   --p-wood: oklch(0.56 0.09 55);
   --p-chrome: oklch(0.62 0 0);
+
+  /* Royal hero badge accent & dark contrast veil over bright snow. */
+  --p-gold: oklch(0.84 0.11 84);
+  --p-gold-soft: oklch(0.92 0.06 86);
+  --p-royal-scrim: oklch(0.14 0.02 255 / 0.78);
+  --p-royal-shadow: oklch(0.08 0.01 255 / 0.85);
+
+  /* Editorial authentication theme (#FFFFFF, #171717, #777777, #EAEAEA). */
+  --p-auth-bg: #ffffff;
+  --p-auth-ink: #171717;
+  --p-auth-muted: #777777;
+  --p-auth-border: #eaeaea;
+  --p-auth-subtle: #f7f7f7;
+  --p-auth-danger: #b91c1c;
+
+  /* Four Vault box finishes: Executive (white), Premium (ivory & slate), Luxury (tamarind & camel), Elite (navy & soft gold). */
+  --p-tile-exec-bg: #ffffff;
+  --p-tile-exec-ink: #171717;
+  --p-tile-exec-border: #dcdcdc;
+
+  --p-tile-prem-a: #ffffe3;
+  --p-tile-prem-b: #cbcbcb;
+  --p-tile-prem-c: #ffffe3;
+  --p-tile-prem-d: #b5bec7;
+  --p-tile-prem-ink: #4a4a4a;
+  --p-tile-prem-border: #6d8196;
+
+  --p-tile-lux-a: #280b0f;
+  --p-tile-lux-b: #3b1319;
+  --p-tile-lux-c: #8d3a3c;
+  --p-tile-lux-d: #3b1319;
+  --p-tile-lux-ink: #c6b39a;
+  --p-tile-lux-border: #7b694e;
+
+  --p-tile-elite-a: #1f2a44;
+  --p-tile-elite-b: #283658;
+  --p-tile-elite-c: #31426b;
+  --p-tile-elite-d: #1f2a44;
+  --p-tile-elite-ink: #e8dcc8;
+  --p-tile-elite-border: #c6a75e;
+  --p-tile-sheen: rgba(255, 255, 255, 0.35);
+
+  /* Premium Vault palette (#4A4A4A, #CBCBCB, #FFFFE3, #6D8196) */
+  --p-prem-charcoal: #4a4a4a;
+  --p-prem-silver: #cbcbcb;
+  --p-prem-ivory: #ffffe3;
+  --p-prem-slate: #6d8196;
+
+  /* Luxury Vault palette (#C6B39A, #7B694E, #8D3A3C, #3B1319, #280B0F) */
+  --p-lux-camel: #c6b39a;
+  --p-lux-boho: #7b694e;
+  --p-lux-rubine: #8d3a3c;
+  --p-lux-tamarind: #3b1319;
+  --p-lux-roast: #280b0f;
+
+  /* Elite Vault palette (#1F2A44, #E8DCC8, #C6A75E) */
+  --p-elite-navy: #1f2a44;
+  --p-elite-beige: #e8dcc8;
+  --p-elite-gold: #c6a75e;
+
+  /* Product card rating, discount & stock accents */
+  --p-star: #de7921;
+  --p-deal-bg: #cc0c39;
+  --p-deal-ink: #ffffff;
+  --p-savings-bg: #e7f4ea;
+  --p-savings-ink: #0f5132;
 }

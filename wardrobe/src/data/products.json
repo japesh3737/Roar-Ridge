@@ -6,8 +6,8 @@
     "name": "Khangri Heavyweight Hoodie",
     "category": "hoodies",
     "price": {
-      "amount": 29000,
-      "currency": "USD"
+      "amount": 2465000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Core · 01"
@@ -84,8 +84,8 @@
     "name": "Terai Canvas Field Jacket",
     "category": "outerwear",
     "price": {
-      "amount": 26500,
-      "currency": "USD"
+      "amount": 2250000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Core · 02"
@@ -145,8 +145,8 @@
     "name": "Storm Cap & Gaiter",
     "category": "accessories",
     "price": {
-      "amount": 19500,
-      "currency": "USD"
+      "amount": 1650000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Core · 03"
@@ -207,8 +207,8 @@
     "name": "Contour Twill Overshirt",
     "category": "structured",
     "price": {
-      "amount": 24000,
-      "currency": "USD"
+      "amount": 2040000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Core · 04"
@@ -273,8 +273,8 @@
     "name": "Basecamp Loopback Crew",
     "category": "hoodies",
     "price": {
-      "amount": 21000,
-      "currency": "USD"
+      "amount": 1790000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Core · 05"
@@ -333,8 +333,8 @@
     "name": "The Stripe Faux-Fur Coat",
     "category": "outerwear",
     "price": {
-      "amount": 89000,
-      "currency": "USD"
+      "amount": 7565000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Drop 04 · 001 / 120",
@@ -415,8 +415,8 @@
     "name": "Alpine Mohair Crewneck",
     "category": "structured",
     "price": {
-      "amount": 54000,
-      "currency": "USD"
+      "amount": 4590000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Limited · 45",
@@ -491,8 +491,8 @@
     "name": "Scree Structured Jersey",
     "category": "structured",
     "price": {
-      "amount": 65000,
-      "currency": "USD"
+      "amount": 5525000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Studio · 80",
@@ -567,8 +567,8 @@
     "name": "Cornice Bonded Hoodie",
     "category": "hoodies",
     "price": {
-      "amount": 42000,
-      "currency": "USD"
+      "amount": 3570000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Limited · 60",
@@ -643,8 +643,8 @@
     "name": "Annapurna Expedition Parka",
     "category": "outerwear",
     "price": {
-      "amount": 320000,
-      "currency": "USD"
+      "amount": 27200000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Collector · 25",
@@ -712,8 +712,8 @@
     "name": "Nocturne Wool & Leather Blouson",
     "category": "structured",
     "price": {
-      "amount": 279000,
-      "currency": "USD"
+      "amount": 23715000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Atelier · 18",
@@ -774,8 +774,8 @@
     "name": "Moraine Felted Cape",
     "category": "outerwear",
     "price": {
-      "amount": 185000,
-      "currency": "USD"
+      "amount": 15725000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Collector · 30",
@@ -830,8 +830,8 @@
     "name": "Serac Leather Holdall",
     "category": "accessories",
     "price": {
-      "amount": 140000,
-      "currency": "USD"
+      "amount": 11900000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Collector · 40",

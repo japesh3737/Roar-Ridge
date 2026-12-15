@@ -1,7 +1,7 @@
-/* Hero: ≤ 250vh runway (ARCHITECTURE §11). --hero-p (0–1) is written by the scroll handler. */
+/* Hero: 900vh runway, zero backdrop-filter or heavy overlay elements inside the sticky container. */
 .hero {
   position: relative;
-  height: 240vh;
+  height: 900vh;
 }
 
 .hero-stage {
@@ -19,61 +19,62 @@
   color: var(--ink);
 }
 
-/* The Himalayan range, clipped to a ridge line along the lower third. */
-.hero-range {
-  position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  height: 58%;
-  object-fit: cover;
-  object-position: 50% 35%;
-  opacity: 0.85;
-  clip-path: polygon(0 34%, 9% 22%, 16% 30%, 27% 6%, 36% 24%, 44% 16%, 55% 0, 63% 20%, 72% 12%, 83% 30%, 91% 18%, 100% 28%, 100% 100%, 0 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, var(--ink) 30%);
-  transform: translateY(calc((1 - var(--hero-p)) * 6%));
-}
-
-.hero-grain {
-  position: absolute;
-  inset: 0;
-}
-
-/* Near ridge in the page surface: rises with scroll and hands over to the teaser. */
-.hero-ridge {
-  position: absolute;
-  inset: auto 0 0;
-  height: 34%;
-  background: var(--surface);
-  clip-path: polygon(0 62%, 12% 44%, 21% 56%, 34% 24%, 46% 50%, 58% 34%, 69% 58%, 80% 40%, 90% 52%, 100% 38%, 100% 100%, 0 100%);
-  transform: translateY(calc((1 - var(--hero-p)) * 55%));
-}
-
+/* Company badge anchored in the open mountain space on the right side of the hero; fades out before the walk. */
 .hero-title {
   position: absolute;
-  isolation: isolate;
-  inset: 12vh 0 auto;
+  top: 48%;
+  right: clamp(28px, 5vw, 76px);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--rhythm-stack);
-  padding: 0 var(--frame-inset);
-  text-align: center;
-  opacity: calc(1 - var(--hero-p) * 2.5);
-  transform: translateY(calc(var(--hero-p) * -8vh));
+  align-items: flex-end;
+  gap: 14px;
+  max-width: min(44vw, 540px);
+  text-align: right;
+  opacity: clamp(0, calc(1 - var(--hero-p) * 7.5), 1);
+  transform: translateY(calc(-50% - var(--hero-p) * 8vh));
+  pointer-events: none;
 }
 
-.hero-title::before {
+.hero-wordmark[data-size="hero"] {
+  align-items: flex-end;
+  gap: 0.24em;
+  font-family: var(--font-royal);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.2vw, 5.1rem);
+  letter-spacing: 0.02em;
+  line-height: 1.04;
+  text-transform: none;
+  color: var(--hero-badge);
+  text-shadow:
+    0 1px 2px var(--hero-badge-shadow),
+    0 4px 16px var(--hero-badge-shadow),
+    0 12px 36px var(--hero-badge-scrim);
+}
+
+.hero-wordmark[data-size="hero"] .wordmark-emblem {
+  width: 0.95em;
+  height: 0.95em;
+  color: var(--hero-badge-accent);
+  filter: drop-shadow(0 2px 10px var(--hero-badge-shadow));
+}
+
+.hero-wordmark[data-size="hero"]::after {
   content: "";
-  position: absolute;
-  inset: -12vh 0 -8vh;
-  z-index: -1;
-  background: radial-gradient(ellipse 50% 60% at 50% 45%, var(--scrim), transparent 70%);
+  display: block;
+  width: 72px;
+  height: 1px;
+  margin-top: 0.14em;
+  background: linear-gradient(to left, var(--hero-badge-accent), transparent);
 }
 
 .hero-tagline {
   margin: 0;
-  color: var(--ink);
-  text-shadow: 0 1px 2px var(--scrim), 0 0 18px var(--scrim);
+  color: var(--hero-badge-sub);
+  letter-spacing: 0.2em;
+  text-shadow:
+    0 1px 3px var(--hero-badge-shadow),
+    0 4px 18px var(--hero-badge-shadow),
+    0 8px 28px var(--hero-badge-scrim);
 }
 
 .hero-caption {
@@ -81,15 +82,21 @@
   left: var(--frame-inset);
   bottom: 38%;
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: var(--display-weight);
-  font-size: clamp(2rem, 5vw, 4rem);
-  letter-spacing: var(--display-tracking);
-  line-height: 1;
-  text-shadow: 0 2px 24px var(--scrim);
+  font-family: var(--font-royal);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 4.8vw, 4rem);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  line-height: 1.04;
+  color: var(--hero-badge);
+  text-shadow:
+    0 1px 3px var(--hero-badge-shadow),
+    0 4px 18px var(--hero-badge-shadow),
+    0 12px 36px var(--hero-badge-scrim);
   opacity: 0;
   transform: translateY(16px);
   transition: opacity var(--dur-slow) var(--ease-standard), transform var(--dur-slow) var(--ease-standard);
+  pointer-events: none;
 }
 
 .hero-caption[data-on] {
@@ -97,19 +104,42 @@
   transform: none;
 }
 
-/* Reduced motion: one still frame, static ridge, title stays put. */
-@media (prefers-reduced-motion: reduce) {
-  .hero-range,
-  .hero-ridge,
+@media (max-width: 759px) {
   .hero-title {
-    transform: none;
+    top: auto;
+    right: var(--frame-inset);
+    left: var(--frame-inset);
+    bottom: 12vh;
+    max-width: none;
+    align-items: center;
+    text-align: center;
+    transform: translateY(calc(var(--hero-p) * -8vh));
+  }
+
+  .hero-wordmark[data-size="hero"] {
+    align-items: center;
+    font-size: clamp(2.2rem, 10vw, 3.4rem);
+  }
+
+  .hero-wordmark[data-size="hero"]::after {
+    background: linear-gradient(to right, transparent, var(--hero-badge-accent), transparent);
+  }
+}
+
+/* Reduced motion: one still frame, title stays put. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-stage {
+    --inertia: 1;
   }
 
   .hero-title {
+    transform: translateY(-50%);
     opacity: 1;
   }
 
-  .hero-ridge {
-    transform: translateY(40%);
+  @media (max-width: 759px) {
+    .hero-title {
+      transform: none;
+    }
   }
 }

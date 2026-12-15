@@ -28,18 +28,29 @@ describe("route map (ARCHITECTURE §4)", () => {
     expect(html).toMatch(new RegExp(`<h1[^>]*>${name}</h1>`));
   });
 
-  it("renders the landing page with the catalog", async () => {
+  it("renders the landing page with hero, wardrobe rail, cloth archive, Explore button, and no header navbar", async () => {
     const { status, html } = await visit("/");
     expect(status).toBe(200);
-    expect(html).toContain('id="catalog"');
-    expect(html).toMatch(/Ascend to the (?:<!-- -->)?Luxury Vault/);
-    expect(html).toContain("5,800 m");
+    expect(html).toContain('id="hero"');
+    expect(html).toContain('id="rail"');
+    expect(html).toContain('id="archive"');
+    expect(html).not.toContain('class="site-header');
+    expect(html).toContain(">Explore<");
   });
 
   it("renders the bag stub", async () => {
     const { status, html } = await visit("/bag");
     expect(status).toBe(200);
     expect(html).toContain("Your bag");
+  });
+
+  it("renders the login page with AuthUI and fashion campaign video", async () => {
+    const { status, html } = await visit("/login");
+    expect(status).toBe(200);
+    expect(html).toContain("Sign in to your account");
+    expect(html).toContain("Continue with Google");
+    expect(html).toContain("/videos/gemini_generated_video_3657b913.mp4");
+    expect(html).not.toContain("astronaut");
   });
 
   it("unknown vault tier is a 404 with NotFound", async () => {
@@ -74,21 +85,22 @@ describe("route map (ARCHITECTURE §4)", () => {
 });
 
 describe("landing page has no bag actions (BUILD_PLAN Phase 1)", () => {
-  it("offers no add-to-bag control and links the header bag to /bag", async () => {
-    const { html } = await visit("/");
-    expect(html).not.toMatch(/\b(to bag|shop the look|direct add|acquire|reserve|claim)\b/i);
-    expect(html).toMatch(/<a[^>]+href="\/bag"[^>]*>/);
-    expect(html).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*Bag \(/s);
+  it("offers no add-to-bag control on Home and links the vault header bag to /bag", async () => {
+    const { html: homeHtml } = await visit("/");
+    expect(homeHtml).not.toMatch(/\b(to bag|shop the look|direct add|acquire|reserve|claim)\b/i);
+    const { html: vaultHtml } = await visit("/vault/executive");
+    expect(vaultHtml).toMatch(/<a[^>]+href="\/bag"[^>]*>/);
+    expect(vaultHtml).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*Bag \(/s);
   });
 });
 
-describe("landing page (BUILD_PLAN Phase 2)", () => {
+describe("landing page layout and navigation", () => {
   const sectionOrder = (html: string) =>
     [...html.matchAll(/<section[^>]*(?:aria-label="([^"]+)"|id="([^"]+)")/g)].map((m) => m[1] ?? m[2]);
 
-  it("keeps the original sections in order: announcements, hero, houses, rail, catalog, chambers", async () => {
+  it("places Cloth archive directly below The wardrobe rail on Home without a navbar", async () => {
     const { html } = await visit("/");
-    expect(sectionOrder(html)).toEqual(["Announcements", "hero", "Houses", "The wardrobe rail", "catalog", "vaults", "Cloth archive", "Runway"]);
+    expect(sectionOrder(html)).toEqual(["hero", "Houses", "The wardrobe rail", "Cloth archive"]);
   });
 
   it("makes the wordmark the only <h1>", async () => {
@@ -97,28 +109,16 @@ describe("landing page (BUILD_PLAN Phase 2)", () => {
     expect(html).toMatch(/<h1[^>]*class="wordmark[^"]*"[^>]*>.*Roar &amp; Ridge.*<\/h1>/s);
   });
 
-  it("renders every catalog card, hanger and marquee house as a link into a vault", async () => {
+  it("renders every hanger and marquee house as a link into a vault", async () => {
     const { html } = await visit("/");
-    const catalog = html.slice(html.indexOf('id="catalog"'));
-    const teaser = html.slice(html.indexOf('id="rail"'), html.indexOf('id="catalog"'));
+    const teaser = html.slice(html.indexOf('id="rail"'), html.indexOf('id="archive"'));
     const marquee = html.slice(html.indexOf('aria-label="Houses"'), html.indexOf('id="rail"'));
     const houses = [...marquee.matchAll(/<a\s[^>]*>/g)].map((m) => m[0]);
-    const cards = [...catalog.matchAll(/<a\s[^>]*class="card[^"]*"[^>]*>/g)].map((m) => m[0]);
     const hangers = [...teaser.matchAll(/<a\s[^>]*data-garment[^>]*>/g)].map((m) => m[0]);
-    expect(cards.length).toBeGreaterThanOrEqual(16);
     expect(hangers).toHaveLength(10);
     expect(houses).toHaveLength(20); // two marquee copies; the second is out of the tab order
-    for (const a of [...cards, ...hangers, ...houses]) expect(a).toMatch(/href="\/vault\//);
+    for (const a of [...hangers, ...houses]) expect(a).toMatch(/href="\/vault\//);
     expect(html).not.toMatch(/role="button"/);
-  });
-
-  it("seals Elite cards: no name, price or image of an Elite piece in the page", async () => {
-    const { html } = await visit("/");
-    expect(html.match(/data-sealed/g)?.length).toBeGreaterThanOrEqual(3);
-    for (const secret of ["Cashmere Monolith", "Summit Carbon", "Ghost Knit", "$6,800", "$5,400", "$480"]) {
-      expect(html).not.toContain(secret);
-    }
-    expect(html).toContain('href="/vault/elite?piece=sa-prototype-001"');
   });
 
   it("names fictional houses only: ten on the marquee, house tags on the hangers", async () => {
@@ -129,26 +129,13 @@ describe("landing page (BUILD_PLAN Phase 2)", () => {
     }
     expect(html).toContain("Curated capsule · 10 houses");
     expect(html).toContain("Brush the rail. Lift any piece.");
-    expect(html).toMatch(/GABLE &amp; TARN · \$/);
+    expect(html).toMatch(/GABLE &amp; TARN · ₹/);
   });
 
-  it("links all four chamber tiles into their vaults, with price bands from tiers.json", async () => {
-    const { html } = await visit("/");
-    const chambers = html.slice(html.indexOf('id="vaults"'));
-    for (const tier of ["executive", "premium", "luxury", "elite"]) expect(chambers).toContain(`href="/vault/${tier}"`);
-    expect(chambers).toMatch(/\$1,000(?:<!-- -->)?<\/span> – <span[^>]*>\$5,000/);
-    expect(chambers).toContain("Sealed");
-  });
-
-  it("uses at least three card footprints", async () => {
-    const { html } = await visit("/");
-    expect(new Set([...html.matchAll(/data-rhythm="(\w+)"/g)].map((m) => m[1])).size).toBeGreaterThanOrEqual(3);
-  });
-
-  it("filters the catalog by ?category=", async () => {
-    const { html } = await visit("/?category=accessories");
-    const catalog = html.slice(html.indexOf('id="catalog"'));
-    expect(catalog).toContain("Storm Cap");
-    expect(catalog).not.toContain("Khangri");
+  it("renders Explore button (without inline vault links) in the vault page navbar", async () => {
+    const { html } = await visit("/vault/executive");
+    const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
+    expect(header).toContain(">Explore<");
+    expect(header).not.toContain('href="/vault/executive"');
   });
 });

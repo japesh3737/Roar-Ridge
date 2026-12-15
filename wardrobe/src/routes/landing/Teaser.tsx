@@ -1,12 +1,14 @@
 import * as React from "react";
 import { ArrowUpRight } from "lucide-react";
+import { useNavigate } from "react-router";
 import { VaultLink } from "@/components/transition/VaultLink";
-import { VAULT_BY_ID } from "@/config/vaults";
+import { VAULT_BY_ID, vaultHref } from "@/config/vaults";
 import railJson from "@/data/rail.json";
 import { formatMoney } from "@/domain/money";
 import type { House, ProductSummary } from "@/domain/types";
 import ClothingRailHero, { type GarmentKind, type RailGarment } from "@/routes/landing/ClothingRail";
 import { HouseBanner } from "@/routes/landing/HouseBanner";
+import { isAuthenticated, loginHref } from "@/state/auth";
 
 /** Illustration swatches per piece, in the original rail order. Garment colours are product data, not UI colour. */
 type RailSwatch = { productId: string; kind: GarmentKind; color: string; trim: string };
@@ -24,6 +26,7 @@ export interface TeaserProps {
  * Nothing here adds to the bag (CLAUDE.md).
  */
 export function Teaser({ products, houses }: TeaserProps) {
+  const navigate = useNavigate();
   const [active, setActive] = React.useState<number | null>(null);
   const byHouse = React.useMemo(() => new Map(houses.map((h) => [h.id, h])), [houses]);
   const shown = React.useMemo(
@@ -72,6 +75,12 @@ export function Teaser({ products, houses }: TeaserProps) {
           heading="Brush the rail. Lift any piece."
           caption="Hover or drag a hanger to turn it forward. Select it to inspect front and back."
           onActiveChange={setActive}
+          onBeforeInspect={(i) => {
+            if (isAuthenticated()) return true;
+            const item = shown[i]?.product;
+            if (item) navigate(loginHref(vaultHref(item.tier, item.id)));
+            return false;
+          }}
           inspectAction={(i) => (
             <VaultLink
               entry={shown[i].product}

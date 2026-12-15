@@ -10,6 +10,6 @@ export default defineConfig({
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
-  server: { port: 8000, strictPort: true },
-  preview: { port: 8000, strictPort: true },
+  server: { port: 8001, strictPort: true },
+  preview: { port: 8001, strictPort: true },
 });

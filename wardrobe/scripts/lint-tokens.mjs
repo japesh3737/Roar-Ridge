@@ -8,10 +8,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PALETTE = "src/styles/tokens/palette.css";
 
 // Legacy files not yet migrated. Each leaves with the phase that replaces it (docs/BUILD_PLAN.md).
-export const ALLOWLIST = [
-  "src/routes/vault/VaultChambers.tsx", // Phases 3–5: split into per-vault routes, then deleted
-  "src/components/unlock/EliteUnlockProgressBar.tsx", // Phase 5: replaced by UnlockProgress
-];
+export const ALLOWLIST = [];
 
 // CSS named colours (CSS Color 4), minus transparent/currentColor which are allowed.
 const NAMED =

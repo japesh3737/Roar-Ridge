@@ -8,6 +8,7 @@
 @import "./tokens/vault-premium.css";
 @import "./tokens/vault-luxury.css";
 @import "./tokens/vault-elite.css";
+@import "./vault-animations.css";
 
 /*
  * Tailwind utilities bound to tokens (DESIGN_SYSTEM.md §1). The default palette is cleared,
@@ -27,6 +28,11 @@
   --color-focus: var(--focus);
   --color-scrim: var(--scrim);
   --color-signal: var(--signal);
+  --color-star: var(--star);
+  --color-deal-bg: var(--deal-bg);
+  --color-deal-ink: var(--deal-ink);
+  --color-savings-bg: var(--savings-bg);
+  --color-savings-ink: var(--savings-ink);
   --color-shade-light: var(--shade-light);
   --color-shade-dark: var(--shade-dark);
 
@@ -39,6 +45,15 @@
   --color-muted-foreground: var(--ink-muted);
   --color-border: var(--line);
   --color-ring: var(--focus);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-input: var(--input);
 
   --font-display: var(--font-display);
   --font-text: var(--font-text);
@@ -78,6 +93,17 @@
     outline: max(2px, var(--border-rule)) solid var(--focus);
     outline-offset: 3px;
   }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    background: var(--scrim);
+    backdrop-filter: blur(4px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
 }
 
 @layer components {
@@ -107,6 +133,99 @@
     font-variant-caps: var(--data-variant);
     letter-spacing: 0.04em;
   }
+
+  /* Four distinct Vault card finishes (Executive white, Premium silver shine, Luxury maroon shine, Elite gold shine). */
+  .vault-tile-executive,
+  .vault-tile-premium,
+  .vault-tile-luxury,
+  .vault-tile-elite {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .vault-tile-executive {
+    background: var(--p-tile-exec-bg);
+    color: var(--p-tile-exec-ink);
+    border-color: var(--p-tile-exec-border);
+  }
+
+  .vault-tile-premium {
+    background: linear-gradient(
+      130deg,
+      var(--p-tile-prem-a) 0%,
+      var(--p-tile-prem-b) 28%,
+      var(--p-tile-prem-c) 50%,
+      var(--p-tile-prem-d) 76%,
+      var(--p-tile-prem-a) 100%
+    );
+    color: var(--p-tile-prem-ink);
+    border-color: var(--p-tile-prem-border);
+  }
+
+  .vault-tile-luxury {
+    background: linear-gradient(
+      130deg,
+      var(--p-tile-lux-a) 0%,
+      var(--p-tile-lux-b) 32%,
+      var(--p-tile-lux-c) 52%,
+      var(--p-tile-lux-d) 78%,
+      var(--p-tile-lux-a) 100%
+    );
+    color: var(--p-tile-lux-ink);
+    border-color: var(--p-tile-lux-border);
+  }
+
+  .vault-tile-elite {
+    background: linear-gradient(
+      130deg,
+      var(--p-tile-elite-a) 0%,
+      var(--p-tile-elite-b) 28%,
+      var(--p-tile-elite-c) 50%,
+      var(--p-tile-elite-d) 74%,
+      var(--p-tile-elite-b) 100%
+    );
+    color: var(--p-tile-elite-ink);
+    border-color: var(--p-tile-elite-border);
+  }
+
+  .vault-tile-premium::after,
+  .vault-tile-luxury::after,
+  .vault-tile-elite::after {
+    content: "";
+    position: absolute;
+    inset: -30% -60%;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 38%,
+      var(--p-tile-sheen) 50%,
+      transparent 62%
+    );
+    transform: translateX(-35%);
+    transition: transform var(--dur-slow) var(--ease-enter);
+    opacity: 0.45;
+  }
+
+  .vault-tile-premium:hover::after,
+  .vault-tile-luxury:hover::after,
+  .vault-tile-elite:hover::after {
+    transform: translateX(35%);
+  }
+
+  .vault-tile-elite::after {
+    opacity: 0.65;
+    animation: vault-shine 4.2s ease-in-out infinite;
+  }
+
+  @keyframes vault-shine {
+    0%, 100% {
+      transform: translateX(-45%);
+    }
+    50% {
+      transform: translateX(45%);
+    }
+  }
 }
 
 /* Reduced motion collapses every duration (ARCHITECTURE §8.4). After the vault files so it wins. */
@@ -124,5 +243,9 @@
 
   html {
     scroll-behavior: auto;
+  }
+
+  .vault-tile-elite::after {
+    animation: none;
   }
 }

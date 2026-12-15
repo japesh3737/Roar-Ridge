@@ -65,7 +65,7 @@ export function Runway({ products }: RunwayProps) {
     else if (target.kind === "search") {
       document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
       document.querySelector<HTMLButtonElement>('#catalog [aria-label="Filter by category"] button')?.focus({ preventScroll: true });
-    } else if (target.kind === "login") setNote("Accounts are coming soon.");
+    } else if (target.kind === "login") navigate("/login");
     else if (target.kind === "wishlist") setNote("Wishlists are coming soon.");
   };
 

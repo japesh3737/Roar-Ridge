@@ -59,6 +59,7 @@ export interface ClothingRailHeroProps extends React.ComponentProps<"section"> {
    * modified clicks follow the hanger's href.
    */
   inspectAction?: (index: number) => React.ReactNode;
+  onBeforeInspect?: (index: number) => boolean | void;
   onOpenChange?: (index: number | null) => void;
   onActiveChange?: (index: number | null) => void;
 }
@@ -94,6 +95,7 @@ export function ClothingRailHero({
   hanger = "wood",
   labels = DEFAULT_LABELS,
   inspectAction,
+  onBeforeInspect,
   onOpenChange,
   onActiveChange,
   className,
@@ -354,11 +356,12 @@ export function ClothingRailHero({
   }, [openIndex, lifted]);
 
   const open = React.useCallback((index: number) => {
+    if (onBeforeInspect && onBeforeInspect(index) === false) return;
     stop();
     setActive(index);
     setOpenIndex(index);
     onOpenChange?.(index);
-  }, [onOpenChange, stop]);
+  }, [onBeforeInspect, onOpenChange, stop]);
 
   const close = React.useCallback(() => {
     setOpenIndex(null);

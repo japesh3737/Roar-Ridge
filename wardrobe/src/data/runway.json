@@ -5,7 +5,7 @@
     "lead": "rl-the-stripe-coat",
     "products": [
       { "productId": "rl-the-stripe-coat", "crop": { "top": 0.08, "bottom": 0.65 } },
-      { "name": "Tailored Wool Trouser", "price": { "amount": 42000, "currency": "USD" }, "crop": { "top": 0.45, "bottom": 0.98 } }
+      { "name": "Tailored Wool Trouser", "price": { "amount": 3570000, "currency": "INR" }, "crop": { "top": 0.45, "bottom": 0.98 } }
     ]
   },
   {
@@ -14,7 +14,7 @@
     "lead": "rl-scree-jersey",
     "products": [
       { "productId": "rl-scree-jersey", "crop": { "top": 0.1, "bottom": 0.62 } },
-      { "name": "Track Runner Sneaker", "price": { "amount": 98000, "currency": "USD" }, "crop": { "top": 0.58, "bottom": 1.0 } }
+      { "name": "Track Runner Sneaker", "price": { "amount": 8330000, "currency": "INR" }, "crop": { "top": 0.58, "bottom": 1.0 } }
     ]
   },
   {
@@ -23,7 +23,7 @@
     "lead": "gl-nocturne-blouson",
     "products": [
       { "productId": "gl-nocturne-blouson", "crop": { "top": 0.08, "bottom": 0.6 } },
-      { "name": "Leather Boot", "price": { "amount": 119000, "currency": "USD" }, "crop": { "top": 0.55, "bottom": 1.0 } }
+      { "name": "Leather Boot", "price": { "amount": 10115000, "currency": "INR" }, "crop": { "top": 0.55, "bottom": 1.0 } }
     ]
   },
   {
@@ -32,7 +32,7 @@
     "lead": "gl-annapurna-parka",
     "products": [
       { "productId": "gl-annapurna-parka", "crop": { "top": 0.05, "bottom": 0.72 } },
-      { "name": "Structured Leather Tote", "price": { "amount": 185000, "currency": "USD" }, "crop": { "top": 0.35, "bottom": 0.85 } }
+      { "name": "Structured Leather Tote", "price": { "amount": 15725000, "currency": "INR" }, "crop": { "top": 0.35, "bottom": 0.85 } }
     ]
   },
   {
@@ -41,7 +41,7 @@
     "lead": "rl-alpine-mohair-crew",
     "products": [
       { "productId": "rl-alpine-mohair-crew", "crop": { "top": 0.12, "bottom": 0.65 } },
-      { "name": "Pleated Midi Skirt", "price": { "amount": 49000, "currency": "USD" }, "crop": { "top": 0.45, "bottom": 0.96 } }
+      { "name": "Pleated Midi Skirt", "price": { "amount": 4165000, "currency": "INR" }, "crop": { "top": 0.45, "bottom": 0.96 } }
     ]
   }
 ]
