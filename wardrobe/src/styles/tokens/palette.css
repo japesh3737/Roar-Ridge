@@ -5,7 +5,7 @@
  */
 :root {
   /* Neutral ramp, light to dark */
-  --p-0: oklch(0.985 0 0);
+  --p-0: #ffffff;
   --p-1: oklch(0.955 0 0);
   --p-2: oklch(0.915 0 0);
   --p-3: oklch(0.84 0 0);
@@ -26,4 +26,122 @@
   /* Illustrated materials: hanger wood and chrome. */
   --p-wood: oklch(0.56 0.09 55);
   --p-chrome: oklch(0.62 0 0);
+
+  /* Royal hero badge accent & dark contrast veil over bright snow. */
+  --p-gold: oklch(0.84 0.11 84);
+  --p-gold-soft: oklch(0.92 0.06 86);
+  --p-royal-scrim: oklch(0.14 0.02 255 / 0.78);
+  --p-royal-shadow: oklch(0.08 0.01 255 / 0.85);
+
+  /* Editorial authentication theme (#FFFFFF, #171717, #777777, #EAEAEA). */
+  --p-auth-bg: #ffffff;
+  --p-auth-ink: #171717;
+  --p-auth-muted: #777777;
+  --p-auth-border: #eaeaea;
+  --p-auth-subtle: #f7f7f7;
+  --p-auth-danger: #b91c1c;
+  --p-champagne-ivory: #f1ebdd;
+  --p-champagne-shadow: rgba(12, 10, 8, 0.7);
+  --p-deep-charcoal: #252a27;
+  --p-dark-slate: #343e45;
+  --p-hero-soft-shadow: rgba(12, 10, 8, 0.16);
+
+  /* Four Vault box finishes: Executive (white), Premium (ivory & slate), Luxury (tamarind & camel), Elite (navy & soft gold). */
+  --p-tile-exec-bg: #ffffff;
+  --p-tile-exec-ink: #171717;
+  --p-tile-exec-border: #dcdcdc;
+
+  --p-tile-prem-a: #ffffe3;
+  --p-tile-prem-b: #cbcbcb;
+  --p-tile-prem-c: #ffffe3;
+  --p-tile-prem-d: #b5bec7;
+  --p-tile-prem-ink: #4a4a4a;
+  --p-tile-prem-border: #6d8196;
+
+  --p-tile-lux-a: #280b0f;
+  --p-tile-lux-b: #3b1319;
+  --p-tile-lux-c: #8d3a3c;
+  --p-tile-lux-d: #3b1319;
+  --p-tile-lux-ink: #c6b39a;
+  --p-tile-lux-border: #7b694e;
+
+  --p-tile-elite-a: #1f2a44;
+  --p-tile-elite-b: #283658;
+  --p-tile-elite-c: #31426b;
+  --p-tile-elite-d: #1f2a44;
+  --p-tile-elite-ink: #e8dcc8;
+  --p-tile-elite-border: #c6a75e;
+  --p-tile-sheen: rgba(255, 255, 255, 0.35);
+
+  /* Premium Vault palette (#4A4A4A, #CBCBCB, #FFFFE3, #6D8196) */
+  --p-prem-charcoal: #4a4a4a;
+  --p-prem-silver: #cbcbcb;
+  --p-prem-ivory: #ffffe3;
+  --p-prem-slate: #6d8196;
+
+  /* Luxury Vault palette (#C6B39A, #7B694E, #8D3A3C, #3B1319, #280B0F) */
+  --p-lux-camel: #c6b39a;
+  --p-lux-boho: #7b694e;
+  --p-lux-rubine: #8d3a3c;
+  --p-lux-tamarind: #3b1319;
+  --p-lux-roast: #280b0f;
+
+  /* Elite Vault palette (#1F2A44, #E8DCC8, #C6A75E) */
+  --p-elite-navy: #1f2a44;
+  --p-elite-beige: #e8dcc8;
+  --p-elite-gold: #c6a75e;
+
+  /* Shiny metallic gold Frosted Folder Lookbook primitives */
+  --p-ffl-portal-navy: #0e1628;
+  --p-ffl-gold-tint: #ecc460;
+  --p-ffl-gold-spec: #fff2c2;
+  --p-ffl-gold-bright: #d9ac47;
+  --p-ffl-gold-mid: #9a7020;
+  --p-ffl-gold-deep: #4e350a;
+  --p-ffl-gold-back-top: #6d4d15;
+  --p-ffl-gold-back-mid: #3a2708;
+  --p-ffl-gold-back-deep: #241704;
+  --p-ffl-gold-ink: #f2e4c2;
+  --p-ffl-gold-title: #fff6dc;
+  --p-ffl-gold-paper-top: #f7eed9;
+  --p-ffl-gold-paper-bot: #e6d6b5;
+  --p-ffl-gold-print: #f9f2e3;
+  --p-ffl-gold-photo-bg: #1c1507;
+  --p-ffl-gold-cap-ink: #241a0b;
+  --p-ffl-gold-cap-muted: #6e5a38;
+  --p-ffl-gold-foil-1: #fff9de;
+  --p-ffl-gold-foil-2: #d9b154;
+  --p-ffl-gold-foil-3: #ffeba3;
+  --p-ffl-gold-foil-4: #8d6319;
+  --p-ffl-gold-wire-hi: #fff2c6;
+  --p-ffl-gold-wire-mid: #b28735;
+  --p-ffl-gold-wire-lo: #6f5116;
+  --p-ffl-gold-clip-1: #473619;
+  --p-ffl-gold-clip-2: #150f06;
+  --p-ffl-gold-clip-3: #2f220d;
+  --p-ffl-gold-clip-seam: #9e7a36;
+  --p-ffl-shadow: #05080f;
+
+  /* Product card rating, discount & stock accents */
+  --p-star: #de7921;
+  --p-deal-bg: #cc0c39;
+  --p-deal-ink: #ffffff;
+  --p-savings-bg: #e7f4ea;
+  --p-savings-ink: #0f5132;
+
+  /* PixelSwarmDropdown standalone defaults */
+  --p-psd-bg: #000000;
+  --p-psd-pill: #141414;
+  --p-psd-pill-border: #2e2e2e;
+  --p-psd-menu: #121212;
+  --p-psd-menu-border: #262626;
+  --p-psd-hover: #222222;
+  --p-psd-label: #8a8b88;
+  --p-psd-value: #f2f0ee;
+  --p-psd-row: #bdbbb8;
+  --p-psd-opt-1: #8b6fe0;
+  --p-psd-opt-2: #e8622c;
+  --p-psd-opt-3: #cfcac4;
+  --p-psd-opt-4: #2f7ad3;
+  --p-psd-opt-5: #65c542;
 }

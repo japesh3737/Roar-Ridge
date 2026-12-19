@@ -1,0 +1,56 @@
+[
+  {
+    "id": "stripe-winter",
+    "image": "/assets/editorial/stripe-winter/editorial-960.webp",
+    "title": "Roar & Ridge · Winter",
+    "description": "Outerwear silhouettes framed in high-contrast winter light.",
+    "tags": ["Roar & Ridge", "Outerwear", "Campaign"],
+    "house": "roar-ridge",
+    "productId": "rl-the-stripe-coat"
+  },
+  {
+    "id": "moraine-studio",
+    "image": "/assets/editorial/moraine-studio/editorial-960.webp",
+    "title": "Maison Moraine · Studio",
+    "description": "Sculptural proportions and heavyweight jersey essentials.",
+    "tags": ["Maison Moraine", "Silhouette", "Editorial"],
+    "house": "maison-moraine",
+    "productId": "rl-scree-jersey"
+  },
+  {
+    "id": "nocturne",
+    "image": "/assets/editorial/nocturne/editorial-960.webp",
+    "title": "Nocturne Col · Nocturne",
+    "description": "Tailored wool blousons and monochrome eveningwear.",
+    "tags": ["Nocturne Col", "Tailoring", "Evening"],
+    "house": "nocturne-col",
+    "productId": "gl-nocturne-blouson"
+  },
+  {
+    "id": "heritage",
+    "image": "/assets/editorial/heritage/editorial-960.webp",
+    "title": "Gable & Tarn · Heritage",
+    "description": "Classic expedition outerwear reworked for the city.",
+    "tags": ["Gable & Tarn", "Outerwear", "Heritage"],
+    "house": "gable-tarn",
+    "productId": "gl-annapurna-parka"
+  },
+  {
+    "id": "drop-04",
+    "image": "/assets/editorial/drop-04/editorial-960.webp",
+    "title": "Icefall · Drop 04",
+    "description": "Heavyweight fleece and easy layering for the descent.",
+    "tags": ["Icefall", "Streetwear", "Fleece"],
+    "house": "icefall",
+    "productId": "fl-khangri-hoodie"
+  },
+  {
+    "id": "knit",
+    "image": "/assets/editorial/knit/editorial-960.webp",
+    "title": "Firn Studios · Knit",
+    "description": "Brushed mohair textures in muted mountain earth tones.",
+    "tags": ["Firn Studios", "Knitwear", "Mohair"],
+    "house": "firn-studios",
+    "productId": "rl-alpine-mohair-crew"
+  }
+]

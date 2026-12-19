@@ -1,18 +1,33 @@
-/* Elite Vault · 8,848 m · Summit. DESIGN_SYSTEM.md §2. Stillness, then one decisive reveal. */
+/* Elite Vault · 8,848 m · Summit. Palette: #1F2A44 (Navy), #E8DCC8 (Warm Beige), #C6A75E (Soft Gold). */
 [data-vault="elite"] {
-  --surface: var(--p-9);
-  --surface-raised: var(--p-8);
-  --surface-sunken: var(--p-9);
-  --ink: var(--p-1);
-  --ink-muted: var(--p-4);
-  --ink-faint: var(--p-5);
-  --line: var(--p-7);
-  --line-strong: var(--p-3);
-  --focus: var(--p-0);
+  --surface: var(--p-elite-navy);
+  --surface-raised: color-mix(in oklab, var(--p-elite-navy) 88%, var(--p-elite-beige));
+  --surface-sunken: color-mix(in oklab, var(--p-elite-navy) 78%, var(--p-shadow));
+  --ink: var(--p-elite-beige);
+  --ink-muted: color-mix(in oklab, var(--p-elite-beige) 76%, var(--p-elite-gold));
+  --ink-faint: var(--p-elite-gold);
+  --line: color-mix(in oklab, var(--p-elite-gold) 42%, var(--p-elite-navy));
+  --line-strong: var(--p-elite-gold);
+  --focus: var(--p-elite-gold);
+  --signal: var(--p-elite-gold);
+  --primary: var(--p-elite-gold);
+  --primary-foreground: var(--p-elite-navy);
+  --deal-bg: var(--p-elite-gold);
+  --deal-ink: var(--p-elite-navy);
+  --savings-bg: color-mix(in oklab, var(--p-elite-gold) 22%, var(--p-elite-navy));
+  --savings-ink: var(--p-elite-beige);
+  --star: var(--p-elite-gold);
+  --ffl-default-bg: radial-gradient(82% 72% at 50% 48%, var(--p-elite-navy) 0%, color-mix(in oklab, var(--p-elite-navy) 42%, var(--p-ffl-shadow)) 100%);
+  --ffl-default-tint: var(--p-ffl-gold-tint);
+  --ffl-default-paper: var(--p-elite-beige);
+  --ffl-ink: var(--p-elite-beige);
+  --ffl-paper-bot: var(--p-elite-beige);
 
   --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
-  --font-text: "IBM Plex Mono", ui-monospace, monospace;
+  --font-text: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-data: "IBM Plex Mono", ui-monospace, monospace;
+  --font-showcase: var(--font-display);
+  --showcase-weight: var(--display-weight);
   --display-size: clamp(3rem, 9vw, 8rem);
   --display-weight: 300;
   --display-tracking: 0;
@@ -29,11 +44,11 @@
   --border-frame: 3px;
   --radius: 0;
 
-  --grid-cols: 1;
-  --gutter: 0px;
-  --rhythm-stack: 96px;
-  --rhythm-section: 40vh;
-  --frame-inset: clamp(24px, 12vw, 240px);
+  --grid-cols: 12;
+  --gutter: 24px;
+  --rhythm-stack: 32px;
+  --rhythm-section: 10vh;
+  --frame-inset: 24px;
 
   --dur-swift: 600ms;
   --dur-base: 1200ms;

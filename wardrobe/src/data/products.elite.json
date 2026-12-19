@@ -2,56 +2,192 @@
   {
     "id": "sa-prototype-001",
     "line": "Summit Archive",
+    "house": "roar-ridge",
     "name": "Prototype 001 · Cashmere Monolith",
     "category": "outerwear",
-    "price": { "amount": 680000, "currency": "USD" },
-    "edition": { "label": "Archive · 1 of 1", "run": 1, "number": 1 },
+    "price": {
+      "amount": 57800000,
+      "currency": "INR"
+    },
+    "edition": {
+      "label": "Archive · 1 of 1",
+      "run": 1,
+      "number": 1
+    },
     "summary": "Hand-loomed cashmere shell laminated to a technical membrane. Serialised 1 of 1.",
-    "materials": ["Hand-loomed cashmere", "ePTFE membrane", "Sterling silver clasp"],
-    "specs": [
-      { "label": "Edition", "value": "1 of 1" },
-      { "label": "Clasp", "value": "925 silver" },
-      { "label": "Membrane", "value": "ePTFE" }
+    "materials": [
+      "Hand-loomed cashmere",
+      "ePTFE membrane",
+      "Sterling silver clasp"
     ],
-    "media": { "images": [] },
-    "variants": [{ "id": "sa-prototype-001-m", "size": "M", "stock": "in" }],
-    "card": { "rhythm": "oversized" }
+    "specs": [
+      {
+        "label": "Edition",
+        "value": "1 of 1"
+      },
+      {
+        "label": "Clasp",
+        "value": "925 silver"
+      },
+      {
+        "label": "Membrane",
+        "value": "ePTFE"
+      }
+    ],
+    "media": {
+      "images": [
+        {
+          "src": "/assets/editorial/stripe-winter/editorial-1600.webp",
+          "alt": "Model in Prototype 001 cashmere monolith coat in winter studio light",
+          "width": 1600,
+          "height": 2000,
+          "role": "product"
+        },
+        {
+          "src": "/assets/editorial/moraine-studio/editorial-1600.webp",
+          "alt": "Architectural cashmere silhouette study in studio shadow",
+          "width": 1600,
+          "height": 2000,
+          "role": "lookbook"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "sa-prototype-001-m",
+        "size": "M",
+        "stock": "in"
+      }
+    ],
+    "card": {
+      "rhythm": "oversized"
+    }
   },
   {
     "id": "sa-summit-trunk",
     "line": "Summit Archive",
+    "house": "roar-ridge",
     "name": "Summit Carbon & Leather Trunk",
     "category": "accessories",
-    "price": { "amount": 540000, "currency": "USD" },
-    "edition": { "label": "Archive · 1 of 3", "run": 3 },
+    "price": {
+      "amount": 45900000,
+      "currency": "INR"
+    },
+    "edition": {
+      "label": "Archive · 1 of 3",
+      "run": 3
+    },
     "summary": "Forged carbon case wrapped in bridle leather with a machined clasp.",
-    "materials": ["Forged carbon", "Bridle leather", "Suede interior"],
-    "specs": [
-      { "label": "Edition", "value": "3 numbered" },
-      { "label": "Chassis", "value": "Autoclave carbon" },
-      { "label": "Interior", "value": "Suede" }
+    "materials": [
+      "Forged carbon",
+      "Bridle leather",
+      "Suede interior"
     ],
-    "media": { "images": [] },
-    "variants": [{ "id": "sa-summit-trunk-os", "size": "One size", "stock": "in" }],
-    "card": { "rhythm": "technical" }
+    "specs": [
+      {
+        "label": "Edition",
+        "value": "3 numbered"
+      },
+      {
+        "label": "Chassis",
+        "value": "Autoclave carbon"
+      },
+      {
+        "label": "Interior",
+        "value": "Suede"
+      }
+    ],
+    "media": {
+      "images": [
+        {
+          "src": "/assets/products/gl-serac-holdall/product-1600.webp",
+          "alt": "Summit carbon and bridle leather trunk resting on dark alpine stone",
+          "width": 1600,
+          "height": 2000,
+          "role": "product"
+        },
+        {
+          "src": "/assets/editorial/nocturne/editorial-1600.webp",
+          "alt": "Summit trunk material and clasp detail in low key light",
+          "width": 1600,
+          "height": 2000,
+          "role": "lookbook"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "sa-summit-trunk-os",
+        "size": "One size",
+        "stock": "in"
+      }
+    ],
+    "card": {
+      "rhythm": "technical"
+    }
   },
   {
     "id": "sa-ghost-balaclava",
     "line": "Summit Archive",
+    "house": "roar-ridge",
     "name": "Ghost Knit Balaclava, Prototype",
     "category": "accessories",
-    "price": { "amount": 48000, "currency": "USD" },
+    "price": {
+      "amount": 4080000,
+      "currency": "INR"
+    },
     "tierOverride": "elite",
-    "edition": { "label": "Archive · 1 of 1", "run": 1, "number": 1 },
+    "edition": {
+      "label": "Archive · 1 of 1",
+      "run": 1,
+      "number": 1
+    },
     "summary": "Seamless prototype knit in undyed yak down. Priced as a knit, held as an archive piece.",
-    "materials": ["Undyed yak down", "Seamless knit"],
-    "specs": [
-      { "label": "Edition", "value": "1 of 1" },
-      { "label": "Fibre", "value": "Yak down" },
-      { "label": "Construction", "value": "Seamless" }
+    "materials": [
+      "Undyed yak down",
+      "Seamless knit"
     ],
-    "media": { "images": [] },
-    "variants": [{ "id": "sa-ghost-balaclava-os", "size": "One size", "stock": "in" }],
-    "card": { "rhythm": "editorial" }
+    "specs": [
+      {
+        "label": "Edition",
+        "value": "1 of 1"
+      },
+      {
+        "label": "Fibre",
+        "value": "Yak down"
+      },
+      {
+        "label": "Construction",
+        "value": "Seamless"
+      }
+    ],
+    "media": {
+      "images": [
+        {
+          "src": "/assets/editorial/knit/editorial-1600.webp",
+          "alt": "Seamless undyed yak-down knit hood study from the Summit archive",
+          "width": 1600,
+          "height": 2000,
+          "role": "product"
+        },
+        {
+          "src": "/assets/editorial/heritage/editorial-1600.webp",
+          "alt": "High-altitude knit texture detail in filtered daylight",
+          "width": 1600,
+          "height": 2000,
+          "role": "lookbook"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "id": "sa-ghost-balaclava-os",
+        "size": "One size",
+        "stock": "in"
+      }
+    ],
+    "card": {
+      "rhythm": "editorial"
+    }
   }
 ]

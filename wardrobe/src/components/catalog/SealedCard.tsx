@@ -1,4 +1,4 @@
-import { Lock } from "lucide-react";
+import { ArrowUpRight, Lock } from "lucide-react";
 import { SnowLeopardEmblem } from "@/components/brand/SnowLeopardEmblem";
 import { VaultLink } from "@/components/transition/VaultLink";
 import { CARD_RATIO } from "@/components/catalog/GarmentCard";
@@ -31,9 +31,12 @@ export function SealedCard({ entry, className }: SealedCardProps) {
             Sealed
           </p>
           <h3 className="card-name">{entry.edition.label}</h3>
-          <p className="card-altitude type-data">
-            <span aria-hidden="true">▲ </span>
-            {vault.name} · {vault.elevation.label} · Clearance required
+          <p className="card-foot type-label">
+            <span>
+              <span aria-hidden="true">▲ </span>
+              {vault.name} · {vault.elevation.label} · Clearance required
+            </span>
+            <ArrowUpRight className="card-arrow" aria-hidden="true" />
           </p>
         </div>
       </article>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import tiersJson from "@/config/tiers.json";
-import { resolveTier, TierConfigError, validateTierConfig } from "./tier-engine";
+import { priceBand, resolveTier, TierConfigError, validateTierConfig } from "./tier-engine";
 import type { TierConfig } from "./types";
 
 const config: TierConfig = {
@@ -79,5 +79,21 @@ describe("validateTierConfig", () => {
     ["missing currency", { baseCurrency: "", tiers: config.tiers }],
   ])("rejects %s", (_name, bad) => {
     expect(() => validateTierConfig(bad)).toThrow(TierConfigError);
+  });
+});
+
+describe("priceBand", () => {
+  it("runs from a tier's threshold to the next one, and is open-ended at the top", () => {
+    expect(priceBand("executive", config)).toEqual({ min: { amount: 0, currency: "USD" }, max: { amount: 35000, currency: "USD" } });
+    expect(priceBand("luxury", config)).toEqual({ min: { amount: 100000, currency: "USD" }, max: { amount: 500000, currency: "USD" } });
+    expect(priceBand("elite", config)).toEqual({ min: { amount: 500000, currency: "USD" } });
+  });
+
+  it("agrees with resolveTier at both edges of every band", () => {
+    for (const t of config.tiers) {
+      const { min, max } = priceBand(t.id, config);
+      expect(resolveTier({ price: min }, config)).toBe(t.id);
+      if (max) expect(resolveTier({ price: { ...max, amount: max.amount - 1 } }, config)).toBe(t.id);
+    }
   });
 });

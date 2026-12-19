@@ -15,6 +15,17 @@
   --focus: var(--p-9);
   --scrim: color-mix(in oklab, var(--p-9) 72%, transparent);
   --signal: var(--p-signal);
+  --color-background: var(--surface);
+  --color-primary: var(--primary);
+  --primary: var(--p-9);
+  --primary-foreground: var(--p-0);
+  --secondary: var(--p-1);
+  --secondary-foreground: var(--p-9);
+  --accent: var(--p-1);
+  --accent-foreground: var(--p-9);
+  --destructive: var(--p-auth-danger);
+  --destructive-foreground: var(--p-auth-bg);
+  --input: var(--p-3);
 
   /* Illustration roles (rail garments): light, shadow, materials */
   --shade-light: var(--p-light);
@@ -24,8 +35,13 @@
 
   /* Type */
   --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-royal: "Fondamento", ui-serif, Georgia, serif;
   --font-text: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-data: "IBM Plex Mono", ui-monospace, monospace;
+  /* Original set-piece faces: cloth archive title, fold-menu links. */
+  --font-showcase: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --showcase-weight: 800;
+  --font-menu: "Instrument Serif", ui-serif, Georgia, serif;
   --display-size: clamp(2.5rem, 7vw, 6rem);
   --display-weight: 600;
   --display-tracking: -0.02em;
@@ -65,6 +81,11 @@
   --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
   --stagger: 60ms;
   --inertia: 0.2;
+  /* Original landing set pieces (DESIGN_SYSTEM §2.2): brand marquee loop, house-banner name change. */
+  --marquee-dur: 30s;
+  --banner-interval: 2200ms;
+  /* Height of the sticky site header; pinned scenes (runway) start below it. */
+  --sticky-top: 61px; /* shortcut: measured, not derived; measure the header in JS if its content starts to vary. */
 
   /* Texture */
   --texture-image: var(--texture-grain);
@@ -85,4 +106,72 @@
   --line-strong: var(--p-2);
   --focus: var(--p-0);
   --scrim: color-mix(in oklab, var(--p-9) 64%, transparent);
+  --hero-badge: var(--p-deep-charcoal);
+  --hero-badge-accent: var(--p-deep-charcoal);
+  --hero-badge-sub: var(--p-dark-slate);
+  --hero-badge-scrim: var(--p-royal-scrim);
+  --hero-badge-shadow: var(--p-hero-soft-shadow);
+}
+
+/* Pure-white fashion-editorial authentication surface. */
+[data-auth-theme] {
+  --surface: var(--p-auth-bg);
+  --surface-raised: var(--p-auth-bg);
+  --surface-sunken: var(--p-auth-subtle);
+  --ink: var(--p-auth-ink);
+  --ink-muted: var(--p-auth-muted);
+  --ink-faint: var(--p-auth-muted);
+  --line: var(--p-auth-border);
+  --line-strong: var(--p-auth-ink);
+  --focus: var(--p-auth-ink);
+  --primary: var(--p-auth-ink);
+  --primary-foreground: var(--p-auth-bg);
+  --secondary: var(--p-auth-subtle);
+  --secondary-foreground: var(--p-auth-ink);
+  --accent: var(--p-auth-subtle);
+  --accent-foreground: var(--p-auth-ink);
+  --destructive: var(--p-auth-danger);
+  --destructive-foreground: var(--p-auth-bg);
+  --input: var(--p-auth-border);
+  --auth-video-overlay-ink: var(--p-champagne-ivory);
+  --auth-video-overlay-shadow: var(--p-champagne-shadow);
+}
+
+:root {
+  --star: var(--p-star);
+  --deal-bg: var(--p-deal-bg);
+  --deal-ink: var(--p-deal-ink);
+  --savings-bg: var(--p-savings-bg);
+  --savings-ink: var(--p-savings-ink);
+
+  /* Frosted Folder Lookbook shiny metallic gold defaults */
+  --ffl-default-bg: var(--p-ffl-portal-navy);
+  --ffl-default-tint: var(--p-ffl-gold-tint);
+  --ffl-default-paper: var(--p-ffl-gold-print);
+  --ffl-spec: var(--p-ffl-gold-spec);
+  --ffl-cover-light: var(--p-ffl-gold-bright);
+  --ffl-cover-mid: var(--p-ffl-gold-mid);
+  --ffl-cover-deep: var(--p-ffl-gold-deep);
+  --ffl-back-top: var(--p-ffl-gold-back-top);
+  --ffl-back-mid: var(--p-ffl-gold-back-mid);
+  --ffl-back-deep: var(--p-ffl-gold-back-deep);
+  --ffl-ink: var(--p-ffl-gold-ink);
+  --ffl-title-ink: var(--p-ffl-gold-title);
+  --ffl-paper-top: var(--p-ffl-gold-paper-top);
+  --ffl-paper-bot: var(--p-ffl-gold-paper-bot);
+  --ffl-photo-bg: var(--p-ffl-gold-photo-bg);
+  --ffl-cap-ink: var(--p-ffl-gold-cap-ink);
+  --ffl-cap-muted: var(--p-ffl-gold-cap-muted);
+  --ffl-foil-1: var(--p-ffl-gold-foil-1);
+  --ffl-foil-2: var(--p-ffl-gold-foil-2);
+  --ffl-foil-3: var(--p-ffl-gold-foil-3);
+  --ffl-foil-4: var(--p-ffl-gold-foil-4);
+  --ffl-wire-hi: var(--p-ffl-gold-wire-hi);
+  --ffl-wire-mid: var(--p-ffl-gold-wire-mid);
+  --ffl-wire-lo: var(--p-ffl-gold-wire-lo);
+  --ffl-clip-1: var(--p-ffl-gold-clip-1);
+  --ffl-clip-2: var(--p-ffl-gold-clip-2);
+  --ffl-clip-3: var(--p-ffl-gold-clip-3);
+  --ffl-clip-seam: var(--p-ffl-gold-clip-seam);
+  --ffl-shadow: var(--p-ffl-shadow);
 }

@@ -49,3 +49,12 @@ export function resolveTier(
   for (const t of config.tiers) if (amount >= t.minPrice) tier = t.id;
   return tier;
 }
+
+/** The price range a tier covers, read from the config: [min, next tier's min) in minor units; max is absent for the top tier. */
+export function priceBand(tier: TierId, config: TierConfig): { min: Money; max?: Money } {
+  const i = config.tiers.findIndex((t) => t.id === tier);
+  if (i < 0) throw new RangeError(`unknown tier ${tier}`);
+  const money = (amount: number): Money => ({ amount, currency: config.baseCurrency });
+  const next = config.tiers[i + 1];
+  return next ? { min: money(config.tiers[i].minPrice), max: money(next.minPrice) } : { min: money(config.tiers[i].minPrice) };
+}

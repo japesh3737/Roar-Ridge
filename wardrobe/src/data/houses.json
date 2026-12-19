@@ -1,0 +1,12 @@
+[
+  { "id": "roar-ridge", "name": "Roar & Ridge", "tag": "R&R" },
+  { "id": "maison-moraine", "name": "Maison Moraine", "tag": "MORAINE" },
+  { "id": "gable-tarn", "name": "Gable & Tarn", "tag": "GABLE & TARN" },
+  { "id": "icefall", "name": "Icefall", "tag": "ICEFALL" },
+  { "id": "terai-club", "name": "Terai Club", "tag": "TERAI CLUB" },
+  { "id": "firn-studios", "name": "Firn Studios", "tag": "FIRN" },
+  { "id": "nocturne-col", "name": "Nocturne Col", "tag": "NOCTURNE COL" },
+  { "id": "still-air", "name": "Still Air", "tag": "STILL AIR" },
+  { "id": "dzo-works", "name": "Dzo Works", "tag": "DZO" },
+  { "id": "cairn-paris", "name": "Cairn Paris", "tag": "CAIRN" }
+]

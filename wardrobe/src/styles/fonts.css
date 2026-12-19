@@ -61,3 +61,26 @@
   font-display: swap;
   src: url("/fonts/cormorant-garamond-300italic-latin.woff2") format("woff2");
 }
+/* Original build faces, restored (FEATURE_INVENTORY §10): Outfit 800 for the cloth archive title, Instrument Serif for the menu. */
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/outfit-800-latin.woff2") format("woff2");
+}
+/* Display face for the landing hero badge and captions (SIL OFL 1.1). */
+@font-face {
+  font-family: "Jim Nightshade";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jim-nightshade-400-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-400-latin.woff2") format("woff2");
+}

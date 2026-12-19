@@ -4,6 +4,8 @@ Source of truth for structure. Companion docs: `DESIGN_SYSTEM.md`, `VAULT_SPECS.
 
 All paths below are relative to `wardrobe/` (the app) unless they start with `docs/`.
 
+**Re-plan, 2026-12-14.** The owner's standing rule: never remove, hide or downgrade an existing feature, section, animation or asset; keep and enhance; adapt to the brief instead of deleting. The audit in §1 is kept as a record, with its reversed lines marked. `FEATURE_INVENTORY.md` lists every original feature and its fate; `DECISIONS.md` §6 lists the reversed decisions (R1–R11).
+
 ---
 
 ## 1. Existing build audit (reviewed 2026-12-14)
@@ -36,9 +38,9 @@ Reviewed: all of `src/` (5,189 lines), `dist/`, and the live server. The browser
 | `catalog-stream.tsx` | Cards are `<article role="button">`; ~40 hex literals; tier computed in the view | `GarmentCard` as a real link; tier comes from data |
 | `elite-unlock-progress-bar.tsx` | Milestones locked to `grid-cols-4`; states told apart only by amber/red; no `role="progressbar"`; imports app emblem | `UnlockProgress` per `ELITE_UNLOCK_SPEC.md` |
 | `folio-fold-menu.tsx` | CSS in a JS string with hardcoded colours; exports dead helpers (`foldPose`, `foldTiming`, `linkStagger`) | `SiteHeader` on tokens; delete dead exports |
-| `runway-lookbook.tsx` (GSAP depth queue) | Ships its own nav, login, search, wishlist and cart chrome; "Shop the look" adds to bag | Strip chrome; re-home as Premium lookbook mode |
-| `cloth-works-gallery.tsx` (three.js, drag + spring) | Loaded eagerly; defaults point at a third-party image host and Google Fonts | Lazy chunk; re-home as Luxury drag carousel; remove external defaults |
-| `product-rail-gallery.tsx` (1,241 lines) | Click opens a front/back detail view, which is a product page in disguise | Re-home as the hero teaser; activation routes to a vault. See `DECISIONS.md` Q6 |
+| `runway-lookbook.tsx` (GSAP depth queue) | Ships its own nav, login, search, wishlist and cart chrome; "Shop the look" adds to bag | **Revised (R1, R10):** stays on the landing at `#runway` with its chrome wired up; "Shop the look" routes into the vault. Reused as Premium lookbook mode with chrome off |
+| `cloth-works-gallery.tsx` (three.js, drag + spring) | Loaded eagerly; defaults point at a third-party image host and Google Fonts | **Revised (R1):** stays on the landing at `#archive`, loaded lazily. Also the Luxury piece strip. External defaults stay removed |
+| `product-rail-gallery.tsx` (1,241 lines) | Click opens a front/back detail view with no way into a vault | **Revised (R2):** rail and inspect view both stay; the inspect view's action routes into the piece's vault. See `DECISIONS.md` Q6 |
 | `data/vaults.ts` | Thresholds in code; `priceBand` strings and `specs[].Routing` values duplicate them and will drift | `config/tiers.json` + `data/products.json` |
 | `data/wardrobe.ts` | Imports types from UI components (dependency points the wrong way) | Types live in `domain/types.ts` |
 
@@ -48,15 +50,15 @@ Reviewed: all of `src/` (5,189 lines), `dist/`, and the live server. The browser
 - `components.json` — shadcn config with no shadcn components and no `src/lib/utils`.
 - `README.md` template text (replace with a pointer to `CLAUDE.md`).
 - `"use client"` directives — Next.js leftovers, no effect in Vite.
-- The "Featured house" banner and brand marquee in `App.tsx`, and `POPULAR_BRANDS`.
-- All third-party brand data: `WARDROBE_ITEMS`, `EDITORIAL_WORKS`, `RUNWAY_LOOKS`, and the non-house entries in `CATALOG_STREAM_ITEMS`.
-- All `images.unsplash.com` hotlinks and the `kedhar-components.pages.dev` default.
-- The "Simulate Threshold" slider and "Test Unlock" button in the Elite vault (moves to a dev-only panel).
-- The "Active Vault Telemetry Banner" (prints brief text such as "Gating & Logic" to customers).
+- ~~The "Featured house" banner and brand marquee in `App.tsx`, and `POPULAR_BRANDS`.~~ **Reversed (R7):** banner and marquee stay, with fictional house names.
+- All third-party brand *names* in `WARDROBE_ITEMS`, `EDITORIAL_WORKS`, `RUNWAY_LOOKS` and `CATALOG_STREAM_ITEMS`. **Revised:** the entries themselves return under fictional house names (`data/houses.json`, `archive.json`, `runway.json`).
+- All `images.unsplash.com` hotlinks and the `kedhar-components.pages.dev` default. **Revised (R3):** the hotlinks go, the ten photos stay as local files (`docs/ASSETS_TODO.md`).
+- ~~The "Simulate Threshold" slider and "Test Unlock" button in the Elite vault (moves to a dev-only panel).~~ **Reversed (R4):** ships in production behind `?demo=1`.
+- ~~The "Active Vault Telemetry Banner" (prints brief text such as "Gating & Logic" to customers).~~ **Reversed (R8):** stays, reworded for customers.
 
 ### 1.4 Contradictions and gaps in the build
 
-1. **Bag actions that skip vault routing.** The rail CTA "Add … to bag", the header Bag button, and runway "Shop the look" all add to the bag from the landing page. The hero CTA "Shop the Stripe" jumps to the rail. The rail's click-to-inspect is a product detail view. The brief allows none of these.
+1. **Bag actions that skip vault routing.** The rail CTA "Add … to bag", the header Bag button, and runway "Shop the look" all add to the bag from the landing page. The hero CTA "Shop the Stripe" jumps to the rail. The rail's click-to-inspect is a product detail view. The brief allows none of these. **Resolution (R2, R5):** each control stays and is re-routed into a vault; none is deleted.
 2. **Header Bag button adds an item.** `rightAction` calls `handleAddToBag`. Clicking the bag icon increments the count. Bug.
 3. **Vaults are not environments.** No URL, no back button, no deep link. All four share the same panel, font and grid. Brief: "independent aesthetic realm".
 4. **Elite gate is cosmetic.** The Elite tab opens freely. The unlock is a public slider. Elite pieces show full name, price and photo in the open catalog, and the same data is then blurred inside the vault. All Elite data ships in the JS bundle.
@@ -85,7 +87,7 @@ Reviewed: all of `src/` (5,189 lines), `dist/`, and the live server. The browser
 | Styling | Tailwind 4 utilities bound to CSS custom-property tokens | Already in place. Per-vault theming is a `data-vault` attribute that re-binds tokens |
 | Page transitions | **View Transitions API** via React's `<ViewTransition>` (React 19.3) | Native shared-element morph from card to vault; CSS-only reduced-motion fallback; no library |
 | Scroll and physics | GSAP + ScrollTrigger | Already installed and used |
-| WebGL | three.js, lazy, Luxury only | Already installed; must leave the initial bundle |
+| WebGL | three.js, in the lazy `ClothGallery` chunk only (landing archive and Luxury) | Already installed; must leave the initial bundle |
 | Tests | **Vitest** — new, dev only | Tier engine and unlock engine are pure logic that must not regress |
 | Lint | oxlint + a token lint script | Already in place; script is ~20 lines |
 
@@ -114,11 +116,17 @@ wardrobe/
   scripts/
     lint-tokens.mjs              # fails on colour literals outside palette.css
     check-budget.mjs             # fails build when dist exceeds §12 budgets
+    fetch-assets.mjs             # one-off: copies remote stock photos into public/assets
+    encode-hero.mjs              # one-off: hero film to AVIF/WebP sequence (ffmpeg)
   public/
     fonts/                       # self-hosted woff2
-    frames/  frames-mobile/      # hero sequence
-    media/products/<id>/         # product images (placeholder plates until supplied)
-    media/spins/<id>/            # 360 frame sets
+    assets/                      # every image (was public/media). All TEMPORARY: docs/ASSETS_TODO.md
+      hero/{desktop,mobile}/     # leopard film, AVIF + WebP, plus posters
+      products/<id>/             # <role>-<width>.{avif,webp}
+      editorial/<id>/            # archive gallery and runway photos
+      landscape/                 # Himalayan layer
+      spins/<id>/                # 360 frame sets
+      CREDITS.md
     robots.txt  sitemap.xml
   src/
     main.tsx
@@ -126,8 +134,7 @@ wardrobe/
       router.tsx                 # createBrowserRouter(routes)
       routes.tsx                 # route table + loaders (importable by tests)
       routes.test.tsx            # server-renders every route via the static handler
-      root-context.ts            # outlet context (bag count) until BagProvider, Phase 3
-      RootLayout.tsx             # header, announcement, outlet, live region
+      RootLayout.tsx             # header, announcement, bag drawer, outlet, live region
       providers.tsx              # BagProvider, UnlockProvider
     config/
       tiers.json                 # price thresholds (placeholders)
@@ -144,9 +151,11 @@ wardrobe/
       unlock-source.ts           # UnlockSource interface + local mock
       analytics.ts               # track()
     data/
-      products.json  announcements.json
+      products.json  products.elite.json  announcements.json
+      houses.json                # Roar & Ridge + nine fictional houses
+      rail.json  archive.json  runway.json
     state/
-      bag.tsx  unlock.tsx
+      bag.tsx  unlock.tsx  demo.ts
     styles/
       index.css                  # tailwind import, theme bindings
       tokens/palette.css         # the ONLY file with colour values
@@ -156,23 +165,26 @@ wardrobe/
       transitions.css            # ::view-transition rules per tier
     components/
       brand/       SnowLeopardEmblem, Wordmark
-      shell/       SiteHeader, AnnouncementBar, AscentNav, BagButton
+      shell/       SiteHeader, AnnouncementBar, ChamberTiles, BagButton, BagDrawer
       catalog/     CatalogStream, GarmentCard, SealedCard
       transition/  VaultLink, transition-director.ts, VaultThreshold
       media/       FrameSequence, Spin360, ZoomViewer, DragCarousel, Media
-      unlock/      UnlockProgress, EliteGate
-      product/     SpecTable, EditionMark, Price, AcquireButton
+      showcase/    Lookbook (runway depth carousel), ClothGallery (three.js archive)
+      unlock/      UnlockProgress, EliteGate, DemoPanel
+      product/     SpecTable, SizeSelect, EditionMark, Price, AcquireButton
     routes/
-      landing/     LandingPage, Hero, Teaser
+      landing/     LandingPage, Hero, HouseBanner, Teaser, ClothingRail, RailInspect
       vault/       VaultLayout
         executive/ ExecutiveVault
-        premium/   PremiumVault, Lookbook
-        luxury/    LuxuryVault, ClothCarousel
+        premium/   PremiumVault
+        luxury/    LuxuryVault
         elite/     EliteVault
       bag/         BagPage
-      dev/         UnlockPanel      # DEV only
+      dev/         UnlockPanel      # DEV route; the same panel ships as DemoPanel behind ?demo=1
       NotFound.tsx
 ```
+
+`components/showcase/` holds the two original set pieces that are used both on the landing page and inside a vault. `ChamberTiles` is the original four-chamber selector; it is the landing's `#vaults` section and the navigation between vaults (called `AscentNav` in earlier drafts).
 
 Dependency direction: `routes → components → domain`. `services` and `state` depend on `domain` only. `domain` imports nothing from the app. `components/unlock/UnlockProgress` imports nothing outside its own folder.
 
@@ -182,7 +194,7 @@ Dependency direction: `routes → components → domain`. `services` and `state`
 
 | Path | Renders | Notes |
 |---|---|---|
-| `/` | Landing | Hero, teaser, catalog stream |
+| `/` | Landing | Announcement bar, hero film, house banner and marquee, hanging rail (with inspect view), catalog stream, chamber tiles, cloth archive, runway. Anchors: `#hero #rail #catalog #vaults #archive #runway` |
 | `/vault/executive` | Executive vault | Open |
 | `/vault/premium` | Premium vault | Open. `?view=lookbook\|technical` |
 | `/vault/luxury` | Luxury vault | Open |
@@ -191,6 +203,7 @@ Dependency direction: `routes → components → domain`. `services` and `state`
 | `/piece/:id` | Redirect to `/vault/<tier>?piece=<id>` | Stable share link; tier may change when thresholds change |
 | `/bag` | Bag and checkout hand-off stub | |
 | `/dev/unlock` | Unlock simulator | Only when `import.meta.env.DEV` |
+| any path + `?demo=1` | Same page with demo mode on | Shows the unlock simulator (`DemoPanel`) in any build. `?demo=0` turns it off. `ELITE_UNLOCK_SPEC.md` §10 |
 | `*` | NotFound | Unknown `:tier` also lands here |
 
 Rules:
@@ -198,17 +211,18 @@ Rules:
 - There is no `/product/...` route. Do not add one.
 - A piece whose tier does not match the URL tier redirects to its correct vault.
 - `?piece=` for a piece the visitor may not see (Elite, locked) keeps the visitor at the gate and shows the piece as sealed.
-- Landing section anchors (`#catalog`) remain for in-page navigation.
+- Landing section anchors remain for in-page navigation.
+- The rail's inspect view and the bag drawer are dialogs, not routes. Neither is a product page: the inspect view has no bag action and leads only into a vault.
 
 ---
 
 ## 5. Rendering strategy
 
 - Client-rendered SPA. Static files only; any static host works.
-- The landing route is in the entry chunk. Each vault is a lazy route chunk. three.js sits in a further lazy chunk imported by `ClothCarousel` only.
+- The landing route is in the entry chunk. Each vault is a lazy route chunk. three.js sits in a further lazy chunk imported by `ClothGallery` only; GSAP sits in the `Lookbook` chunk. On the landing both load when their section comes within 1.5 viewports; in Luxury and Premium they load with the vault.
 - A vault chunk is preloaded on card hover/focus (`pointerenter`, `focusin`) and at the start of a transition.
 - Head tags per route use React 19 native `<title>`/`<meta>` rendering.
-- Prerendering is not in the six phases. If confirmed in `DECISIONS.md` Q9, add it as a follow-up for `/` and the three open vaults.
+- Prerendering is not in the seven phases. If confirmed in `DECISIONS.md` Q9, add it as a follow-up for `/` and the three open vaults.
 
 ---
 
@@ -222,6 +236,9 @@ No state library.
 | Bag | `BagProvider` (`useReducer` + context) | `localStorage` key `rr.bag.v1` |
 | Unlock | `UnlockProvider` wrapping an `UnlockSource` | Owned by the source; mock uses `localStorage` key `rr.unlock.v1` |
 | Transition in flight | `transition-director.ts` module singleton | None |
+| Bag drawer open | `BagProvider` | None |
+| Demo mode | `state/demo.ts` (reads `?demo=`) | `sessionStorage` key `rr.demo.v1` (this tab only) |
+| Rail active piece (drives the house banner) | ref + DOM in `LandingPage` | None |
 | Component-local UI (zoom open, spin angle, drag position) | `useState` / refs in the component | None |
 
 Server data is read through `services/api.ts` in route loaders. There is no client cache layer; add one only when a real backend makes it necessary.
@@ -276,7 +293,7 @@ Do **not** use React Router's `viewTransition` option, `useViewTransitionState` 
 | Part | Role |
 |---|---|
 | `RootLayout` | Wraps `<Outlet />` in one persistent `<ViewTransition>` boundary (never keyed by location) |
-| `VaultLink` | The only way to link to a piece. Renders `<a href>`; on activation calls the director. Modified clicks (ctrl/cmd/middle) behave as normal links |
+| `VaultLink` | The only way to link to a piece. Renders `<a href>`; on activation calls the director. Modified clicks (ctrl/cmd/middle) behave as normal links. Used by catalog cards, rail CTA, rail inspect action, the "Shop the Stripe" finale, archive works, runway looks, marquee names and chamber tiles |
 | `transition-director.ts` | `routeToVault({ product, originEl, navigate })`. Holds the in-flight lock. Navigates inside `startTransition(() => { addTransitionType(\`ascent-${tier}\`); navigate(to); })` |
 | Shared media | Card media and the vault's stage media are each wrapped in `<ViewTransition name={\`piece-${id}\`}>` so React morphs one into the other |
 | `styles/transitions.css` | `::view-transition-*` rules per tier, selected with `:active-view-transition-type(ascent-<tier>)` |
@@ -335,6 +352,7 @@ export interface SpinMedia { basePath: string; frames: number; ext: "webp" | "av
 export interface Product {
   id: string;
   line: string;                 // house line, e.g. "Foothill Line". Never a third-party brand
+  house?: string;               // id in data/houses.json; shown on rail tags, marquee, archive, runway
   name: string;
   category: Category;
   price: Money;
@@ -351,7 +369,8 @@ export interface Product {
 }
 
 export type ProductSummary =
-  Pick<Product, "id" | "line" | "name" | "category" | "price" | "tier" | "edition" | "card" | "marquee"> &
+  Pick<Product, "id" | "line" | "house" | "name" | "category" | "price" | "tier" | "edition" | "card" | "marquee"
+               | "summary" | "specs"> &
   { image?: MediaImage };
 
 export interface SealedProduct {   // what a locked visitor receives for an Elite piece
@@ -385,7 +404,9 @@ export interface UnlockState {
 }
 ```
 
-Product media is optional. When `image` is absent, `Media` draws a token-styled placeholder plate with the piece's line and edition. This is how the build ships with no third-party imagery.
+Every piece ships with a real image (temporary stock, `docs/ASSETS_TODO.md`). `Media` draws the token-styled placeholder plate only when an image is absent or fails to load.
+
+`data/archive.json` (six works: image, title, description, tags, `house`, `productId`) and `data/runway.json` (five looks: image, alt, product crops with name and `productId`) feed the cloth archive and the runway. Every entry names a product so it can route into a vault.
 
 ---
 
@@ -418,34 +439,59 @@ Contract rules:
 
 | Asset | Rule |
 |---|---|
-| Product images | `public/media/products/<id>/<role>-<width>.webp` at 480, 960, 1600. `Media` builds `srcset` from that convention and always sets `width`/`height`. Until real images exist, omit `image` and the placeholder plate renders |
-| Hero frames | Keep the existing sets. `FrameSequence` takes a `step` prop; the hero uses every 5th frame (120 frames). First frame is the LCP poster and is preloaded in `index.html`. Remaining frames load on the first scroll, in the existing coarse-to-fine order (keeps the pre-interaction budget). Scroll runway ≤ `250vh`. Delete unused frames in phase 6 |
-| 360 spins | 36 frames at 10° steps, 1,200 px wide, `public/media/spins/<id>/000.webp … 035.webp`, declared in `product.media.spin`. `Spin360` drives `FrameSequence` by drag instead of scroll. No spin data → the control is not rendered. Never fake a spin with CSS rotation |
-| Video | Optional short loops, `preload="none"`, with a poster, muted, `playsinline`. Not required by any phase |
-| Fonts | Self-hosted woff2 in `public/fonts`, `font-display: swap`. Only the landing pairing is preloaded; each vault's faces load with its chunk |
+| All images | Live under `public/assets/`. Nothing is loaded from another origin. Every file is listed in `docs/ASSETS_TODO.md` as TEMPORARY until brand photography replaces it |
+| Product and editorial images | `public/assets/{products,editorial}/<id>/<role>-<width>.{avif,webp}` at 480, 960, 1600. `Media` renders `<picture>` (AVIF, then WebP) with `srcset`, `sizes`, `width`, `height`. Below the fold: `loading="lazy"`, `decoding="async"` |
+| Remote originals | The ten photos the original build hot-linked are fetched once by `scripts/fetch-assets.mjs`, encoded with ffmpeg (`libsvtav1`, `libwebp`), and committed. Masters stay out of `public/` |
+| Hero film | The whole 596-frame sequence is kept as a story (every caption beat). Encoded by `scripts/encode-hero.mjs` to `public/assets/hero/{desktop,mobile}/` as AVIF with WebP fallback: desktop 1280 px, mobile 720 px, every 2nd source frame by default. Budget: ≤ 6 MB desktop, ≤ 3 MB mobile (was 32.4 MB / 14.3 MB). A scrubbable all-intra video is measured as an alternative in Phase 3; the smaller at equal quality wins |
+| Hero loading | Poster (`poster-<set>.avif`, ≤ 120 KB) is the LCP image and the only hero file preloaded. No other frame is requested before the first scroll. After it: every 12th frame, then 4th, 2nd, the rest; frames ahead of the scroll position first; loading stops when the hero is more than two viewports away. Runway length is the token `--hero-runway` (default `600vh`) |
+| 360 spins | 36 frames at 10° steps, 1,200 px wide, `public/assets/spins/<id>/000.avif … 035.avif`, declared in `product.media.spin`. `Spin360` drives `FrameSequence` by drag. A piece without a set keeps the original perspective turn under the same control; the control is never removed (`DECISIONS.md` R9) |
+| Video | Optional short loops, `preload="none"`, with a poster, muted, `playsinline` |
+| Fonts | Self-hosted woff2 in `public/fonts`, `font-display: swap`, open licence. Only the landing pairing is preloaded; other faces load when text first uses them |
 | Textures | CSS only (gradients and inline SVG noise). No image files |
 | Icons | `lucide-react`, imported per icon |
+| three.js, GSAP | Lazy chunks. Fetched when `#archive` / `#runway` near the viewport, or with the Luxury / Premium vault |
 
-No remote image or font hosts. Image generation for real photography (resizing, AVIF) is a later decision (`DECISIONS.md` Q10).
+No remote image or font hosts.
 
 ---
 
 ## 12. Performance budget
 
-Enforced by `scripts/check-budget.mjs` in CI. Sizes are gzip.
+### 12.1 Initial load (landing, before the first interaction)
 
-| Metric | Budget | Today |
+| Item | Budget | Baseline build |
 |---|---|---|
-| Entry JS (landing) | ≤ 150 KB | 287 KB (single chunk) |
-| Each vault chunk | ≤ 60 KB | — |
-| three.js chunk (Luxury, lazy) | ≤ 190 KB | inside entry |
-| CSS total | ≤ 25 KB | 9.6 KB |
-| Hero poster frame | ≤ 120 KB | 83 KB |
-| Landing transfer before first interaction | ≤ 1.5 MB | up to 34 MB of frames |
-| Fonts per route | ≤ 120 KB, ≤ 2 preloaded files | 0 (none load) |
-| LCP (mid-range phone, 4G) | ≤ 2.5 s | not measured |
-| CLS | ≤ 0.05 | not measured |
-| INP | ≤ 200 ms | not measured |
+| Total transfer | ≤ 1.5 MB | up to 32.4 MB of frames, plus 10 remote photos |
+| Requests to other origins | 0 | Unsplash, Google Fonts |
+| Entry JS (gzip) | ≤ 150 KB | 287 KB, one chunk with three.js and GSAP |
+| CSS total (gzip) | ≤ 25 KB | 9.6 KB |
+| Hero | poster only, ≤ 120 KB | 596 frames queued at once |
+| Fonts | ≤ 2 preloaded files, ≤ 120 KB | none loaded |
+| Images above the fold | ≤ 400 KB | — |
+| three.js, GSAP, vault chunks, Elite data | not requested | all in the entry chunk |
+
+### 12.2 After interaction
+
+| Metric | Budget |
+|---|---|
+| Hero film, complete | ≤ 6 MB desktop, ≤ 3 MB mobile |
+| Hero first coarse pass (every 12th frame) | ≤ 600 KB |
+| Each vault chunk (gzip) | ≤ 60 KB |
+| three.js chunk (gzip) | ≤ 190 KB |
+| GSAP + `Lookbook` chunk (gzip) | ≤ 60 KB |
+| `DemoPanel` chunk | loaded only with `?demo=1` |
+| Any single content image | ≤ 250 KB at 1600 px |
+
+### 12.3 Experience
+
+| Metric | Budget |
+|---|---|
+| LCP (mid-range phone, 4G) | ≤ 2.5 s; element is the hero poster |
+| CLS | ≤ 0.05 on every route |
+| INP | ≤ 200 ms |
+| Hero scrub | 60 fps on a mid-range laptop; no React commit during scroll |
+
+Enforced by `scripts/check-budget.mjs` in CI (sizes) and by the browser checks in `BUILD_PLAN.md` (timing).
 
 Rules: animate `transform`, `opacity`, `clip-path` only. No React state updates inside scroll or pointer-move handlers; write to refs and the DOM. Off-screen sequences and WebGL pause through `IntersectionObserver`. Honour `navigator.connection.saveData` the same way as reduced motion for frame sequences.
 
@@ -462,7 +508,8 @@ Target: WCAG 2.2 AA.
 - Minimum text size 12 px. Body text ≥ 16 px.
 - Focus indicator: `outline` using `--focus` and `--border-rule` width, visible on every surface.
 - Contrast is a property of `palette.css`. Any palette must pass 4.5:1 for `--ink` on `--surface` and 3:1 for `--line-strong`. Phase 6 adds the check.
-- Dialogs (zoom) use native `<dialog>` with `showModal()`: focus trap, Esc and inert background come from the platform.
+- Dialogs (zoom, rail inspect view, bag drawer) use native `<dialog>` with `showModal()`: focus trap, Esc and inert background come from the platform. Focus returns to the control that opened them.
+- The marquee and the house banner pause on hover and focus and do not move under reduced motion.
 - Drag carousel: arrow keys move by one item; items are focusable; a visible previous/next pair exists.
 - `Spin360`: `role="slider"` with `aria-valuetext` such as "Back, 180 degrees"; arrow keys step one frame.
 - `UnlockProgress`: `role="progressbar"` with `aria-valuenow` and `aria-valuetext`; state changes are announced once.
@@ -493,7 +540,7 @@ Target: WCAG 2.2 AA.
 | `page_view` | `path`, `vault?` |
 | `announcement_click` | `id` |
 | `catalog_filter` | `category` |
-| `vault_route_start` | `product_id`, `tier`, `origin` (`catalog` \| `teaser` \| `vault`) |
+| `vault_route_start` | `product_id`, `tier`, `origin` (`catalog` \| `rail` \| `inspect` \| `hero` \| `archive` \| `runway` \| `marquee` \| `tiles` \| `vault`) |
 | `vault_route_complete` | `product_id`, `tier`, `duration_ms`, `reduced_motion`, `vt_supported` |
 | `vault_enter` | `tier`, `entry` (`card` \| `nav` \| `direct`) |
 | `premium_view_toggle` | `view` |
@@ -501,14 +548,17 @@ Target: WCAG 2.2 AA.
 | `elite_gate_view` | `percent` |
 | `elite_milestone_reached` | `milestone_id`, `percent` |
 | `elite_unlock_start`, `elite_unlock_complete`, `elite_enter` | `percent` |
+| `rail_inspect_open` | `product_id` |
 | `bag_add` | `product_id`, `variant_id`, `tier`, `price` |
+| `bag_open` | `source` (`header` \| `runway` \| `add`) |
+| `demo_mode` | `on` |
 | `checkout_start` | `express`, `value` |
 
 ---
 
 ## 16. Hosting and CI/CD
 
-- **Hosting:** any static host with an SPA fallback (`/* → /index.html`, status 200). Cache: `/assets/*`, `/fonts/*`, `/media/*`, `/frames*/*` immutable for one year; `index.html` no-cache. Provider choice: `DECISIONS.md` Q12.
+- **Hosting:** any static host with an SPA fallback (`/* → /index.html`, status 200). Cache: `/assets/*` (build output and images) and `/fonts/*` immutable for one year; `index.html` no-cache. Provider choice: `DECISIONS.md` Q12.
 - **Repository:** initialise git at the repo root in phase 1 (there is none today).
 - **CI (GitHub Actions, on pull request and on `main`):** `npm ci` → `npm run lint` → `npm run lint:tokens` → `npx tsc -b` → `npm test` → `npm run build` → `node scripts/check-budget.mjs`.
 - **CD:** `main` deploys to production; pull requests get preview URLs from the host.

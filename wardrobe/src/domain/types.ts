@@ -28,6 +28,8 @@ export interface Product {
   id: string;
   /** House line, e.g. "Foothill Line". Never a third-party brand. */
   line: string;
+  /** House id from data/houses.json (Roar & Ridge or a fictional house). Shown on rail tags, marquee, archive, runway. */
+  house?: string;
   name: string;
   category: Category;
   price: Money;
@@ -51,8 +53,16 @@ export interface Product {
 
 export type ProductSummary = Pick<
   Product,
-  "id" | "line" | "name" | "category" | "price" | "tier" | "edition" | "card" | "marquee"
+  "id" | "line" | "house" | "name" | "category" | "price" | "tier" | "edition" | "card" | "marquee" | "summary" | "specs"
 > & { image?: MediaImage };
+
+/** A label house: Roar & Ridge or one of the fictional houses that stand in for the original build's brands. */
+export interface House {
+  id: string;
+  name: string;
+  /** Short uppercase form for hanger tags. */
+  tag: string;
+}
 
 /** What a locked visitor receives for an Elite piece. */
 export interface SealedProduct {
@@ -86,6 +96,8 @@ export interface Vault {
   path: string;
   checkout: "express" | "bag";
   description: string;
+  /** One line on how the vault feels (the original "atmospheric cue", in customer words). */
+  atmosphere: string;
 }
 
 export type UnlockStatus = "locked" | "unlocking" | "unlocked";

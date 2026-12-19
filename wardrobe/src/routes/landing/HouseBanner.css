@@ -1,0 +1,48 @@
+/* House banner and brand marquee (FEATURE_INVENTORY F10–F12). Motion values from tokens. */
+.house-name {
+  animation: house-name-in var(--dur-base) var(--ease-enter) both;
+}
+@keyframes house-name-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) skewY(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-dur) linear infinite;
+}
+/* Pauses on hover, on keyboard focus inside, and while off screen. */
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee[data-offscreen] .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house-name {
+    animation: none;
+  }
+  /* Still: one wrapped row of names, the duplicate set hidden. */
+  .marquee-track {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.5rem;
+  }
+  .marquee-track [data-copy] {
+    display: none;
+  }
+}

@@ -52,9 +52,14 @@ export class ApiError extends Error {
 export type ProductFixture = Omit<Product, "tier">;
 
 export function toSummary(p: Product): ProductSummary {
-  const { id, line, name, category, price, tier, edition, card, marquee } = p;
+  const { id, line, house, name, category, price, tier, edition, card, marquee, summary, specs } = p;
   const image = p.media.images.find((i) => i.role === "product") ?? p.media.images[0];
-  return { id, line, name, category, price, tier, edition, card, ...(marquee ? { marquee } : {}), ...(image ? { image } : {}) };
+  return {
+    id, line, name, category, price, tier, edition, card, summary, specs,
+    ...(house ? { house } : {}),
+    ...(marquee ? { marquee } : {}),
+    ...(image ? { image } : {}),
+  };
 }
 
 /** What a locked visitor may see of an Elite piece: edition and footprint, nothing else (ARCHITECTURE §10). */

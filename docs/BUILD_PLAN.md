@@ -1,29 +1,47 @@
 # Roar & Ridge — Build Plan
 
-Six phases. Each is one focused session. Do them in order; each ends with a working site on port 8000.
+Seven phases. Phase 1 is done. Phases 2–7 are below. Each is one focused session and ends with a working site on port 8000. Do them in order.
 
-Before any phase: read `CLAUDE.md`, then the docs that phase names. Paths are relative to `wardrobe/` unless they start with `docs/` or are marked (root).
+**What changed (2026-12-14).** Phase 1 and the first pass at Phase 2 removed or reduced features of the original build. The owner's rule is now: *never remove, hide or downgrade an existing feature, section, animation or asset; keep and enhance everything; adapt to the brief instead of deleting; ask first if something seems to need removal.* So every phase below has **Restore** tasks (bring an original feature back to at least its baseline behaviour) and **Enhance** tasks (make it better and make it fit the brief). Restore tasks in a phase come first.
+
+**Sources of truth**
+
+- `FEATURE_INVENTORY.md`: every original feature, numbered. Tasks cite rows as (F12).
+- `DECISIONS.md` §6: the reversed decisions, cited as (R3).
+- Baseline code: commit `8376c0e`. Read an original file with `git show 8376c0e:wardrobe/src/components/ui/<file>`. Running copy: `http://localhost:8001` (`Desktop/rf-baseline`).
+
+Before any phase: read `CLAUDE.md`, then the docs that phase names, then the inventory rows it cites. Paths are relative to `wardrobe/` unless they start with `docs/` or are marked (root).
+
+**Already in place from the first Phase 2 pass** (keep; do not redo): design tokens and `palette.css`, token lint, self-hosted fonts, `SiteHeader`, `AnnouncementBar`, `BagButton`, `Media`, `FrameSequence`, `Price`, `EditionMark`, `Wordmark`, link cards, `?category=` filter, sealed Elite cards, thirteen local product photos, the Himalaya photo.
 
 **Every phase must end with all of these passing:**
 
 ```
 npm run lint
 npx tsc -b
-npm test            # from phase 1
-npm run lint:tokens # from phase 2
+npm test
+npm run lint:tokens
 npm run build
 ```
 
 **Rules that hold in every phase**
 
-- No garment card, anywhere, opens a product page or adds to the bag. Cards route to a vault.
-- No third-party brand names or remote image hosts.
-- No colour values outside `src/styles/tokens/palette.css` (enforced from phase 2; legacy files are on a shrinking allowlist until phase 5).
-- Do not rebuild from scratch. Move and refactor existing files.
+- Nothing from `FEATURE_INVENTORY.md` is removed, hidden or downgraded. A phase that touches a feature compares it with port 8001 before it is called done.
+- No garment card, hanger, look or tile opens a product page or adds to the bag from the landing page. They route into a vault. Add to bag lives inside vaults.
+- No third-party brand names. No remote image or font hosts.
+- No colour values outside `src/styles/tokens/palette.css` (legacy files sit on an allowlist that shrinks every phase and is empty after Phase 6).
+- Do not rebuild from scratch. Move and refactor existing files; recover deleted code from the baseline commit.
+- Every animation has a reduced-motion path and can be interrupted.
+
+**Skills.** Each phase names the installed skills to load for it. Load the skill before the work it covers. Browser checks use `chrome-browser` (Claude in Chrome); if the extension is not connected, use `built-in-browser`. Not used on this project: the Android, Kotlin, Swift, KMP and caveman skills.
+
+**Phase check, every phase.** Open port 8000 and port 8001 side by side at 1440 × 900 and 390 × 844. Walk the inventory rows the phase cites. Record in this file, under the phase's acceptance list, what was seen.
 
 ---
 
-## Phase 1 — Foundation and cleanup
+## Phase 1 — Foundation and cleanup (done)
+
+*Record of completed work. Tasks 12 and the deletions in task 3 that removed original features are reversed by Phases 2–4 (`DECISIONS.md` §6).*
 
 **Goal.** A routed app with real vault URLs, the tier engine in config, placeholder data, and the dead weight removed. It looks almost the same as today.
 
@@ -53,7 +71,7 @@ Status 2026-12-14: verified by `src/app/routes.test.tsx` (server-renders each ro
 
 - [x] `/`, `/vault/executive`, `/vault/premium`, `/vault/luxury`, `/vault/elite`, `/bag` each render; `/vault/bogus` shows NotFound.
 - [x] `/piece/<luxury id>` lands on `/vault/luxury?piece=<id>`.
-- [ ] Browser Back from a vault returns to the landing page. *(Not verified: needs a browser. Uses standard history navigation; check manually.)*
+- [x] Browser Back from a vault returns to the landing page. *(Verified in Phase 2 in headless Chrome: card → `/vault/executive?piece=…` → Back → `/`.)*
 - [x] Price thresholds appear only in `src/config/tiers.json`.
 - [x] Tier engine tests cover: both sides of each boundary, override, invalid configs, currency mismatch.
 - [x] No landing-page control changes the bag count. *(Checked in rendered markup; the rail's click-to-inspect panel was not exercised interactively.)*
@@ -74,209 +92,293 @@ Note: with a second server bound to IPv4 `127.0.0.1:8000`, the `curl` above must
 
 ---
 
-## Phase 2 — Design tokens, shell and landing
-
-**Goal.** The landing page matches brief §2: wordmark and emblem hero with Himalayan atmosphere, teaser, announcement bar, and a catalog stream of link cards. Tokens exist for all vaults.
-
-**Read.** `DESIGN_SYSTEM.md` (all), `ARCHITECTURE.md` §11–§13.
-
-**Tasks**
-
-1. Write `src/styles/tokens/palette.css`, `base.css`, the four `vault-*.css` files, `textures.css`. Bind Tailwind in `styles/index.css`; clear the default colour namespace.
-2. Add self-hosted fonts to `public/fonts`; declare `@font-face`; preload the landing pair only.
-3. Write `scripts/lint-tokens.mjs` with an allowlist of legacy files not yet migrated (`routes/vault/**` legacy, `Lookbook`, `ClothCarousel`, rail). Wire `npm run lint:tokens`.
-4. `SiteHeader` from `folio-fold-menu`: tokens, centred `Wordmark`, delete dead exports. `BagButton`.
-5. `AnnouncementBar`: data from `announcements.json` through the API, pause control, customer-facing copy (no brief jargon).
-6. `FrameSequence` from `hero-scroll-frames`: `step`, external `progress`, poster, reduced-motion and `saveData` → poster only, no React state in the scroll handler.
-7. `Hero`: `<h1>` is the wordmark with emblem; `FrameSequence` at `step={5}`; scroll runway ≤ `250vh`; a CSS ridge-line layer (the mountain) using `clip-path` and textures; preload frame 1 in `index.html`.
-8. `Teaser`: marquee products (`marquee: true`) as `VaultLink`s. Use the rail component with its detail view disabled, per `DECISIONS.md` Q6.
-9. `Media` with placeholder plate. `Price`, `EditionMark`.
-10. `GarmentCard`, `SealedCard`, `CatalogStream`: `<a href>` cards, rhythm layout, `?category=` filter, tier from data.
-11. Remove remaining landing sections that are not hero, teaser or catalog (archive gallery and runway move to vaults in phase 4; leave their files in place).
-
-**Files touched.** `index.html`, `src/styles/**`, `public/fonts/*`, `scripts/lint-tokens.mjs`, `package.json`, `src/components/{brand,shell,catalog,media,product}/*`, `src/routes/landing/*`, `src/data/announcements.json`.
-
-**Acceptance criteria**
-
-Status 2026-12-14: verified by `src/app/routes.test.tsx` (server render) and a scripted headless-Chrome run over CDP at 1440×900 and 390×844, against the dev server and the production build (`npm run preview`). The Claude browser extension was not connected; the checks below were read from screenshots and DOM/network data, not by hand in DevTools.
-
-- [x] Landing order: announcement bar → hero (wordmark + emblem, leopard sequence, ridge) with teaser → catalog stream. Nothing else.
-- [x] First catalog card is reachable within about 3 viewport heights of scroll. *(2.6 vh desktop, 2.8 vh mobile.)*
-- [x] Every catalog and teaser card is an `<a>` whose `href` starts with `/vault/`. Elite entries render as sealed cards with no name, price or image. *(Elite fixtures still ship in the entry chunk until Phase 5.)*
-- [x] At least three distinct card footprints appear in the stream.
-- [x] With reduced motion: hero shows one still frame; announcement does not rotate.
-- [x] `lint:tokens` passes; allowlist contains only vault-phase files. *(VaultChambers, Lookbook, ClothCarousel, EliteUnlockProgressBar.)*
-- [x] Fonts load from `/fonts/` (Network panel shows no font or image request to another origin). *(Production build before first scroll: 21 requests, 373 KB desktop / 285 KB mobile, no other origin.)*
-
-**Verify**
-
-```
-npm run lint:tokens && npm run build
-curl -s http://localhost:8000/ | grep -c 'rel="preload"'      # ≥ 1
-```
-
-Browser: tab through the catalog (focus ring on each card, Enter navigates); toggle "Emulate prefers-reduced-motion" in DevTools Rendering; check the Network panel total before first scroll is under 1.5 MB.
-
 ---
 
-## Phase 3 — Smart routing, transition choreography, Executive vault, bag
+## Phase 2 — Restore the landing page and its assets (done)
 
-**Goal.** Clicking any card plays the tier-specific ascent into a real vault. Executive is complete, including direct checkout.
+**Goal.** The landing page has every section of the original again, in the original order, with local images and fictional house names: announcement bar → hero → house banner and marquee → hanging rail with inspect view → catalog → "Ascend the Chambers" → cloth archive → runway.
 
-**Read.** `ARCHITECTURE.md` §8; `VAULT_SPECS.md` §0–§1; `DESIGN_SYSTEM.md` §2.
+**Read.** `FEATURE_INVENTORY.md` §2–§10; `ASSETS_TODO.md`; `DECISIONS.md` §6; `ARCHITECTURE.md` §3, §9, §11; `DESIGN_SYSTEM.md` §3.
 
-**Tasks**
+**Skills.** `ui-ux-pro-max` (design-system, ui-styling) for moving restored sections onto tokens; `impeccable` for the polish pass on each restored section; `fix-layout-shift` after images and fonts land; `chrome-browser` for the side-by-side check.
 
-1. `transition-director.ts`: `routeToVault`, lock, preload, `addTransitionType("ascent-<tier>")` inside `startTransition`, shared `<ViewTransition name>` on card and stage media, persistent `<ViewTransition>` around the outlet in `RootLayout`, fallbacks (§8.3), analytics calls (stub `track` to `console.debug` in dev).
-2. `VaultLink`: plain activation → director; modified clicks untouched. Preload chunk on `pointerenter`/`focusin`.
-3. `styles/transitions.css`: per-tier `::view-transition-*` rules from tokens; lift state; reduced-motion block.
-4. `VaultThreshold` and `VaultLayout` (data attribute, focus to `<h1>`, live region, head tags).
-5. `AscentNav`.
-6. Make vault routes lazy. Delete `vault-transition-overlay.tsx`.
-7. `BagProvider` + `/bag` page: list lines, remove, total, "Checkout" calling `api.startCheckout` (mock returns a stub URL shown as a notice). `?express=1` starts checkout at once.
-8. `SpecTable`, `SizeSelect`, `AcquireButton`.
-9. `ExecutiveVault` per `VAULT_SPECS.md` §1. Remove the Executive branch from the legacy `VaultChambers`.
+**Restore**
 
-**Files touched.** `src/components/transition/*`, `src/styles/transitions.css`, `src/routes/vault/VaultLayout.tsx`, `src/routes/vault/executive/*`, `src/components/shell/AscentNav.tsx`, `src/components/product/*`, `src/state/bag.tsx`, `src/routes/bag/*`, `src/app/router.tsx`, `src/app/providers.tsx`, `src/services/analytics.ts`.
+1. **Assets (R3).** `git mv public/media public/assets`. Update `components/media/srcset.ts`, fixtures and `CREDITS.md` to the new root. Fetch the ten original photos (`ASSETS_TODO.md` §1) once, with a script kept in `scripts/fetch-assets.mjs`; store masters outside `public/`. Encode every image to AVIF and WebP at 480 / 960 / 1600 with `ffmpeg` (installed; `libsvtav1`, `libwebp`). No new npm dependency.
+2. **Fonts.** Add self-hosted Outfit 800 and Instrument Serif (OFL) to `public/fonts`, `styles/fonts.css`.
+3. **Houses (F10–F14).** `src/data/houses.json`: Roar & Ridge plus the nine fictional houses. Optional `house` on `Product`; set it on the ten rail pieces. Type and Vitest case in `domain/`.
+4. **House banner and marquee (F10–F12, R7).** `routes/landing/HouseBanner.tsx`, from the block in baseline `App.tsx`: label ("Featured house" / "On the hanger"), cycling house name every 2.2 s with the original entrance, 30 s marquee that pauses on hover and lights the active house. Driven by the rail's `onActiveChange`.
+5. **Rail (F13–F16, R2, R5).** Restore eyebrow, heading, descriptions and "HOUSE · price" tags. Restore the inspect view from baseline `Detail` as `routes/landing/RailInspect.tsx` on a native `<dialog>`: lift from the rail, front/back turn by drag and by buttons, counter, details, fly-back on close. Its primary action and the restored rail CTA both call `VaultLink`'s route with the piece. No bag action.
+6. **Catalog cards (F17, F18).** Restore overlay name and price, edition and vault chips, summary, three-spec strip, footer line with arrow, hover lift and zoom. `ProductSummary` gains `summary` and `specs`. Restore the eyebrow icon and intro line.
+7. **Chambers on the landing (F22, F23, R8).** `components/shell/ChamberTiles.tsx` extracted from the top of `VaultChambers.tsx` (tiles 01–04 as links, price band, the four-fact banner in customer wording). Mount it at `#vaults` on the landing and keep it at the top of every vault.
+8. **Cloth archive (F31, F32, R1).** Move `routes/vault/luxury/ClothCarousel.tsx` to `components/showcase/ClothGallery.tsx`. `src/data/archive.json` with the six works. Mount at `#archive`, `height="92svh"`, autoplay, Index toggle. Each work names a house and a product id.
+9. **Runway (F33, R1, R10).** Move `routes/vault/premium/Lookbook.tsx` to `components/showcase/Lookbook.tsx`. `src/data/runway.json` with the five looks and their product crops. Mount at `#runway` with the baseline props (`loop={false}`, `scrollPerLook={0.45}`), cart count from the bag. "Shop the look" routes into the vault of the look's lead piece. Cart goes to `/bag` (drawer in Phase 4). Search focuses the catalog filter; Login and Wishlist show a note (`DECISIONS.md` Q16).
+10. **Menu and bar (F1, F3, F5).** Six menu links and six anchors. Announcement bar: coordinates chip, "Enter vaults" button, the rise entrance.
+11. **Ascent plate (F20).** Price, atmospheric line, emblem pulse and bar gradient back on `VaultTransitionOverlay`.
+12. **Premium images (F25).** A `lookbook` and a `detail` image for each Premium piece so the view toggle changes the picture again.
+
+**Enhance**
+
+1. `Media` renders `<picture>` (AVIF, WebP) with fixed `width`/`height`; plate only on load failure.
+2. `ClothGallery` and `Lookbook` on tokens; both leave the token-lint allowlist. Third-party defaults stay out.
+3. three.js and GSAP load only when `#archive` / `#runway` near the viewport (`IntersectionObserver`, 1.5 viewports ahead); a sized shell holds the space so nothing shifts.
+4. Every archive work, runway look and marquee name is a `VaultLink`.
+5. Rail, banner and marquee write through refs; no page re-render on hover.
+6. Marquee and banner pause on focus and off screen; reduced motion shows a static row.
+
+**Files touched.** `public/assets/**` (moved and new), `public/fonts/*`, `scripts/fetch-assets.mjs`, `src/data/{houses,archive,runway,rail,products}.json`, `src/domain/types.ts` (+ test), `src/services/api.ts`, `src/components/media/{Media,srcset}.*`, `src/components/showcase/*` (moved), `src/components/shell/*`, `src/components/catalog/*`, `src/components/transition/VaultTransitionOverlay.tsx`, `src/routes/landing/*`, `src/routes/vault/VaultChambers.tsx`, `src/config/site.ts`, `scripts/lint-tokens.mjs`, `src/app/routes.test.tsx`.
 
 **Acceptance criteria**
 
-- From the catalog, an Executive card: card media morphs into the vault, threshold shows, the piece's row is expanded, URL is `/vault/executive?piece=<id>`.
-- Transitions for Executive, Premium, Luxury and Elite targets are visibly different in duration and character (the last three still land on legacy content).
-- Double-clicking a card does not start two transitions. Ctrl/Cmd-click opens a new tab.
-- Reduced motion: cross-fade only, static threshold.
-- In a browser without View Transitions: navigation works; threshold plays.
-- After entry, focus is on the vault `<h1>`; a screen reader hears the vault name.
-- Executive: "Checkout now" with a size chosen reaches `/bag?express=1` and the checkout stub; without a size, focus moves to the size group.
-- Bag persists across reload.
+*Checked in headless Chrome over the DevTools protocol (the Chrome extension was not connected), against the dev server on 8000 and the baseline on 8001.*
+
+- [x] Landing order matches the original nine sections, with the hero lockup and mountain layer still present. Each of `#hero #rail #catalog #vaults #archive #runway` scrolls to its section. *(Menu links clicked one by one; each section lands 64–96 px from the top, below the 61 px header.)*
+- [x] Inventory rows F1, F3, F5, F10–F18, F20, F22, F23, F25, F31–F33 read "kept" when compared with port 8001. *(Banner, marquee, rail and inspect compared side by side; see `FEATURE_INVENTORY.md`. The accent disc uses `--signal`, which is grey on the landing palette, not the original red.)*
+- [x] Clicking a hanger opens the inspect view; front/back turns by drag, buttons and arrow keys; Esc closes and focus returns to the hanger; its action lands on `/vault/<tier>?piece=<id>`. *(Opened by keyboard, focus starts on Close; opened by mouse, focus rests on the dialog itself, which is the browser default for a click.)*
+- [x] No landing control changes the bag count (test). *(Markup test in `routes.test.tsx`; in the browser all 29 landing buttons were clicked and "Shop the look" was used: the bag stayed at 0.)*
+- [x] No request leaves the origin. No third-party brand name in `src/` or `dist/`. *(Resource hosts on load and full scroll: `localhost:8000` only. Brand grep: no hits in `src/`; `dist/` hits are random bytes in image files and "rAlph" inside minified three.js.)*
+- [x] three.js and GSAP are absent from the entry chunk. *(`WebGLRenderer` only in `ClothGallery-*.js`, `ScrollTrigger` only in `Lookbook-*.js`; neither is requested before the sections near the viewport.)*
+- [x] CLS on the landing ≤ 0.05 at both viewports. *(Slow 4G, cache off, 4× CPU on mobile, load plus a full scroll: 0 at 390 px and at 1440 px. Measured with a layout-shift observer installed before page scripts; no video recorded.)*
 
 **Verify**
 
 ```
 npm test && npm run lint:tokens && npm run build
-ls dist/assets | grep -ci executive      # ≥ 1 (separate chunk)
+grep -rniE "balenciaga|burberry|supreme|ralph|acne|saint laurent|ysl|fear of god|carhartt|ami paris" src dist   # no output
+grep -rnE "https?://(images\.unsplash|fonts\.g|kedhar)" src dist                                                 # no output
+grep -l "WebGLRenderer" dist/assets/*.js                                                                          # one file, not index-*
+ls public/assets/editorial | wc -l                                                                                # 6
 ```
-
-Browser: record the four transitions; run with reduced motion emulated; keyboard-only run from catalog to checkout stub; check `dataLayer` (or console) for `vault_route_start` and `vault_route_complete`.
 
 ---
 
-## Phase 4 — Premium and Luxury vaults
+## Phase 3 — Hero film and landing motion
 
-**Goal.** Premium has its lookbook/technical toggle with depth. Luxury has real zoom, 360 inspection and a slow-drag carousel.
+**Goal.** The full scroll-driven leopard film is back with all its beats and "The Stripe" finale, under a wordmark, emblem and Himalayan layer, at a fraction of the weight. Landing motion is coordinated and smooth.
 
-**Read.** `VAULT_SPECS.md` §2–§3; `DESIGN_SYSTEM.md` §2, §3.5; `ARCHITECTURE.md` §11.
+**Read.** `FEATURE_INVENTORY.md` §3; `ARCHITECTURE.md` §11–§12; `DESIGN_SYSTEM.md` §2, §3.8; `DECISIONS.md` Q8, Q18, R6.
 
-**Tasks**
+**Skills.** `animation-performance` for the frame player and the load budget; `choreograph` for lockup → captions → finale and for the hand-over from hero to banner; `animate` for each new motion; `find-animation-opportunities` over the restored landing; `emil-design-eng` for button, caption and hover detail; `gestures` for rail drag; `fix-layout-shift` for poster and frame swap; `chrome-browser` with the Performance and Network panels.
 
-1. `Lookbook` from `runway-lookbook.tsx`: remove nav/login/search/wishlist/cart chrome, tokens only, controlled `index`.
-2. `PremiumVault`: `?view=` toggle, lookbook and technical layouts, fog layers, cross-dissolve keeping the focused piece.
-3. `DragCarousel` (pointer drag, `--inertia`, snap, keys, buttons).
-4. `ClothCarousel` from `cloth-works-gallery.tsx`: lazy import of three.js, no external defaults, falls back to `DragCarousel`.
-5. `Spin360` on `FrameSequence`. Add one placeholder spin set (36 generated frames, e.g. numbered plates) for one Luxury piece so the control is testable.
-6. `ZoomViewer` on native `<dialog>`.
-7. `LuxuryVault` per spec. Remove Premium and Luxury branches from legacy `VaultChambers`.
-8. Shrink the `lint:tokens` allowlist to Elite legacy only.
+**Restore**
 
-**Files touched.** `src/routes/vault/premium/*`, `src/routes/vault/luxury/*`, `src/components/media/{DragCarousel,Spin360,ZoomViewer}.tsx`, `public/media/spins/<id>/*`, `src/data/products.json`, `scripts/lint-tokens.mjs`.
+1. **Full film (F6, R6).** `FrameSequence` plays the whole sequence again (no `step={5}` thinning of the story). Runway length is the token `--hero-runway`, default `600vh`.
+2. **Captions (F7).** The four original captions at their original ranges; "Faux fur. / Real attitude." returns as a heading under the wordmark `<h1>`; "Raised at altitude." stays.
+3. **"The Stripe" finale (F8).** Final beat with its button. Label "Shop the Stripe". It routes to `/vault/premium?piece=rl-the-stripe-coat` through the ascent.
+
+**Enhance**
+
+1. **Weight.** `scripts/encode-hero.mjs` (ffmpeg): desktop 1280 px wide, mobile 720 px, AVIF sequence with WebP fallback, every 2nd source frame (298 frames) unless a quality check at port 8001 shows stepping, in which case all 596 at lower quality. Output `public/assets/hero/{desktop,mobile}/`. Targets: ≤ 6 MB desktop, ≤ 3 MB mobile, poster ≤ 120 KB. Measure a scrubbable all-intra AV1/H.264 video as an alternative and keep whichever is smaller at equal quality; record the numbers in `DECISIONS.md`. The original WebP sets leave `public/` only after the new set is verified.
+2. **Loading.** Before the first scroll: poster only. On first scroll: every 12th frame, then 4th, 2nd, rest, and only while the hero is within two viewports. Frames ahead of the scroll position load first. Budget in `ARCHITECTURE.md` §12.
+3. **Lockup.** Wordmark and emblem over the first beat (emblem draws on once), handing over to the captions. Mountain photo parallaxes behind the film; the ridge line is the edge the next section rises from.
+4. **Skip.** "Skip the film" link to `#rail`, visible on focus and after the first beat.
+5. **Still path.** Reduced motion or data-saver: poster, lockup and the captions as a static stack; finale button still present.
+6. **Landing choreography.** One entrance language for sections (tokens only); banner name change and marquee interruptible; catalog filter animates card positions; card press state.
+7. **Rail feel.** Velocity hand-off on release, rubber-band at the ends, physics paused off screen.
+
+**Files touched.** `scripts/encode-hero.mjs`, `public/assets/hero/**`, `public/frames*/` (removed after verification), `index.html` (poster preload), `src/components/media/FrameSequence.tsx`, `src/routes/landing/{Hero.tsx,Hero.css,HouseBanner.tsx,ClothingRail.tsx}`, `src/components/catalog/*`, `src/styles/tokens/base.css`, `scripts/check-budget.mjs` (hero rows).
 
 **Acceptance criteria**
 
-- Premium: toggling view changes the URL, keeps the same piece focused, and survives reload.
-- Premium with reduced motion is a plain list; no scroll-jacking.
-- Luxury: dragging the strip changes the piece with visible lag and updates `?piece=`; arrow keys do the same.
-- Luxury: a piece with spin data rotates by drag and by arrow keys; a piece without it shows no 360 control.
-- Luxury: zoom opens, zooms to 4× or natural size, pans, closes on Esc, returns focus to the trigger.
-- With WebGL disabled, Luxury still works through `DragCarousel`.
-- three.js is absent from the entry and Premium chunks.
+- All four original captions and the finale button appear at the same points of the film as on port 8001.
+- "Shop the Stripe" lands on the Premium vault with The Stripe focused.
+- Network before first scroll ≤ 1.5 MB; no hero frame other than the poster requested. Full hero ≤ 6 MB desktop / ≤ 3 MB mobile.
+- Scrubbing the hero holds 60 fps on a mid-range laptop and does not drop below 30 fps with 4× CPU throttle. No React commit during scroll (React Profiler).
+- LCP element is the poster; LCP ≤ 2.5 s on the throttled mobile profile.
+- Reduced motion: nothing moves; all text and the button are present.
+- F6–F9 read "kept" against port 8001.
 
 **Verify**
 
 ```
-npm run lint:tokens && npm run build
-grep -l "WebGLRenderer" dist/assets/*.js      # exactly one file, not the entry chunk
-node scripts/check-budget.mjs                 # if written early; otherwise compare sizes by hand against ARCHITECTURE §12
+npm run build && node scripts/check-budget.mjs
+du -sh public/assets/hero/desktop public/assets/hero/mobile
 ```
 
-Browser: Chrome with `--disable-gpu` or WebGL blocked; touch emulation for drag vs scroll; keyboard-only pass through both vaults.
+Browser: Network panel with cache off, before and after first scroll; Performance recording of a full hero scrub at both viewports; reduced-motion emulation.
 
 ---
 
-## Phase 5 — Elite vault and unlock module
+## Phase 4 — Bag, ascent transition, Executive vault
 
-**Goal.** The Elite gate is real: self-contained progress module, configurable rules, three states, concealed content.
+**Goal.** Add to bag works inside vault piece views, the header Bag opens a drawer with the items, Executive has a direct checkout path, and every route into a vault plays a tier-specific ascent.
 
-**Read.** `ELITE_UNLOCK_SPEC.md` (all); `VAULT_SPECS.md` §4.
+**Read.** `ARCHITECTURE.md` §6, §8, §10; `VAULT_SPECS.md` §0–§1; `DESIGN_SYSTEM.md` §2, §3.4, §3.6; `FEATURE_INVENTORY.md` rows F2, F20, F22–F24, F34; `DECISIONS.md` R5, R11.
 
-**Tasks**
+**Skills.** `ui-ux-pro-max` (design) for the Executive layout and the drawer; `impeccable` for the Executive vault pass; `emil-design-eng` for buttons, the count tick and the "Added" feedback; `choreograph` for the ascent phases; `gestures` and `apple-design` for the drawer (drag to dismiss, spring); `interrupt-ui` on the ascent and the drawer; `chrome-browser`.
 
-1. `src/config/unlock.json`, `src/domain/unlock-engine.ts` and tests.
-2. `src/services/unlock-source.ts` (`LocalUnlockSource`), `src/state/unlock.tsx` (`UnlockProvider`, `useUnlock`).
-3. `UnlockProgress` + its CSS per spec §2–§4. Delete `elite-unlock-progress-bar.tsx`.
-4. `/dev/unlock` panel (DEV only): value slider, status override, milestone editor, rule inputs writing to the local source.
-5. `EliteGate` and `EliteVault` per `VAULT_SPECS.md` §4. Elite fixtures imported only after unlock.
-6. Mock API returns `SealedProduct` while locked; `getVaultProducts("elite")` rejects with `vault_locked`.
-7. `AscentNav` shows `UnlockProgress size="compact"` on the Elite stop.
-8. Delete legacy `VaultChambers`. Empty the `lint:tokens` allowlist.
+**Restore**
 
-**Files touched.** `src/config/unlock.json`, `src/domain/unlock-engine.*`, `src/services/{unlock-source,api}.ts`, `src/state/unlock.tsx`, `src/components/unlock/*`, `src/routes/vault/elite/*`, `src/routes/dev/*`, `src/components/shell/AscentNav.tsx`, `scripts/lint-tokens.mjs`.
+1. **Add to bag in vaults (F34, R5).** Every vault piece view has its acquire action with the original "Added {name}" feedback. Legacy chambers keep working until their own phase.
+2. **Bag state.** `state/bag.tsx` (`BagProvider`, `useReducer`, `localStorage` key `rr.bag.v1`) replaces the count in `RootLayout`. Lines carry product, variant, price, quantity.
+3. **Header Bag bug (F2).** Test: activating the header Bag never changes the bag. It only opens the drawer.
+4. **Executive (F24).** Everything the legacy Executive chamber shows (cards, highlight of the routed piece, materials, specs, "Open access · Direct checkout", price, checkout button) is present in the new route before the legacy branch is removed.
+
+**Enhance**
+
+1. **Bag drawer.** `components/shell/BagDrawer.tsx` on a native `<dialog>`: lines with photo, house, name, size, price; remove; total; "Checkout"; "View bag" to `/bag`. Opens from the header Bag and from the runway Cart chip; opens once after an add. Drag to dismiss on touch. `/bag` page shows the same lines; `?express=1` starts checkout at once.
+2. **Executive vault** per `VAULT_SPECS.md` §1: own route chunk, strict ruled grid, row expands in place, `SpecTable`, `SizeSelect`, `AcquireButton`: **Checkout now** (`mode="express"`) and **Add to bag**.
+3. **Ascent.** `transition-director.ts`, `VaultLink` → `routeToVault`, shared `<ViewTransition name>` on card, hanger, look or tile and the vault stage, `styles/transitions.css` per tier, `VaultThreshold` (carries the restored plate content, F20), `VaultLayout`. Every landing entry point uses it: catalog, rail CTA, rail inspect, Stripe finale, archive, runway, marquee, chamber tiles.
+4. **Ascent navigation.** `ChamberTiles` gains the current-vault state and the Elite lock mark; it is the way between vaults.
+5. Vault routes become lazy chunks. The legacy overlay is replaced by the threshold, not dropped: check F20 against it.
+
+**Files touched.** `src/state/bag.tsx`, `src/app/{RootLayout,providers,routes}.tsx`, `src/components/shell/{BagDrawer,BagButton,ChamberTiles}.tsx`, `src/components/transition/*`, `src/styles/transitions.css`, `src/components/product/{SpecTable,SizeSelect,AcquireButton}.tsx`, `src/routes/vault/{VaultLayout.tsx,executive/*,VaultChambers.tsx}`, `src/routes/bag/*`, `src/services/{api,analytics}.ts`.
 
 **Acceptance criteria**
 
-- Everything in `ELITE_UNLOCK_SPEC.md` §9.
-- Locked: `/vault/elite` DOM contains no Elite product name, price or image URL. Same for the landing page.
-- Changing `unlock.json` from three weighted rules to one rule changes the computed percent with no code change.
+- Adding a piece in any vault: count ticks, drawer opens with the line, "Added {name}" shows on the button. Reload keeps the bag.
+- Header Bag opens the drawer; the count does not change (test and by hand).
+- Executive: "Checkout now" with a size reaches the checkout stub in one step; without a size, focus moves to the size group with a message.
+- No bag action exists on the landing page.
+- The four ascents differ visibly in length and character; the clicked media morphs into the vault. Double activation starts one transition. Ctrl/Cmd-click opens a new tab. Reduced motion: cross-fade.
+- Interrupting the drawer or the ascent midway (Esc, Back, second click) never leaves a stuck overlay.
+- F2, F20, F24, F34 read "kept" or better against port 8001.
+
+**Verify**
+
+```
+npm test && npm run lint:tokens && npm run build
+ls dist/assets | grep -ci executive      # ≥ 1
+```
+
+Browser: keyboard-only run from the catalog to the checkout stub; add from each vault; record the four ascents.
+
+---
+
+## Phase 5 — Premium and Luxury vaults
+
+**Goal.** Premium and Luxury are their own environments. The runway depth carousel lives in Premium; the cloth archive, the 360 view, the drag carousel and the zoom live in Luxury, all better than the originals.
+
+**Read.** `VAULT_SPECS.md` §2–§3; `DESIGN_SYSTEM.md` §2, §3.5; `ARCHITECTURE.md` §11; `FEATURE_INVENTORY.md` rows F25–F28, F31–F33; `DECISIONS.md` Q20, R9, R10.
+
+**Skills.** `ui-ux-pro-max` (design) for the two layouts; `gestures` for the drag carousel, 360 drag and zoom pan; `apple-design` for inertia, springs and rubber-banding; `animate` and `choreograph` for the view toggle and stage changes; `animation-performance` for WebGL, GSAP and frame playback; `interrupt-ui` on drag, zoom and toggle; `chrome-browser`.
+
+**Restore**
+
+1. **Premium (F25).** View toggle (editorial lookbook / technical breakdown), cards, hover zoom, materials and specs, add to bag: all present in the new route before the legacy branch goes.
+2. **Luxury (F26–F28).** Carousel with previous / next and count; 360 slider with angle read-out on every piece; fullscreen expand; materials; add to bag ("Reserve this piece").
+
+**Enhance**
+
+1. **Premium vault** per `VAULT_SPECS.md` §2. Lookbook mode is `Lookbook` (the runway depth carousel) fed with Premium pieces, chrome off by prop, controlled `index` tied to `?piece=`. Technical mode: alternating wide rows. Fog depth layers. Cross-dissolve keeps the focused piece. "Shop the look" here adds the look to the bag.
+2. **Drag carousel.** `components/media/DragCarousel.tsx`: pointer drag with `--inertia`, snap, wheel, keys; previous / next kept.
+3. **Cloth strip.** Luxury uses `ClothGallery` (lazy three.js) as its piece strip, falling back to `DragCarousel`.
+4. **360.** `components/media/Spin360.tsx` on `FrameSequence`: drag with inertia, keys, `role="slider"`. One generated 36-frame test set. Pieces without a set keep the original perspective turn under the same control (R9).
+5. **Zoom.** `components/media/ZoomViewer.tsx` on `<dialog>`: wheel and pinch to 4×, pan with inertia, `+ - 0`, Esc, focus return.
+6. **Luxury vault** per `VAULT_SPECS.md` §3. Legacy Premium and Luxury branches removed only after rows F25–F28 are checked.
+7. Token-lint allowlist: Elite legacy only.
+
+**Files touched.** `src/routes/vault/premium/*`, `src/routes/vault/luxury/*`, `src/components/showcase/{Lookbook,ClothGallery}.tsx`, `src/components/media/{DragCarousel,Spin360,ZoomViewer}.tsx`, `public/assets/spins/<id>/*`, `src/data/products.json`, `scripts/lint-tokens.mjs`, `src/routes/vault/VaultChambers.tsx`.
+
+**Acceptance criteria**
+
+- Premium: toggle changes the URL and the picture, keeps the piece, survives reload. Depth carousel steps by scroll and keys. Reduced motion gives a plain list.
+- Luxury: drag changes the piece with visible lag and updates `?piece=`; previous / next and arrow keys do the same.
+- Luxury: every piece has a 360 control. With a spin set it shows real frames; without one it shows the original turn. Drag and keys both work.
+- Luxury: zoom opens, reaches 4× or natural size, pans, closes on Esc, returns focus.
+- WebGL off: Luxury and the landing archive still work.
+- The landing archive and runway still work exactly as after Phase 2 (same components).
+- Premium and Luxury look and move unlike each other and unlike Executive (type, layout, motion): checked against `DESIGN_SYSTEM.md` §2.
+- F25–F28 read "kept" or better against port 8001.
+
+**Verify**
+
+```
+npm run lint:tokens && npm run build && node scripts/check-budget.mjs
+grep -l "WebGLRenderer" dist/assets/*.js      # one file, not the entry, not the Premium chunk
+```
+
+Browser: touch emulation for drag versus scroll; Chrome with WebGL blocked; keyboard-only pass through both vaults.
+
+---
+
+## Phase 6 — Elite vault, unlock module, demo mode
+
+**Goal.** The Elite gate is real and can be shown to anyone: a self-contained progress module, rules from config, three states, concealed content, and a demo toggle that works in production.
+
+**Read.** `ELITE_UNLOCK_SPEC.md` (all, especially §10); `VAULT_SPECS.md` §4; `FEATURE_INVENTORY.md` rows F19, F29, F30; `DECISIONS.md` Q19, R4.
+
+**Skills.** `ui-ux-pro-max` (design) for the gate and the reveals; `choreograph` for the unlocking sequence; `animate` for each reveal; `emil-design-eng` for the bar and demo panel detail; `interrupt-ui` on the unlocking sequence and reveals; `break-ui` on the progress module (odd values, many milestones, long labels); `chrome-browser`.
+
+**Restore**
+
+1. **Elite chamber (F29).** Progress bar with milestones, three states, classified plates that give way to the pieces, "Claim": all present in the new route before the legacy file goes.
+2. **Simulator (F30, R4).** The threshold slider and "Test unlock" work in a production build when demo mode is on.
+
+**Enhance**
+
+1. `config/unlock.json`, `domain/unlock-engine.ts` + tests, `services/unlock-source.ts`, `state/unlock.tsx`.
+2. `UnlockProgress` + CSS per spec §2–§4 (imports only React and its CSS). It keeps everything `EliteUnlockProgressBar` shows.
+3. **Demo mode** per spec §10: `?demo=1` turns it on for the tab (`sessionStorage`), `?demo=0` off. `components/unlock/DemoPanel.tsx`: value slider, three-state override, milestone editor, rule inputs, reset; a visible "Demo" mark. In its own lazy chunk. `/dev/unlock` shows the same panel in development.
+4. `EliteGate`, `EliteVault` per `VAULT_SPECS.md` §4. Elite fixtures load only after unlock. API returns `SealedProduct` while locked.
+5. **Catalog unseal (F19).** With Elite unlocked, catalog shows real Elite cards; sealed cards unseal in place.
+6. `ChamberTiles` shows `UnlockProgress size="compact"` on the Elite stop.
+7. Legacy `VaultChambers` and `EliteUnlockProgressBar` removed after rows F22–F30 are checked. Token-lint allowlist empty.
+
+**Files touched.** `src/config/unlock.json`, `src/domain/unlock-engine.*`, `src/services/{unlock-source,api}.ts`, `src/state/unlock.tsx`, `src/components/unlock/*`, `src/routes/vault/elite/*`, `src/routes/dev/*`, `src/components/shell/ChamberTiles.tsx`, `src/components/catalog/*`, `scripts/lint-tokens.mjs`.
+
+**Acceptance criteria**
+
+- Everything in `ELITE_UNLOCK_SPEC.md` §9 and §10.
+- Production build, no flag: no simulator control anywhere; locked `/vault/elite` and the landing contain no Elite name, price or image URL.
+- Production build, `/vault/elite?demo=1`: panel appears; sliding to 100 plays the sequence; the vault opens; the catalog unseals. `?demo=0` returns to the visitor's real state.
+- Changing `unlock.json` from three rules to one changes the percent with no code change.
 - Unlock in one tab updates an open gate in another.
-- Unlocked return visit shows no gate and no sequence.
-- `/dev/unlock` is absent from the production build.
-- `lint:tokens` passes with an empty allowlist.
+- Elite feels unlike the other three vaults (type, layout, motion).
+- F19, F29, F30 read "kept" or better against port 8001.
 
 **Verify**
 
 ```
 npm test && npm run lint:tokens && npm run build
-grep -c "Summit Archive" dist/assets/index-*.js      # 0 — elite fixtures are not in the entry chunk
-grep -rl "dev/unlock" dist/assets | wc -l            # 0
+grep -c "Summit Archive" dist/assets/index-*.js      # 0
+npm run preview -- --port 8000 --strictPort           # then open /vault/elite and /vault/elite?demo=1
 ```
-
-Browser: at `/dev/unlock` slide 0 → 99.99 → 100; reload; clear `localStorage`; repeat with reduced motion; inspect the gate DOM while locked.
 
 ---
 
-## Phase 6 — Hardening and release
+## Phase 7 — Hardening and release
 
-**Goal.** Budgets, accessibility, SEO, analytics and CI are in place. The site is deployable.
+**Goal.** Budgets, accessibility, resilience, SEO, analytics and CI are in place, and a final pass proves that nothing from the original is missing.
 
-**Read.** `ARCHITECTURE.md` §12–§16; `DECISIONS.md` answers to Q9–Q12.
+**Read.** `ARCHITECTURE.md` §12–§16; `DECISIONS.md` Q9–Q12, Q17, Q19; `FEATURE_INVENTORY.md` (all).
 
-**Tasks**
+**Skills.** `improve-animations` for the motion audit across the codebase; `animation-performance` for whatever the audit and the budget find; `fix-layout-shift` on all routes; `break-ui` with worst-case data on cards, drawer, vaults and the progress module; `interrupt-ui` on every animation; `impeccable` (audit and polish) per route; `chrome-browser` for Lighthouse, axe and the final side-by-side.
 
-1. `scripts/check-budget.mjs` against §12; fix what fails (split chunks, drop unused frames from `public/frames*`, per-icon imports).
-2. Accessibility pass against §13 on all six routes: keyboard, screen reader, reduced motion, 200 % zoom, target sizes. Add a contrast check for `palette.css` roles to `lint-tokens.mjs`.
-3. Per-route head tags, canonical, `noindex` for Elite, `Product` JSON-LD in open vaults, `public/robots.txt`, `public/sitemap.xml`, OG image.
-4. `services/analytics.ts` final: `dataLayer` push, all events in §15, consent gate if Q11 requires.
-5. Error and empty states for every route (`VAULT_SPECS.md` §0 table). `NotFound` styled as "off the map".
-6. `.github/workflows/ci.yml` (root) per §16. Host config for SPA fallback and cache headers for the chosen host.
-7. Lighthouse run on `/` and one vault; record results in the pull request.
+**Restore**
 
-**Files touched.** `scripts/*`, `public/robots.txt`, `public/sitemap.xml`, `public/frames*/` (deletions), `src/services/analytics.ts`, `src/routes/**` (head tags, error states), (root) `.github/workflows/ci.yml`, host config file.
+1. **Inventory audit.** Walk all 34 rows on port 8000 against port 8001 at both viewports. Any row that is not "kept or better" is fixed in this phase. Update the status column of `FEATURE_INVENTORY.md` to the final state.
+
+**Enhance**
+
+1. `scripts/check-budget.mjs` against `ARCHITECTURE.md` §12; fix what fails.
+2. Accessibility pass on every route: keyboard, screen reader, reduced motion, 200 % zoom, target sizes; contrast check for `palette.css` roles in `lint-tokens.mjs`.
+3. Worst-case data: long names, missing fields, zero and many items, long house names in the marquee and tags.
+4. Per-route head tags, canonical, `noindex` for Elite, `Product` JSON-LD in open vaults, `robots.txt`, `sitemap.xml`, OG image.
+5. `services/analytics.ts` final: every event in §15.
+6. Error and empty states for every route; `NotFound` as "off the map".
+7. `.github/workflows/ci.yml` (root); host config for SPA fallback and cache headers.
+8. Replace-before-launch list: `ASSETS_TODO.md` and `DECISIONS.md` Q17 and Q19 reviewed with the owner.
+
+**Files touched.** `scripts/*`, `public/robots.txt`, `public/sitemap.xml`, `src/services/analytics.ts`, `src/routes/**`, (root) `.github/workflows/ci.yml`, host config, `docs/FEATURE_INVENTORY.md`.
 
 **Acceptance criteria**
 
+- All 34 inventory rows are "kept" or "enhanced". None "removed" or "degraded".
 - `check-budget` passes in CI.
 - Lighthouse (mobile): Performance ≥ 85, Accessibility ≥ 95, SEO ≥ 95, Best Practices ≥ 95 on `/` and `/vault/executive`.
-- `/robots.txt` and `/sitemap.xml` return their own content types, not HTML.
-- Every event in §15 can be observed once in a scripted walkthrough.
-- CI is green on a pull request; a preview URL deep-links to `/vault/luxury?piece=<id>` without a 404.
-- No axe-core violations of level A or AA on the six routes.
+- No axe-core A or AA violations on any route.
+- CLS ≤ 0.05 on every route.
+- No animation jumps, restarts or blocks input when interrupted.
+- CI green on a pull request; a preview URL deep-links to `/vault/luxury?piece=<id>`.
 
 **Verify**
 
 ```
 npm run build && node scripts/check-budget.mjs
 npm run preview -- --port 8000 --strictPort
-curl -sI http://localhost:8000/robots.txt | grep -i content-type      # text/plain
-curl -sI http://localhost:8000/sitemap.xml | grep -i content-type     # xml
+curl -sI http://localhost:8000/robots.txt | grep -i content-type
+curl -sI http://localhost:8000/sitemap.xml | grep -i content-type
 ```
 
-Browser: full journey landing → each vault → bag with keyboard only; the same with a screen reader; Lighthouse; axe DevTools.
+Browser: full journey landing → each vault → bag by keyboard, then with a screen reader; Lighthouse; axe.

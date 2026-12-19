@@ -1,0 +1,164 @@
+/*
+ * Per-vault motion choreography.
+ * Each vault has its own animation signature scoped strictly under [data-vault="<id>"].
+ */
+
+/* ==========================================================================
+   PREMIUM VAULT (4,100 m · Alpine Ridge)
+   Signature: Silk-smooth layered rise, shrinking-gap wave, slate-ivory sheen,
+   and cross-layered Editorial / Technical media sweep.
+   ========================================================================== */
+
+@keyframes prem-layer-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes prem-support-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes prem-media-reveal {
+  from {
+    opacity: 0.45;
+    transform: scale(1.035);
+    clip-path: inset(0 0 10% 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes prem-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes prem-fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Lead: Vault heading arrives first */
+[data-vault="premium"] [data-vault-header] {
+  animation: prem-layer-rise var(--dur-base) var(--ease-standard) both;
+}
+
+/* Support: Toolbar & filter bar overlap closely behind the heading */
+[data-vault="premium"] [data-vault-toolbar] {
+  animation: prem-support-rise 420ms var(--ease-standard) 55ms both;
+}
+
+/* Product grid cards: non-uniform shrinking delays so it reads as an alpine wave, not a queue */
+[data-vault="premium"] .vault-card {
+  animation: prem-layer-rise var(--dur-base) var(--ease-standard) both;
+  transition:
+    transform 260ms var(--ease-standard),
+    box-shadow 260ms var(--ease-standard),
+    border-color 200ms var(--ease-standard);
+}
+
+[data-vault="premium"] .vault-card:nth-child(1) { animation-delay: 40ms; }
+[data-vault="premium"] .vault-card:nth-child(2) { animation-delay: 105ms; }
+[data-vault="premium"] .vault-card:nth-child(3) { animation-delay: 155ms; }
+[data-vault="premium"] .vault-card:nth-child(4) { animation-delay: 195ms; }
+[data-vault="premium"] .vault-card:nth-child(5) { animation-delay: 225ms; }
+[data-vault="premium"] .vault-card:nth-child(6) { animation-delay: 245ms; }
+[data-vault="premium"] .vault-card:nth-child(7) { animation-delay: 260ms; }
+[data-vault="premium"] .vault-card:nth-child(n + 8) { animation-delay: 270ms; }
+
+/* Media layer swap when switching Editorial Lookbook <-> Technical Materials */
+[data-vault="premium"] .vault-card-media-swap {
+  animation: prem-media-reveal 440ms var(--ease-standard) both;
+}
+
+/* Sheen layer prepared on card image frame (activated only on fine-pointer hover) */
+[data-vault="premium"] .vault-card-frame {
+  position: relative;
+}
+
+[data-vault="premium"] .vault-card-frame::after {
+  content: "";
+  position: absolute;
+  inset: -20% -65%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    color-mix(in oklab, var(--surface) 45%, transparent) 50%,
+    transparent 62%
+  );
+  transform: translateX(-55%);
+  transition:
+    transform 620ms var(--ease-standard),
+    opacity 240ms var(--ease-standard);
+}
+
+/* Modal entrance on Premium */
+[data-vault="premium"] dialog[open] {
+  animation: prem-dialog-enter 280ms var(--ease-standard) both;
+}
+
+/* Hover motion strictly gated to hover-capable fine pointers */
+@media (hover: hover) and (pointer: fine) {
+  [data-vault="premium"] .vault-card:hover {
+    transform: translateY(-6px);
+  }
+
+  [data-vault="premium"] .vault-card:hover .vault-card-frame::after {
+    opacity: 0.75;
+    transform: translateX(55%);
+  }
+}
+
+/* Reduced motion: drop positional movement & staggers, keep gentle opacity settle */
+@media (prefers-reduced-motion: reduce) {
+  [data-vault="premium"] [data-vault-header],
+  [data-vault="premium"] [data-vault-toolbar],
+  [data-vault="premium"] .vault-card,
+  [data-vault="premium"] .vault-card-media-swap,
+  [data-vault="premium"] dialog[open] {
+    animation-name: prem-fade-only;
+    animation-duration: 180ms;
+    animation-delay: 0ms !important;
+  }
+
+  [data-vault="premium"] .vault-card,
+  [data-vault="premium"] .vault-card-frame::after {
+    transition: opacity 160ms ease;
+  }
+
+  [data-vault="premium"] .vault-card:hover {
+    transform: none;
+  }
+
+  [data-vault="premium"] .vault-card-frame::after {
+    display: none;
+  }
+}

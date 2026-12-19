@@ -4,6 +4,8 @@ The brief gives no colour palette. Tier identity is built from **typography, lay
 
 Paths are relative to `wardrobe/src/`.
 
+**Re-plan, 2026-12-14.** Every component of the original build stays and is enhanced (`FEATURE_INVENTORY.md`). The original set pieces (rail, house banner, marquee, cloth archive, runway, chamber tiles) are in §3 with the tokens they must use. Each vault must be recognisable with the logo hidden: §2.5 is the test.
+
 ---
 
 ## 1. How tokens work
@@ -50,7 +52,7 @@ Allowed outside `palette.css`: `currentColor`, `transparent`, `color-mix()` over
 | Type | `--font-display`, `--font-text`, `--font-data`, `--display-size`, `--display-weight`, `--display-tracking`, `--display-case`, `--display-leading`, `--display-stretch` (Executive condensed), `--display-style` (Elite italic), `--data-variant` (Luxury small caps), `--text-size`, `--label-size`, `--label-tracking`, `--type-ratio`, `--measure` |
 | Border | `--border-hair`, `--border-rule`, `--border-frame`, `--radius` |
 | Space | `--space-unit`, `--gutter`, `--rhythm-stack`, `--rhythm-section`, `--frame-inset`, `--grid-cols` |
-| Motion | `--dur-swift`, `--dur-base`, `--dur-slow`, `--dur-reveal`, `--dur-threshold`, `--ease-standard`, `--ease-enter`, `--ease-exit`, `--stagger`, `--inertia` |
+| Motion | `--dur-swift`, `--dur-base`, `--dur-slow`, `--dur-reveal`, `--dur-threshold`, `--ease-standard`, `--ease-enter`, `--ease-exit`, `--stagger`, `--inertia`, `--marquee-dur` (30 s), `--banner-interval` (2.2 s), `--hero-runway` (600vh) |
 | Texture | `--texture-image`, `--texture-opacity`, `--texture-size`, `--depth-blur` |
 
 `--label-size` never goes below `0.75rem`.
@@ -105,6 +107,22 @@ Fonts are open-licence placeholders, self-hosted. Confirm or replace in `DECISIO
 
 All durations collapse under reduced motion (`ARCHITECTURE.md` §8.4).
 
+**Landing ("Base Camp") motion.** The landing carries the original set pieces and their original timings, now as tokens:
+
+| Piece | Motion | Token |
+|---|---|---|
+| Hero film | Frames follow scroll with easing toward the target frame | `--inertia`, `--hero-runway` |
+| Hero captions and lockup | Rise 24 px and fade, one at a time, driven by the scroll value | `--dur-slow`, `--ease-standard` |
+| House banner name | Rise, slight skew and unblur on each change | `--dur-base` (0.45 s in the original), `--banner-interval` |
+| Marquee | Linear loop, pauses on hover and focus | `--marquee-dur` |
+| Rail | Spring physics, swing, collisions; hangers turn forward | Spring constants stay in the component; damping reads `--inertia` |
+| Rail inspect | Garment lifts off the rail in an arc and settles; flies back on close | 680 ms in, 560 ms out, as tokens `--dur-reveal`, `--dur-slow` |
+| Cloth archive | Cloth simulation with pointer wind; Index tiles stagger in | `--stagger` |
+| Runway | Pinned depth queue, one look per scroll step, rolling number | GSAP reads `--dur-slow`, `--ease-standard` |
+| Ascent plate | Emblem pulse once, bar fills | `--dur-threshold` |
+
+Every one of these can be interrupted and has a still version under reduced motion.
+
 ### 2.3 Layout cadence
 
 | Vault | Cadence |
@@ -114,7 +132,25 @@ All durations collapse under reduced motion (`ARCHITECTURE.md` §8.4).
 | Luxury | One piece per viewport. Media on 7 columns, text on 4, one empty column. Very large section gaps. Horizontal drag strip between pieces |
 | Elite | Single centred column. One object on screen at a time. Interface hidden until needed (controls appear on focus or pointer rest) |
 
-### 2.4 Textures
+### 2.4 How the original features change per vault
+
+The same original feature must feel different in each vault. Differences come from tokens and from the vault's own route component, never from `if (tier === …)` in a shared component.
+
+| Original feature | Executive | Premium | Luxury | Elite |
+|---|---|---|---|---|
+| Chamber tiles | Ruled row, condensed caps, 2 px rules | Offset cards, double frame | Four small-caps words, wide spacing | Hidden until pointer rest; hairlines |
+| Product cards | Equal grid cells, sharp, table of specs | 4:5 editorial cards, alternate rows offset | Not cards: one framed piece per viewport | No cards: one object, name only after reveal |
+| Photo treatment | Square crop, no zoom on hover | Slow zoom, depth blur on back layers | Still; moves only on drag | Covered until revealed by a rising mask |
+| Piece view | Row expands in place | Front of the depth queue / centred row | The stage itself | The reveal |
+| Add to bag | "Checkout now" + "Add to bag", always visible | "Add to bag" | "Reserve this piece", appears on rest | "Claim", appears on rest |
+| Set piece from the original | — | Runway depth carousel (lookbook mode) | Cloth archive strip, 360 view, drag carousel, zoom | Progress bar, classified plates, simulator (demo) |
+| Entrance (ascent) | 450 ms, linear slide | 800 ms, layered dissolve | 1,400 ms, long ease, one element | 1,800 ms, hold, then one reveal |
+
+### 2.5 Distinctness test
+
+For each pair of vaults, a greyscale screenshot with the wordmark hidden must be told apart by at least three of: display face, case, grid, border weight, spacing rhythm, texture. A recording of the same action (open a piece) must differ in duration and in what moves. Checked at the end of Phases 4, 5 and 6.
+
+### 2.6 Textures
 
 Defined in `styles/textures.css`, all CSS:
 
@@ -145,18 +181,19 @@ Props marked `?` are optional. All components accept `className`.
 
 | Component | Props | Notes |
 |---|---|---|
-| `SiteHeader` | `links: NavLink[]`, `right?: ReactNode` | From `folio-fold-menu`. Wordmark centred |
-| `AnnouncementBar` | `items: Announcement[]`, `intervalMs?: number` | Pause control; stops on hover/focus and reduced motion |
-| `AscentNav` | `vaults: Vault[]`, `current?: TierId`, `unlockStatus: UnlockStatus`, `orientation?: "horizontal" \| "vertical"` | Four altitude stops. Elite shows a lock mark when not unlocked. Links, not buttons |
-| `BagButton` | `count: number`, `href?: string` | Link to `/bag`. Never adds an item |
+| `SiteHeader` | `links: NavLink[]`, `right?: ReactNode` | From `folio-fold-menu`. Wordmark centred. Six links; sliding Menu / Close label; accent disc on the open burger; links stagger in |
+| `AnnouncementBar` | `items: Announcement[]`, `intervalMs?: number`, `coordinates?: string`, `action?: { label: string; href: string }` | Original coordinates chip and "Enter vaults" button; rise entrance per notice. Pause control; stops on hover/focus and reduced motion |
+| `ChamberTiles` | `vaults: Vault[]`, `current?: TierId`, `unlockStatus: UnlockStatus`, `facts?: boolean`, `orientation?: "horizontal" \| "vertical"` | The original "Ascend the Chambers" selector: four tiles numbered 01–04 with name, altitude and price band. Links, not buttons. `facts` adds the four-fact banner (Chamber, Elevation, Access, Atmosphere). The landing's `#vaults` section and the navigation between vaults. Elite shows a lock mark and the compact unlock bar |
+| `BagButton` | `count: number`, `href?: string`, `onOpen?: () => void` | Link to `/bag`; a plain click opens `BagDrawer` instead. Never adds an item |
+| `BagDrawer` | `open: boolean`, `onClose: () => void` | Native `<dialog>` from the right edge. Lines (photo, house, name, size, price), remove, total, "Checkout", "View bag". Drag to dismiss on touch. Reads `BagProvider` |
 
 ### 3.3 Catalog
 
 | Component | Props | Notes |
 |---|---|---|
 | `CatalogStream` | `entries: CatalogEntry[]`, `category?: Category`, `onCategoryChange?`, `hasMore?: boolean`, `onLoadMore?` | Lays cards out by `card.rhythm`. Filter state lives in `?category=` |
-| `GarmentCard` | `product: ProductSummary`, `rhythm: "oversized" \| "technical" \| "editorial"`, `origin: "catalog" \| "teaser" \| "vault"` | Wraps `VaultLink`. Shows line, name, edition, price, altitude mark. No bag action |
-| `SealedCard` | `entry: SealedProduct` | Same footprint as `GarmentCard`. Shows edition and a lock mark only. Links to `/vault/elite?piece=<id>` |
+| `GarmentCard` | `product: ProductSummary`, `rhythm: "oversized" \| "technical" \| "editorial"`, `origin: "catalog" \| "teaser" \| "vault"` | Wraps `VaultLink`. As in the original: photo with overlay name and price, edition chip, vault chip, house and altitude, summary, three-spec strip, footer "Enter {vault}" with an arrow; hover lift and slow zoom. No bag action |
+| `SealedCard` | `entry: SealedProduct` | Same footprint as `GarmentCard`. Shows edition and a lock mark only. Links to `/vault/elite?piece=<id>`. Replaced by the real card once Elite is unlocked |
 
 ### 3.4 Transition
 
@@ -170,9 +207,9 @@ Props marked `?` are optional. All components accept `className`.
 
 | Component | Props | Notes |
 |---|---|---|
-| `Media` | `image?: MediaImage`, `sizes: string`, `priority?: boolean`, `placeholderLabel?: string`, `ratio?: string` | `<img>` with `srcset`, or the placeholder plate |
+| `Media` | `image?: MediaImage`, `sizes: string`, `priority?: boolean`, `placeholderLabel?: string`, `ratio?: string` | `<picture>` with AVIF and WebP `srcset`; the placeholder plate only when the image is absent or fails |
 | `FrameSequence` | `basePath: string`, `count: number`, `step?: number`, `ext?: string`, `progress: number \| RefObject<number>`, `poster?: string`, `fit?: "cover" \| "contain"` | Canvas player from `hero-scroll-frames`. Progress is supplied by the parent (scroll or drag) |
-| `Spin360` | `spin: SpinMedia`, `label: string`, `initialFrame?: number` | Drag + arrow keys. `role="slider"` |
+| `Spin360` | `spin?: SpinMedia`, `fallback: MediaImage`, `label: string`, `initialFrame?: number` | Drag + arrow keys + the original 0–360 slider. `role="slider"`. With `spin`: real frames. Without: the original perspective turn of `fallback` |
 | `ZoomViewer` | `image: MediaImage`, `open: boolean`, `onClose: () => void`, `maxScale?: number` | Native `<dialog>`. Wheel/pinch zoom, drag pan, `+`/`-`/`0` keys |
 | `DragCarousel` | `items: T[]`, `renderItem: (item: T, i: number) => ReactNode`, `index: number`, `onIndexChange: (i: number) => void`, `label: string` | Pointer drag with `--inertia`, snap, arrow keys, prev/next buttons |
 
@@ -192,16 +229,19 @@ Props marked `?` are optional. All components accept `className`.
 |---|---|---|
 | `UnlockProgress` | See `ELITE_UNLOCK_SPEC.md` §2 | Self-contained |
 | `EliteGate` | `children: ReactNode`, `sealedPiece?: SealedProduct` | Reads `UnlockProvider`; renders the gate or `children` |
+| `DemoPanel` | none | The original simulator, extended. Rendered only when demo mode is on (`?demo=1`). `ELITE_UNLOCK_SPEC.md` §10 |
 
 ### 3.8 Route-level
 
 | Component | Props | Notes |
 |---|---|---|
-| `VaultLayout` | `vault: Vault`, `children` | Sets `data-vault`, mounts `VaultThreshold`, `AscentNav`, focus and announcement |
-| `Hero` | `teaser: ProductSummary[]` | Wordmark + emblem, `FrameSequence`, mountain layer, `Teaser` |
-| `Teaser` | `products: ProductSummary[]` | Marquee garments; each is a `VaultLink` |
-| `Lookbook` | `products: Product[]`, `index?: number`, `onIndexChange?` | From `runway-lookbook`, chrome removed |
-| `ClothCarousel` | `products: Product[]`, `index`, `onIndexChange` | From `cloth-works-gallery`, lazy, three.js |
+| `VaultLayout` | `vault: Vault`, `children` | Sets `data-vault`, mounts `VaultThreshold`, `ChamberTiles`, focus and announcement |
+| `Hero` | `finale: ProductSummary` | Wordmark + emblem lockup, full leopard film in `FrameSequence`, mountain layer, the four original captions, "The Stripe" finale with its `VaultLink` button, skip link |
+| `HouseBanner` | `houses: House[]`, `activeHouse?: RefObject<string \| null>` | Original "Featured house" / "On the hanger" band with the cycling house name, and the marquee under it. Each marquee name is a `VaultLink` |
+| `Teaser` | `products: ProductSummary[]`, `onActiveChange?` | The hanging rail (`ClothingRail`) with house and price tags, the restored CTA ("Enter the vault with {piece}") and `RailInspect` |
+| `RailInspect` | `item: RailGarment`, `index`, `total`, `source: () => DOMRect \| null`, `onClose`, `onEnterVault` | Original inspect view on `<dialog>`: lift from the rail, front/back turn by drag and buttons, counter, details. One action: enter the vault. No bag action |
+| `Lookbook` | `looks: RunwayLook[]`, `index?: number`, `onIndexChange?`, `chrome?: boolean`, `cartCount?`, `onShopLook?`, `onNavigate?` | `components/showcase/`. The original runway depth carousel. `chrome` (default true) keeps its header strip for the landing; Premium passes `false`. Tokens only |
+| `ClothGallery` | `works: ClothWork[]`, `height?`, `autoPlay?`, `defaultView?: "gallery" \| "index"`, `index?`, `onIndexChange?`, `hrefFor?: (work) => string` | `components/showcase/`. The original cloth archive with its Index grid. Lazy three.js; plain images without WebGL. Landing `#archive` and the Luxury piece strip |
 
 ---
 
@@ -212,3 +252,4 @@ Props marked `?` are optional. All components accept `className`.
 3. A new visual value means a new token, added to every vault file.
 4. Icons carry text or `aria-label`. State is never colour-only.
 5. Text below 12 px is not allowed.
+6. A component from the original build is never dropped. If it does not fit a vault's cadence, restyle it through tokens or wrap it in the vault's route component.

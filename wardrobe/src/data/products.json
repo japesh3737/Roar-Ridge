@@ -2,11 +2,12 @@
   {
     "id": "fl-khangri-hoodie",
     "line": "Foothill Line",
+    "house": "icefall",
     "name": "Khangri Heavyweight Hoodie",
     "category": "hoodies",
     "price": {
-      "amount": 29000,
-      "currency": "USD"
+      "amount": 2465000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Core · 01"
@@ -34,11 +35,18 @@
     "media": {
       "images": [
         {
-          "src": "/media/products/fl-khangri-hoodie/product-1600.webp",
+          "src": "/assets/products/fl-khangri-hoodie/product-1600.webp",
           "alt": "Person in a black hoodie, hood up, beside window blinds",
           "width": 1600,
           "height": 2000,
           "role": "product"
+        },
+        {
+          "src": "/assets/products/fl-khangri-hoodie/lookbook-1600.webp",
+          "alt": "Person in a grey hoodie, hood up, looking out over a valley",
+          "width": 1600,
+          "height": 2000,
+          "role": "lookbook"
         }
       ]
     },
@@ -72,11 +80,12 @@
   {
     "id": "fl-terai-field-jacket",
     "line": "Foothill Line",
+    "house": "dzo-works",
     "name": "Terai Canvas Field Jacket",
     "category": "outerwear",
     "price": {
-      "amount": 26500,
-      "currency": "USD"
+      "amount": 2250000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Core · 02"
@@ -104,7 +113,7 @@
     "media": {
       "images": [
         {
-          "src": "/media/products/fl-terai-field-jacket/product-1600.webp",
+          "src": "/assets/products/fl-terai-field-jacket/product-1600.webp",
           "alt": "Man buttoning an olive cotton jacket outdoors among trees",
           "width": 1600,
           "height": 2000,
@@ -132,11 +141,12 @@
   {
     "id": "fl-storm-cap",
     "line": "Foothill Line",
+    "house": "roar-ridge",
     "name": "Storm Cap & Gaiter",
     "category": "accessories",
     "price": {
-      "amount": 19500,
-      "currency": "USD"
+      "amount": 1650000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Core · 03"
@@ -164,11 +174,18 @@
     "media": {
       "images": [
         {
-          "src": "/media/products/fl-storm-cap/product-1600.webp",
+          "src": "/assets/products/fl-storm-cap/product-1600.webp",
           "alt": "Man in a black knit beanie looking down",
           "width": 1600,
           "height": 2000,
           "role": "product"
+        },
+        {
+          "src": "/assets/products/fl-storm-cap/lookbook-1600.webp",
+          "alt": "Washed grey cap resting on a white surface",
+          "width": 1600,
+          "height": 2000,
+          "role": "lookbook"
         }
       ]
     },
@@ -186,11 +203,12 @@
   {
     "id": "fl-contour-overshirt",
     "line": "Foothill Line",
+    "house": "terai-club",
     "name": "Contour Twill Overshirt",
     "category": "structured",
     "price": {
-      "amount": 24000,
-      "currency": "USD"
+      "amount": 2040000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Core · 04"
@@ -218,7 +236,7 @@
     "media": {
       "images": [
         {
-          "src": "/media/products/fl-contour-overshirt/product-1600.webp",
+          "src": "/assets/products/fl-contour-overshirt/product-1600.webp",
           "alt": "Seated man in a tan twill overshirt over a white tee",
           "width": 1600,
           "height": 2000,
@@ -251,11 +269,12 @@
   {
     "id": "fl-basecamp-crew",
     "line": "Foothill Line",
+    "house": "cairn-paris",
     "name": "Basecamp Loopback Crew",
     "category": "hoodies",
     "price": {
-      "amount": 21000,
-      "currency": "USD"
+      "amount": 1790000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Core · 05"
@@ -282,7 +301,7 @@
     "media": {
       "images": [
         {
-          "src": "/media/products/fl-basecamp-crew/product-1600.webp",
+          "src": "/assets/products/fl-basecamp-crew/product-1600.webp",
           "alt": "Man in a plain pale blue crewneck sweatshirt against a wall",
           "width": 1600,
           "height": 2000,
@@ -310,11 +329,12 @@
   {
     "id": "rl-the-stripe-coat",
     "line": "Ridge Line",
+    "house": "roar-ridge",
     "name": "The Stripe Faux-Fur Coat",
     "category": "outerwear",
     "price": {
-      "amount": 89000,
-      "currency": "USD"
+      "amount": 7565000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Drop 04 · 001 / 120",
@@ -344,11 +364,25 @@
     "media": {
       "images": [
         {
-          "src": "/media/products/rl-the-stripe-coat/product-1600.webp",
+          "src": "/assets/products/rl-the-stripe-coat/product-1600.webp",
           "alt": "Woman in a pale long-pile faux fur coat on a dark backdrop",
           "width": 1600,
           "height": 2000,
           "role": "product"
+        },
+        {
+          "src": "/assets/editorial/moraine-studio/editorial-1600.webp",
+          "alt": "Model in a yellow cropped hoodie and joggers on a sunlit court",
+          "width": 1600,
+          "height": 2000,
+          "role": "lookbook"
+        },
+        {
+          "src": "/assets/products/rl-the-stripe-coat/detail-1600.webp",
+          "alt": "Close detail of the fabric: woman in a pale long-pile faux fur coat on a dark backdrop",
+          "width": 1600,
+          "height": 2000,
+          "role": "detail"
         }
       ]
     },
@@ -377,11 +411,12 @@
   {
     "id": "rl-alpine-mohair-crew",
     "line": "Ridge Line",
+    "house": "firn-studios",
     "name": "Alpine Mohair Crewneck",
     "category": "structured",
     "price": {
-      "amount": 54000,
-      "currency": "USD"
+      "amount": 4590000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Limited · 45",
@@ -410,11 +445,25 @@
     "media": {
       "images": [
         {
-          "src": "/media/products/rl-alpine-mohair-crew/product-1600.webp",
+          "src": "/assets/products/rl-alpine-mohair-crew/product-1600.webp",
           "alt": "Cream brushed mohair jumper hanging on a hanger by a window",
           "width": 1600,
           "height": 2000,
           "role": "product"
+        },
+        {
+          "src": "/assets/editorial/nocturne/editorial-1600.webp",
+          "alt": "Woman in an oversized black jacket over a red embroidered sweatshirt, red sunglasses",
+          "width": 1600,
+          "height": 2000,
+          "role": "lookbook"
+        },
+        {
+          "src": "/assets/products/rl-alpine-mohair-crew/detail-1600.webp",
+          "alt": "Close detail of the fabric: cream brushed mohair jumper hanging on a hanger by a window",
+          "width": 1600,
+          "height": 2000,
+          "role": "detail"
         }
       ]
     },
@@ -438,11 +487,12 @@
   {
     "id": "rl-scree-jersey",
     "line": "Ridge Line",
+    "house": "maison-moraine",
     "name": "Scree Structured Jersey",
     "category": "structured",
     "price": {
-      "amount": 65000,
-      "currency": "USD"
+      "amount": 5525000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Studio · 80",
@@ -471,11 +521,25 @@
     "media": {
       "images": [
         {
-          "src": "/media/products/rl-scree-jersey/product-1600.webp",
+          "src": "/assets/products/rl-scree-jersey/product-1600.webp",
           "alt": "Close crop of a plain black heavy jersey tee",
           "width": 1600,
           "height": 2000,
           "role": "product"
+        },
+        {
+          "src": "/assets/editorial/drop-04/editorial-1600.webp",
+          "alt": "Man in a camel blazer and white tee seated on a wooden stool",
+          "width": 1600,
+          "height": 2000,
+          "role": "lookbook"
+        },
+        {
+          "src": "/assets/products/rl-scree-jersey/detail-1600.webp",
+          "alt": "Close detail of the fabric: close crop of a plain black heavy jersey tee",
+          "width": 1600,
+          "height": 2000,
+          "role": "detail"
         }
       ]
     },
@@ -499,11 +563,12 @@
   {
     "id": "rl-cornice-hoodie",
     "line": "Ridge Line",
+    "house": "still-air",
     "name": "Cornice Bonded Hoodie",
     "category": "hoodies",
     "price": {
-      "amount": 42000,
-      "currency": "USD"
+      "amount": 3570000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Limited · 60",
@@ -532,11 +597,25 @@
     "media": {
       "images": [
         {
-          "src": "/media/products/rl-cornice-hoodie/product-1600.webp",
+          "src": "/assets/products/rl-cornice-hoodie/product-1600.webp",
           "alt": "Figure pulling up a black hood against a black backdrop",
           "width": 1600,
           "height": 2000,
           "role": "product"
+        },
+        {
+          "src": "/assets/editorial/knit/editorial-1600.webp",
+          "alt": "Model in a white top and black-and-white striped trousers against a teal wall",
+          "width": 1600,
+          "height": 2000,
+          "role": "lookbook"
+        },
+        {
+          "src": "/assets/products/rl-cornice-hoodie/detail-1600.webp",
+          "alt": "Close detail of the fabric: figure pulling up a black hood against a black backdrop",
+          "width": 1600,
+          "height": 2000,
+          "role": "detail"
         }
       ]
     },
@@ -560,11 +639,12 @@
   {
     "id": "gl-annapurna-parka",
     "line": "Glacier Line",
+    "house": "gable-tarn",
     "name": "Annapurna Expedition Parka",
     "category": "outerwear",
     "price": {
-      "amount": 320000,
-      "currency": "USD"
+      "amount": 27200000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Collector · 25",
@@ -593,11 +673,18 @@
     "media": {
       "images": [
         {
-          "src": "/media/products/gl-annapurna-parka/product-1600.webp",
+          "src": "/assets/products/gl-annapurna-parka/product-1600.webp",
           "alt": "Woman in a full-length black baffled down coat by a wall",
           "width": 1600,
           "height": 2000,
           "role": "product"
+        },
+        {
+          "src": "/assets/products/gl-annapurna-parka/lookbook-1600.webp",
+          "alt": "Woman in an olive field jacket over a white sweatshirt and a black beanie",
+          "width": 1600,
+          "height": 2000,
+          "role": "lookbook"
         }
       ]
     },
@@ -621,11 +708,12 @@
   {
     "id": "gl-nocturne-blouson",
     "line": "Glacier Line",
+    "house": "nocturne-col",
     "name": "Nocturne Wool & Leather Blouson",
     "category": "structured",
     "price": {
-      "amount": 279000,
-      "currency": "USD"
+      "amount": 23715000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Atelier · 18",
@@ -654,7 +742,7 @@
     "media": {
       "images": [
         {
-          "src": "/media/products/gl-nocturne-blouson/product-1600.webp",
+          "src": "/assets/products/gl-nocturne-blouson/product-1600.webp",
           "alt": "Black leather jacket on a hanger laid on black satin",
           "width": 1600,
           "height": 2000,
@@ -682,11 +770,12 @@
   {
     "id": "gl-moraine-cape",
     "line": "Glacier Line",
+    "house": "roar-ridge",
     "name": "Moraine Felted Cape",
     "category": "outerwear",
     "price": {
-      "amount": 185000,
-      "currency": "USD"
+      "amount": 15725000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Collector · 30",
@@ -715,7 +804,7 @@
     "media": {
       "images": [
         {
-          "src": "/media/products/gl-moraine-cape/product-1600.webp",
+          "src": "/assets/products/gl-moraine-cape/product-1600.webp",
           "alt": "Woman in a long dark olive wool coat against concrete",
           "width": 1600,
           "height": 2000,
@@ -737,11 +826,12 @@
   {
     "id": "gl-serac-holdall",
     "line": "Glacier Line",
+    "house": "roar-ridge",
     "name": "Serac Leather Holdall",
     "category": "accessories",
     "price": {
-      "amount": 140000,
-      "currency": "USD"
+      "amount": 11900000,
+      "currency": "INR"
     },
     "edition": {
       "label": "Collector · 40",
@@ -770,7 +860,7 @@
     "media": {
       "images": [
         {
-          "src": "/media/products/gl-serac-holdall/product-1600.webp",
+          "src": "/assets/products/gl-serac-holdall/product-1600.webp",
           "alt": "Brown leather holdall resting on an empty road",
           "width": 1600,
           "height": 2000,

@@ -1,16 +1,27 @@
-/* Premium Vault · 4,100 m · Alpine Ridge. DESIGN_SYSTEM.md §2. Layered depth, refined editorial. */
+/* Premium Vault · 4,100 m · Alpine Ridge. Palette: #4A4A4A, #CBCBCB, #FFFFE3, #6D8196. */
 [data-vault="premium"] {
-  --surface: var(--p-1);
-  --surface-raised: var(--p-0);
-  --surface-sunken: var(--p-2);
-  --ink: var(--p-9);
-  --ink-muted: var(--p-6);
-  --line: var(--p-3);
-  --line-strong: var(--p-7);
+  --surface: var(--p-prem-ivory);
+  --surface-raised: color-mix(in oklab, var(--p-prem-ivory) 72%, var(--p-prem-silver));
+  --surface-sunken: var(--p-prem-silver);
+  --ink: var(--p-prem-charcoal);
+  --ink-muted: color-mix(in oklab, var(--p-prem-charcoal) 62%, var(--p-prem-slate));
+  --ink-faint: var(--p-prem-slate);
+  --line: var(--p-prem-silver);
+  --line-strong: var(--p-prem-slate);
+  --focus: var(--p-prem-slate);
+  --signal: var(--p-prem-slate);
+  --primary: var(--p-prem-charcoal);
+  --primary-foreground: var(--p-prem-ivory);
+  --deal-bg: var(--p-prem-slate);
+  --deal-ink: var(--p-prem-ivory);
+  --savings-bg: color-mix(in oklab, var(--p-prem-slate) 16%, var(--p-prem-ivory));
+  --savings-ink: var(--p-prem-charcoal);
 
   --font-display: "Fraunces", ui-serif, Georgia, serif;
   --font-text: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-data: "IBM Plex Mono", ui-monospace, monospace;
+  --font-showcase: var(--font-display);
+  --showcase-weight: var(--display-weight);
   --display-size: clamp(2.5rem, 6vw, 5rem);
   --display-weight: 400;
   --display-tracking: -0.01em;

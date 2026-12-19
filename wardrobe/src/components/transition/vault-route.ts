@@ -1,7 +1,8 @@
 import { createContext, useContext, type MouseEvent } from "react";
 import type { CatalogEntry } from "@/domain/types";
 
-export type VaultLinkOrigin = "catalog" | "teaser" | "vault";
+/** Where a journey into a vault started (ARCHITECTURE §15, vault_route_start). */
+export type VaultLinkOrigin = "catalog" | "teaser" | "rail" | "inspect" | "hero" | "archive" | "runway" | "marquee" | "tiles" | "vault";
 
 /**
  * Routes a piece to its vault on plain activation.

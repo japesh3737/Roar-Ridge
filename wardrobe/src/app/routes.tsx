@@ -4,6 +4,7 @@ import RootLayout from "@/app/RootLayout";
 import { isTierId, vaultHref } from "@/config/vaults";
 import { isSealed } from "@/domain/types";
 import BagPage from "@/routes/bag/BagPage";
+import LoginPage from "@/routes/auth/LoginPage";
 import LandingPage from "@/routes/landing/LandingPage";
 import NotFound, { RouteError } from "@/routes/NotFound";
 import VaultRoute from "@/routes/vault/VaultRoute";
@@ -60,6 +61,7 @@ export const routes: RouteObject[] = [
           { path: "vault/:tier", element: <VaultRoute />, loader: vaultLoader },
           { path: "piece/:id", loader: pieceLoader },
           { path: "bag", element: <BagPage /> },
+          { path: "login", element: <LoginPage /> },
           { path: "*", element: <NotFound /> },
         ],
       },

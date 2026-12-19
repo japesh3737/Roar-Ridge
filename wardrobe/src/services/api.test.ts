@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ApiError, createMockApi } from "./api";
+import eliteJson from "@/data/products.elite.json";
+import housesJson from "@/data/houses.json";
+import productsJson from "@/data/products.json";
+import railJson from "@/data/rail.json";
 import type { TierId } from "@/domain/types";
 
 const api = createMockApi({ delayMs: 0 });
@@ -32,6 +36,22 @@ describe("mock CommerceApi fixtures", () => {
   });
 });
 
+describe("houses (FEATURE_INVENTORY §10)", () => {
+  it("gives every piece a house from data/houses.json, and the ten rail pieces ten different houses", async () => {
+    const ids = new Set(housesJson.map((h) => h.id));
+    expect(ids.size).toBe(10);
+    for (const f of [...productsJson, ...eliteJson]) expect(ids.has(f.house)).toBe(true);
+    const railHouses = railJson.map((r) => productsJson.find((p) => p.id === r.productId)?.house);
+    expect(new Set(railHouses).size).toBe(10);
+  });
+
+  it("carries house, summary and specs into catalog summaries", async () => {
+    const { items } = await api.getCatalog();
+    const stripe = items.find((p) => p.id === "rl-the-stripe-coat");
+    expect(stripe).toMatchObject({ house: "roar-ridge", summary: expect.any(String), specs: expect.any(Array) });
+  });
+});
+
 describe("Elite concealment in the catalog", () => {
   it("returns Elite pieces sealed: no name, line, price or image", async () => {
     const { items } = await api.getCatalog();
@@ -49,7 +69,7 @@ describe("mock CommerceApi methods", () => {
     const { items } = await api.getCatalog();
     const marquee = items.filter((p) => "marquee" in p && p.marquee);
     expect(marquee.length).toBeGreaterThanOrEqual(3);
-    expect(marquee.every((p) => !("sealed" in p) && p.image?.src.startsWith("/media/products/"))).toBe(true);
+    expect(marquee.every((p) => !("sealed" in p) && p.image?.src.startsWith("/assets/products/"))).toBe(true);
   });
 
   it("serves announcements", async () => {
@@ -81,9 +101,9 @@ describe("mock CommerceApi methods", () => {
     await expect(fresh.startCheckout()).rejects.toMatchObject({ error: "bag_empty" });
     await fresh.addToBag("fl-storm-cap-os", 2);
     const bag = await fresh.addToBag("fl-khangri-hoodie-m", 1);
-    expect(bag.total).toEqual({ amount: 19500 * 2 + 29000, currency: "USD" });
+    expect(bag.total).toEqual({ amount: 1650000 * 2 + 2465000, currency: "INR" });
     const after = await fresh.removeFromBag(bag.lines[0].id);
-    expect(after.total.amount).toBe(29000);
+    expect(after.total.amount).toBe(2465000);
     await expect(fresh.addToBag("nope", 1)).rejects.toMatchObject({ status: 404 });
   });
 });
