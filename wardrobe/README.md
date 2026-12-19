@@ -1,3 +1,5 @@
 # Roar & Ridge — app
 
-Read [`../CLAUDE.md`](../CLAUDE.md) for commands and conventions, and [`../docs/`](../docs/) for the architecture and build plan.
+Interactive luxury streetwear storefront built with Vite, React, TypeScript, and Tailwind CSS.
+
+Run `npm install` and `npm run dev` from this directory.

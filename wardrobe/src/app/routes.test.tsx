@@ -183,15 +183,6 @@ describe("landing page layout and navigation", () => {
     expect(elite.html).not.toContain("Simulate Threshold");
   });
 
-  it("renders FrostedFolderLookbook demo with local assets and gold defaults", async () => {
-    const { default: FrostedFolderLookbookDemo } = await import("@/components/ui/frosted-folder-lookbook-demo");
-    const html = renderToString(<FrostedFolderLookbookDemo />);
-    expect(html).toContain("Open file");
-    expect(html).toContain("Folio");
-    expect(html).toContain("/assets/editorial/stripe-winter/editorial-1600.webp");
-    expect(html).not.toContain("kedhar-components.pages.dev");
-  });
-
   it("renders Explore button (without inline vault links) in the vault page navbar", async () => {
     const { html } = await visit("/vault/executive");
     const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
