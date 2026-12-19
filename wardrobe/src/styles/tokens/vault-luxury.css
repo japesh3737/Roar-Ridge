@@ -2,9 +2,9 @@
 [data-vault="luxury"] {
   --surface: var(--p-lux-roast);
   --surface-raised: var(--p-lux-tamarind);
-  --surface-sunken: color-mix(in oklab, var(--p-lux-tamarind) 72%, var(--p-lux-rubine));
+  --surface-sunken: var(--p-lux-rubine);
   --ink: var(--p-lux-camel);
-  --ink-muted: color-mix(in oklab, var(--p-lux-camel) 78%, var(--p-lux-boho));
+  --ink-muted: color-mix(in oklab, var(--p-lux-camel) 56%, var(--p-lux-boho));
   --ink-faint: var(--p-lux-boho);
   --line: var(--p-lux-boho);
   --line-strong: var(--p-lux-camel);
@@ -12,10 +12,15 @@
   --signal: var(--p-lux-rubine);
   --primary: var(--p-lux-camel);
   --primary-foreground: var(--p-lux-roast);
+  --secondary: var(--p-lux-boho);
+  --secondary-foreground: var(--p-lux-roast);
+  --accent: var(--p-lux-rubine);
+  --accent-foreground: var(--p-lux-camel);
+  --input: var(--p-lux-boho);
   --deal-bg: var(--p-lux-rubine);
   --deal-ink: var(--p-lux-camel);
-  --savings-bg: color-mix(in oklab, var(--p-lux-boho) 28%, var(--p-lux-tamarind));
-  --savings-ink: var(--p-lux-camel);
+  --savings-bg: var(--p-lux-boho);
+  --savings-ink: var(--p-lux-roast);
   --star: var(--p-lux-camel);
 
   --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
@@ -58,4 +63,46 @@
   --texture-opacity: 0.12;
   --texture-size: 360px;
   --depth-blur: 0px;
+}
+
+/* Luxury Runway Lookbook: cream-camel stage & rail (#C6B39A) framed evenly by roast (#280B0F), tamarind (#3B1319), rubine (#8D3A3C), and boho (#7B694E). */
+[data-vault="luxury"] [data-luxury-runway] {
+  --rwl-top: var(--sticky-top);
+  --rwl-bg: var(--p-lux-camel);
+  --rwl-head-bg: var(--p-lux-tamarind);
+  --rwl-head-ink: var(--p-lux-camel);
+  --rwl-head-muted: color-mix(in oklab, var(--p-lux-camel) 58%, var(--p-lux-boho));
+  --rwl-nav-bg: var(--p-lux-roast);
+  --rwl-nav-ink: var(--p-lux-camel);
+  --rwl-nav-muted: color-mix(in oklab, var(--p-lux-camel) 58%, var(--p-lux-boho));
+  --rwl-stage-bg: linear-gradient(
+    125deg,
+    var(--p-lux-camel) 0%,
+    color-mix(in oklab, var(--p-lux-camel) 84%, var(--p-lux-boho)) 62%,
+    color-mix(in oklab, var(--p-lux-camel) 74%, var(--p-lux-rubine)) 100%
+  );
+  --rwl-rail-bg: var(--p-lux-camel);
+  --rwl-card-bg: var(--p-lux-camel);
+  --rwl-card-tint: color-mix(in oklab, var(--p-lux-boho) 26%, var(--p-lux-camel));
+  --rwl-ink: var(--p-lux-roast);
+  --rwl-muted: var(--p-lux-tamarind);
+  --rwl-border: var(--p-lux-boho);
+  --rwl-icon: var(--p-lux-rubine);
+  --rwl-accent: var(--p-lux-rubine);
+  --rwl-accent-ink: var(--p-lux-camel);
+  --rwl-cta-hover-bg: var(--p-lux-roast);
+  --rwl-cta-hover-ink: var(--p-lux-camel);
+}
+
+[data-vault="luxury"] [data-luxury-runway] .rwl-fig > img {
+  border: 1px solid var(--p-lux-boho);
+  box-shadow: 0 20px 44px color-mix(in oklab, var(--p-lux-roast) 42%, transparent);
+}
+
+[data-vault="luxury"] [data-luxury-runway] .rwl-pic {
+  margin: 4px 10% 10px;
+}
+
+[data-vault="luxury"] [data-luxury-runway] .rwl-pic > img {
+  border: 1px solid color-mix(in oklab, var(--p-lux-boho) 55%, transparent);
 }

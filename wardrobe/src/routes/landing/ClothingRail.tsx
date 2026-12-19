@@ -118,6 +118,7 @@ export function ClothingRailHero({
   const [focusIndex, setFocusIndex] = React.useState(0);
   const [reduced, setReduced] = React.useState(false);
   const [playing, setPlaying] = React.useState(autoplay);
+  const inViewRef = React.useRef(true);
   const pendingOpen = React.useRef(-1);
   const [openIndex, setOpenIndex] = React.useState<number | null>(null);
   const [lifted, setLifted] = React.useState<number | null>(null);
@@ -200,9 +201,9 @@ export function ClothingRailHero({
     }
     const lag = clamp(-(s.vswing[i] ?? 0) * 0.018, -5, 5);
     const dr = drapes.current[i];
-    if (dr) dr.style.setProperty("--drape", `${lag.toFixed(3)}deg`);
+    if (dr) dr.style.transform = `skewX(${lag.toFixed(3)}deg)`;
     const sh = shades.current[i];
-    if (sh) sh.style.setProperty("--shade", (1 - lambert(angle)).toFixed(3));
+    if (sh) sh.style.opacity = (1 - lambert(angle)).toFixed(3);
     const shadow = shadows.current[i];
     if (shadow) shadow.style.transform = `translate3d(${(w * 0.05).toFixed(1)}px, ${(h * 0.035).toFixed(1)}px, 0) scaleX(${Math.max(0.12, Math.abs(Math.cos((angle * Math.PI) / 180))).toFixed(3)})`;
     const tag = tags.current[i];
@@ -338,10 +339,22 @@ export function ClothingRailHero({
   const stop = React.useCallback(() => setPlaying(false), []);
 
   React.useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const io = new IntersectionObserver(([entry]) => {
+      inViewRef.current = entry?.isIntersecting ?? true;
+    });
+    io.observe(stage);
+    return () => io.disconnect();
+  }, []);
+
+  React.useEffect(() => {
     if (!playing || reduced || openIndex !== null || count === 0 || !size.width) return;
     let timer = window.setTimeout(function advance() {
-      const current = live.current.active;
-      choose(current === null ? 0 : (current + 1) % live.current.count);
+      if (inViewRef.current) {
+        const current = live.current.active;
+        choose(current === null ? 0 : (current + 1) % live.current.count);
+      }
       timer = window.setTimeout(advance, interval);
     }, active === null ? 1100 : interval);
     return () => window.clearTimeout(timer);
@@ -573,11 +586,11 @@ export function ClothingRailHero({
                   {(["front", "back"] as const).map((side) => (
                     <span key={side} data-face={side} className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: side === "back" ? "rotateY(180deg)" : undefined, ["--garment-color" as string]: color, ["--garment-under" as string]: mix(color, -0.42) }}>
                       <Hanger uid={uid} side={side} kind={item.image ? null : kind} material={hanger} />
-                      <span ref={side === "front" ? (node) => { drapes.current[i] = node; } : undefined} data-drape className="absolute inset-0 origin-top [transform:skewX(var(--drape,0deg))]" style={side === "back" ? { transform: "skewX(calc(var(--drape, 0deg) * -1))" } : undefined}>
+                      <span ref={side === "front" ? (node) => { drapes.current[i] = node; } : undefined} data-drape className="absolute inset-0 origin-top">
                         {item.image
                           ? <Photo src={(side === "back" ? item.backImage : undefined) ?? item.image} alt="" full={hanger === "none"} />
                           : <Fabric uid={uid} kind={kind} side={side} color={color} trim={trim} />}
-                        <span ref={side === "front" ? (node) => { shades.current[i] = node; } : undefined} className={`pointer-events-none absolute bg-shade-dark ${item.image ? photoBox : "inset-0"}`} style={{ opacity: "var(--shade, 0.2)", WebkitMask: `${item.image ? `url("${(side === "back" ? item.backImage : undefined) ?? item.image}")` : silhouetteMask(kind, side)} top center / contain no-repeat`, mask: `${item.image ? `url("${(side === "back" ? item.backImage : undefined) ?? item.image}")` : silhouetteMask(kind, side)} top center / contain no-repeat` }} />
+                        <span ref={side === "front" ? (node) => { shades.current[i] = node; } : undefined} className={`pointer-events-none absolute bg-shade-dark ${item.image ? photoBox : "inset-0"}`} style={{ opacity: 0.2, WebkitMask: `${item.image ? `url("${(side === "back" ? item.backImage : undefined) ?? item.image}")` : silhouetteMask(kind, side)} top center / contain no-repeat`, mask: `${item.image ? `url("${(side === "back" ? item.backImage : undefined) ?? item.image}")` : silhouetteMask(kind, side)} top center / contain no-repeat` }} />
                       </span>
                     </span>
                   ))}

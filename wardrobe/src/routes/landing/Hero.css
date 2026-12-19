@@ -5,7 +5,6 @@
 }
 
 .hero-stage {
-  --hero-p: 0;
   position: sticky;
   top: 0;
   height: 100svh;
@@ -19,43 +18,52 @@
   color: var(--ink);
 }
 
-/* Company badge anchored in the open mountain space on the right side of the hero; fades out before the walk. */
+/* Company badge anchored in the open mountain snow at the bottom-right of the hero; fades out before the walk. */
 .hero-title {
+  --hero-p: 0;
   position: absolute;
-  top: 48%;
-  right: clamp(28px, 5vw, 76px);
+  top: auto;
+  bottom: clamp(28px, 5vh, 56px);
+  right: clamp(24px, 4vw, 60px);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 14px;
-  max-width: min(44vw, 540px);
+  gap: 12px;
+  max-width: min(46vw, 600px);
   text-align: right;
   opacity: clamp(0, calc(1 - var(--hero-p) * 7.5), 1);
-  transform: translateY(calc(-50% - var(--hero-p) * 8vh));
+  transform: translateY(calc(var(--hero-p) * -8vh));
   pointer-events: none;
+}
+
+@keyframes hero-brand-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .hero-wordmark[data-size="hero"] {
   align-items: flex-end;
   gap: 0.24em;
   font-family: var(--font-royal);
-  font-weight: 400;
-  font-size: clamp(2.6rem, 5.2vw, 5.1rem);
-  letter-spacing: 0.02em;
-  line-height: 1.04;
+  font-weight: 700;
+  font-size: clamp(2.75rem, 4.8vw, 5rem);
+  letter-spacing: 0.06em;
+  line-height: 1.06;
   text-transform: none;
   color: var(--hero-badge);
-  text-shadow:
-    0 1px 2px var(--hero-badge-shadow),
-    0 4px 16px var(--hero-badge-shadow),
-    0 12px 36px var(--hero-badge-scrim);
+  text-shadow: 0 2px 12px var(--hero-badge-shadow);
+  animation: hero-brand-fade-in 1.2s var(--ease-enter) both;
 }
 
 .hero-wordmark[data-size="hero"] .wordmark-emblem {
   width: 0.95em;
   height: 0.95em;
   color: var(--hero-badge-accent);
-  filter: drop-shadow(0 2px 10px var(--hero-badge-shadow));
+  filter: drop-shadow(0 1px 6px var(--hero-badge-shadow));
 }
 
 .hero-wordmark[data-size="hero"]::after {
@@ -71,10 +79,7 @@
   margin: 0;
   color: var(--hero-badge-sub);
   letter-spacing: 0.2em;
-  text-shadow:
-    0 1px 3px var(--hero-badge-shadow),
-    0 4px 18px var(--hero-badge-shadow),
-    0 8px 28px var(--hero-badge-scrim);
+  text-shadow: 0 1px 8px var(--hero-badge-shadow);
 }
 
 .hero-caption {
@@ -107,22 +112,35 @@
 @media (max-width: 759px) {
   .hero-title {
     top: auto;
-    right: var(--frame-inset);
-    left: var(--frame-inset);
-    bottom: 12vh;
-    max-width: none;
-    align-items: center;
-    text-align: center;
+    right: clamp(16px, 4vw, 24px);
+    left: auto;
+    bottom: clamp(16px, 3vh, 28px);
+    gap: 6px;
+    max-width: 46vw;
+    align-items: flex-end;
+    text-align: right;
     transform: translateY(calc(var(--hero-p) * -8vh));
   }
 
   .hero-wordmark[data-size="hero"] {
-    align-items: center;
-    font-size: clamp(2.2rem, 10vw, 3.4rem);
+    align-items: flex-end;
+    font-size: clamp(1.5rem, 5.5vw, 2.3rem);
+    letter-spacing: 0.05em;
+  }
+
+  .hero-wordmark[data-size="hero"] .wordmark-emblem {
+    width: 0.85em;
+    height: 0.85em;
   }
 
   .hero-wordmark[data-size="hero"]::after {
-    background: linear-gradient(to right, transparent, var(--hero-badge-accent), transparent);
+    width: 48px;
+  }
+
+  .hero-tagline {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    letter-spacing: 0.12em;
   }
 }
 
@@ -133,8 +151,12 @@
   }
 
   .hero-title {
-    transform: translateY(-50%);
+    transform: none;
     opacity: 1;
+  }
+
+  .hero-wordmark[data-size="hero"] {
+    animation: none;
   }
 
   @media (max-width: 759px) {

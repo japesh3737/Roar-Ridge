@@ -35,7 +35,22 @@
       }
     ],
     "media": {
-      "images": []
+      "images": [
+        {
+          "src": "/assets/editorial/stripe-winter/editorial-1600.webp",
+          "alt": "Model in Prototype 001 cashmere monolith coat in winter studio light",
+          "width": 1600,
+          "height": 2000,
+          "role": "product"
+        },
+        {
+          "src": "/assets/editorial/moraine-studio/editorial-1600.webp",
+          "alt": "Architectural cashmere silhouette study in studio shadow",
+          "width": 1600,
+          "height": 2000,
+          "role": "lookbook"
+        }
+      ]
     },
     "variants": [
       {
@@ -83,7 +98,22 @@
       }
     ],
     "media": {
-      "images": []
+      "images": [
+        {
+          "src": "/assets/products/gl-serac-holdall/product-1600.webp",
+          "alt": "Summit carbon and bridle leather trunk resting on dark alpine stone",
+          "width": 1600,
+          "height": 2000,
+          "role": "product"
+        },
+        {
+          "src": "/assets/editorial/nocturne/editorial-1600.webp",
+          "alt": "Summit trunk material and clasp detail in low key light",
+          "width": 1600,
+          "height": 2000,
+          "role": "lookbook"
+        }
+      ]
     },
     "variants": [
       {
@@ -132,7 +162,22 @@
       }
     ],
     "media": {
-      "images": []
+      "images": [
+        {
+          "src": "/assets/editorial/knit/editorial-1600.webp",
+          "alt": "Seamless undyed yak-down knit hood study from the Summit archive",
+          "width": 1600,
+          "height": 2000,
+          "role": "product"
+        },
+        {
+          "src": "/assets/editorial/heritage/editorial-1600.webp",
+          "alt": "High-altitude knit texture detail in filtered daylight",
+          "width": 1600,
+          "height": 2000,
+          "role": "lookbook"
+        }
+      ]
     },
     "variants": [
       {

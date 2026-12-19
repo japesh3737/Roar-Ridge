@@ -132,6 +132,66 @@ describe("landing page layout and navigation", () => {
     expect(html).toMatch(/GABLE &amp; TARN · ₹/);
   });
 
+  it("renders CoverflowCarousel in Premium Vault and RunwayLookbook showcase in Luxury Vault", async () => {
+    const premium = await visit("/vault/premium");
+    expect(premium.status).toBe(200);
+    expect(premium.html).toContain('aria-label="Premium Vault collection carousel"');
+    expect(premium.html).toContain("4,100m · Alpine Ridge Coverflow");
+    expect(premium.html).not.toContain('data-luxury-runway');
+
+    const luxury = await visit("/vault/luxury");
+    expect(luxury.status).toBe(200);
+    expect(luxury.html).toContain('aria-label="Luxury Vault runway showcase"');
+    expect(luxury.html).toContain("5,800m · High Glacier Runway");
+    expect(luxury.html).toContain("Annapurna Expedition Parka");
+    expect(luxury.html).not.toContain('aria-label="Premium Vault collection carousel"');
+    expect(luxury.html).not.toContain("High Glacier Coverflow");
+  });
+
+  it("renders RunwayLookbook component cleanly", async () => {
+    const { default: RunwayLookbook } = await import("@/components/ui/runway-lookbook");
+    const html = renderToString(
+      <RunwayLookbook
+        looks={[
+          {
+            src: "/assets/products/gl-annapurna-parka/lookbook-1600.webp",
+            alt: "Annapurna Expedition Parka",
+            products: [{ name: "Annapurna Expedition Parka", price: "₹2,76,250", crop: { top: 0.04, bottom: 0.68 } }],
+          },
+        ]}
+        title="5,800m · High Glacier"
+        ariaLabel="Luxury Vault runway lookbook"
+        loop={false}
+      />,
+    );
+    expect(html).toContain('aria-label="Luxury Vault runway lookbook"');
+    expect(html).toContain("5,800m · High Glacier");
+    expect(html).toContain("Annapurna Expedition Parka");
+  });
+
+  it("renders FrostedFolderLookbook portal with only floating Explore button in Elite Vault", async () => {
+    const elite = await visit("/vault/elite");
+    expect(elite.status).toBe(200);
+    expect(elite.html).toContain("Open archive");
+    expect(elite.html).toContain("Summit");
+    expect(elite.html).toContain("Prototype 001 · Cashmere Monolith");
+    expect(elite.html).toContain("/assets/editorial/stripe-winter/editorial-1600.webp");
+    expect(elite.html).toContain(">Explore<");
+    expect(elite.html).not.toContain('class="site-header');
+    expect(elite.html).not.toContain("Four-Vault Tiered Architecture");
+    expect(elite.html).not.toContain("Sealed Summit Archive");
+    expect(elite.html).not.toContain("Simulate Threshold");
+  });
+
+  it("renders FrostedFolderLookbook demo with local assets and gold defaults", async () => {
+    const { default: FrostedFolderLookbookDemo } = await import("@/components/ui/frosted-folder-lookbook-demo");
+    const html = renderToString(<FrostedFolderLookbookDemo />);
+    expect(html).toContain("Open file");
+    expect(html).toContain("Folio");
+    expect(html).toContain("/assets/editorial/stripe-winter/editorial-1600.webp");
+    expect(html).not.toContain("kedhar-components.pages.dev");
+  });
+
   it("renders Explore button (without inline vault links) in the vault page navbar", async () => {
     const { html } = await visit("/vault/executive");
     const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));

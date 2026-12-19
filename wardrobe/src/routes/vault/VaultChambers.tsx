@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Eye, Layers, Lock } from "lucide-react";
+import { Eye, Layers } from "lucide-react";
 import { useNavigate } from "react-router";
 import { SnowLeopardEmblem } from "@/components/brand/SnowLeopardEmblem";
 import { CATEGORIES } from "@/components/catalog/categories";
@@ -7,9 +7,11 @@ import { VaultProductCard } from "@/components/catalog/VaultProductCard";
 import { ProductDetailDialog } from "@/components/product/ProductDetailDialog";
 import { ChamberTiles } from "@/components/shell/ChamberTiles";
 import { CoverflowCarousel, type CoverflowSlide } from "@/components/ui/coverflow-carousel";
-import EliteUnlockProgressBar, {
-  type UnlockVisualState,
-} from "@/components/unlock/EliteUnlockProgressBar";
+import {
+  FrostedFolderLookbook,
+  type FolderSheet,
+} from "@/components/ui/frosted-folder-lookbook";
+import type { RunwayLook } from "@/components/ui/runway-lookbook";
 import { VAULT_BY_ID, vaultHref } from "@/config/vaults";
 import housesJson from "@/data/houses.json";
 import railJson from "@/data/rail.json";
@@ -17,11 +19,15 @@ import { formatMoney } from "@/domain/money";
 import type { Category, House, MediaImage, Product, TierId } from "@/domain/types";
 import { isAuthenticated, loginHref } from "@/state/auth";
 
+// GSAP stays in the lazy runway-lookbook chunk (CLAUDE.md).
+const RunwayLookbook = React.lazy(() => import("@/components/ui/runway-lookbook"));
+
 export interface VaultChambersProps {
   activeVault: TierId;
   /** Products of activeVault only. */
   products: Product[];
   focusedId: string | null;
+  bagCount?: number;
   onAddToBag: (product: Product, variantId?: string) => void;
 }
 
@@ -42,6 +48,7 @@ export default function VaultChambers({
   activeVault,
   products,
   focusedId,
+  bagCount = 0,
   onAddToBag,
 }: VaultChambersProps) {
   const navigate = useNavigate();
@@ -53,22 +60,12 @@ export default function VaultChambers({
   // Premium Vault: Editorial Lookbook vs. Technical Material Breakdown photo toggle
   const [premiumMode, setPremiumMode] = React.useState<"editorial" | "technical">("editorial");
 
-  // Elite Vault: Configurable progress bar state
-  const [elitePercent, setElitePercent] = React.useState(68);
-  const [eliteStateOverride, setEliteStateOverride] =
-    React.useState<UnlockVisualState | undefined>(undefined);
-
-  const isEliteUnlocked =
-    eliteStateOverride === "unlocked" || (eliteStateOverride === undefined && elitePercent >= 100);
-
   // Full product detail dialog state (supports authenticated ?piece= deep links across vaults)
   const [selectedItem, setSelectedItem] = React.useState<Product | null>(null);
   const [dismissedFocusedId, setDismissedFocusedId] = React.useState<string | null>(null);
 
   const focusedMatch =
-    focusedId &&
-    focusedId !== dismissedFocusedId &&
-    (activeVault !== "elite" || isEliteUnlocked)
+    focusedId && focusedId !== dismissedFocusedId
       ? (products.find((p) => p.id === focusedId) ?? null)
       : null;
 
@@ -93,19 +90,6 @@ export default function VaultChambers({
     },
     [activeVault, navigate],
   );
-
-  const triggerUnlockSequence = () => {
-    setEliteStateOverride("unlocking");
-    setElitePercent(100);
-    window.setTimeout(() => {
-      setEliteStateOverride("unlocked");
-    }, 1100);
-  };
-
-  const handleSliderChange = (nextVal: number) => {
-    setEliteStateOverride(undefined);
-    setElitePercent(nextVal);
-  };
 
   const availableCategories = React.useMemo(
     () => CATEGORIES.filter((c) => products.some((p) => p.category === c.id)),
@@ -146,7 +130,114 @@ export default function VaultChambers({
     });
   }, [activeVault, filteredProducts, cardImageRole]);
 
-  const showCatalogGrid = activeVault !== "elite" || isEliteUnlocked;
+  const luxuryRunwayLooks = React.useMemo<RunwayLook[]>(() => {
+    if (activeVault !== "luxury") return [];
+    return filteredProducts.map((item) => {
+      const img =
+        item.media.images.find((m) => m.role === "lookbook") ??
+        item.media.images.find((m) => m.role === "product") ??
+        item.media.images[0];
+      const productImg =
+        item.media.images.find((m) => m.role === "product") ?? img;
+      const house = item.house ? HOUSE_BY_ID.get(item.house) : undefined;
+      const secondaryLabel = item.specs[0]
+        ? `${item.specs[0].label}: ${item.specs[0].value}`
+        : item.edition.label;
+      return {
+        src: img?.src ?? "",
+        alt: img?.alt ?? item.name,
+        products: [
+          {
+            name: item.name,
+            price: formatMoney(item.price),
+            src: productImg?.src ?? img?.src,
+            crop: { top: 0, bottom: 1 },
+          },
+          {
+            name: house ? `${house} · ${secondaryLabel}` : secondaryLabel,
+            price: item.edition.label,
+            src: img?.src ?? productImg?.src,
+            crop: { top: 0.12, bottom: 0.92 },
+          },
+        ],
+      };
+    });
+  }, [activeVault, filteredProducts]);
+
+  const luxuryNavLabels = React.useMemo(
+    () => ["All", ...availableCategories.map((c) => c.label)],
+    [availableCategories],
+  );
+
+  const luxuryActiveNav = React.useMemo(() => {
+    if (!selectedCategory) return 0;
+    const idx = availableCategories.findIndex((c) => c.id === selectedCategory);
+    return idx >= 0 ? idx + 1 : 0;
+  }, [availableCategories, selectedCategory]);
+
+  const [luxuryLookIndex, setLuxuryLookIndex] = React.useState(0);
+
+  if (activeVault === "elite") {
+    const eliteSheets: FolderSheet[] = [
+      ...products.slice(0, 3).map((item, idx) => {
+        const img = item.media.images[0];
+        return {
+          image: img?.src ?? "/assets/editorial/stripe-winter/editorial-1600.webp",
+          alt: img?.alt ?? item.name,
+          code: `Look ${String(idx + 1).padStart(2, "0")}`,
+          title: item.name,
+          detail: `${formatMoney(item.price)} · ${item.edition.label}`,
+        };
+      }),
+      {
+        image:
+          products[0]?.media.images[1]?.src ??
+          "/assets/editorial/moraine-studio/editorial-1600.webp",
+        alt:
+          products[0]?.media.images[1]?.alt ??
+          "Summit Archive structural silhouette study",
+        code: "Look 04",
+        title: "Monolith Study",
+        detail: `${vault.name} · 8,848 m`,
+      },
+    ];
+
+    return (
+      <section
+        id="vaults"
+        data-vault={activeVault}
+        className="relative min-h-[100svh] bg-surface text-ink"
+      >
+        <h1 className="sr-only">{vault.name}</h1>
+
+        <FrostedFolderLookbook
+          title="File 01"
+          subtitle="Summit Archive"
+          line="8,848 m · Portal"
+          footer="Private Vault"
+          wordmark="Summit"
+          sheets={eliteSheets}
+          openLabel="Open archive"
+          closeLabel="Close archive"
+          onSelectSheet={(sheetIdx) => {
+            const chosen = products[sheetIdx] ?? products[0];
+            if (chosen) handleOpenDetails(chosen);
+          }}
+        />
+
+        {/* Full Product Details Modal (native <dialog>) */}
+        <ProductDetailDialog
+          product={detailItem}
+          vault={vault}
+          houseName={detailItem?.house ? HOUSE_BY_ID.get(detailItem.house) : undefined}
+          onClose={handleCloseDetails}
+          onAddToBag={(selected, variantId) =>
+            requireAuthForProduct(selected, () => onAddToBag(selected, variantId))
+          }
+        />
+      </section>
+    );
+  }
 
   return (
     <section id="vaults" data-vault={activeVault} className="bg-surface px-[var(--frame-inset)] pb-20 pt-2 text-ink">
@@ -179,9 +270,7 @@ export default function VaultChambers({
             <div>
               <h2 className="m-0 text-xl font-bold tracking-tight text-ink">Results</h2>
               <p className="mt-0.5 mb-0 text-xs text-ink-muted">
-                {showCatalogGrid
-                  ? `Showing ${filteredProducts.length} ${filteredProducts.length === 1 ? "piece" : "pieces"} in ${vault.name}. Click any piece for full details, sizing, and specifications.`
-                  : "8,848m · The Summit · Member-Exclusive Drops"}
+                {`Showing ${filteredProducts.length} ${filteredProducts.length === 1 ? "piece" : "pieces"} in ${vault.name}. Click any piece for full details, sizing, and specifications.`}
               </p>
             </div>
 
@@ -214,38 +303,10 @@ export default function VaultChambers({
                 </button>
               </div>
             )}
-
-            {/* Elite Unlock Simulator (dev only) */}
-            {activeVault === "elite" && import.meta.env.DEV && (
-              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface-raised px-4 py-2.5">
-                <label
-                  htmlFor="elite-progress-sim"
-                  className="text-xs font-medium text-ink-muted"
-                >
-                  Simulate Threshold ({elitePercent}%):
-                </label>
-                <input
-                  id="elite-progress-sim"
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={elitePercent}
-                  onChange={(e) => handleSliderChange(Number(e.target.value))}
-                  className="w-28 cursor-pointer accent-ink"
-                />
-                <button
-                  type="button"
-                  onClick={triggerUnlockSequence}
-                  className="cursor-pointer rounded-md border border-line-strong bg-surface px-3 py-1 text-xs font-semibold text-ink transition hover:bg-primary hover:text-primary-foreground"
-                >
-                  Test Unlock
-                </button>
-              </div>
-            )}
           </div>
 
           {/* Category Filter Row */}
-          {showCatalogGrid && availableCategories.length > 1 && (
+          {availableCategories.length > 1 && (
             <div
               role="group"
               aria-label="Filter garments by category"
@@ -258,7 +319,7 @@ export default function VaultChambers({
                 className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
                   selectedCategory === undefined
                     ? "border-line-strong bg-primary text-primary-foreground"
-                    : "border-line bg-surface text-ink hover:border-line-strong"
+                    : "border-line bg-surface-raised text-ink hover:border-line-strong hover:bg-surface-sunken"
                 }`}
               >
                 All ({products.length})
@@ -274,7 +335,7 @@ export default function VaultChambers({
                     className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
                       active
                         ? "border-line-strong bg-primary text-primary-foreground"
-                        : "border-line bg-surface text-ink hover:border-line-strong"
+                        : "border-line bg-surface-raised text-ink hover:border-line-strong hover:bg-surface-sunken"
                     }`}
                   >
                     {cat.label}
@@ -296,6 +357,7 @@ export default function VaultChambers({
                 </p>
               </div>
               <CoverflowCarousel
+                key={`${selectedCategory ?? "all"}-${premiumMode}`}
                 slides={premiumCoverflowSlides}
                 showCaption
                 showNavigation
@@ -310,55 +372,93 @@ export default function VaultChambers({
             </div>
           )}
 
-          {/* Elite Progress Bar (Pure White Layout) */}
-          {activeVault === "elite" && (
-            <div className="mt-6">
-              <EliteUnlockProgressBar percentage={elitePercent} state={eliteStateOverride} />
+          {/* Luxury Vault: Runway Lookbook Showcase */}
+          {activeVault === "luxury" && luxuryRunwayLooks.length > 0 && (
+            <div
+              data-luxury-runway=""
+              aria-label="Luxury Vault runway showcase"
+              className="mt-6 rounded-xl border border-line bg-surface"
+            >
+              <div className="flex flex-col items-center gap-2 rounded-t-xl border-b border-line bg-surface-raised px-4 py-4 text-center">
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <span className="rounded-sm bg-savings-bg px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-savings-ink">
+                    5,800m · High Glacier Runway
+                  </span>
+                  <span className="rounded-sm bg-deal-bg px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-deal-ink">
+                    Glacier Line
+                  </span>
+                </div>
+                <p className="m-0 text-xs text-ink-muted">
+                  Scroll to advance the runway queue · Click any look or View full details to inspect
+                </p>
+              </div>
+              <React.Suspense
+                fallback={
+                  <div className="flex min-h-[calc(100svh-var(--sticky-top))] items-center justify-center text-xs uppercase tracking-[0.2em] text-ink-muted">
+                    Loading Luxury Runway…
+                  </div>
+                }
+              >
+                <RunwayLookbook
+                  key={selectedCategory ?? "all"}
+                  looks={luxuryRunwayLooks}
+                  brand="Roar & Ridge · Luxury"
+                  tabs={["Runway", "Glacier Line", "Atelier"]}
+                  activeTab={0}
+                  nav={luxuryNavLabels}
+                  activeNav={luxuryActiveNav}
+                  title="5,800m · High Glacier"
+                  blurb="Cut for altitude and finished by hand. Scroll through the Glacier Line runway queue and open any look for full specifications."
+                  ctaLabel="View full details"
+                  cartCount={bagCount}
+                  height="calc(100svh - var(--sticky-top))"
+                  scrollPerLook={0.35}
+                  loop={false}
+                  ariaLabel="Luxury Vault runway lookbook"
+                  onIndexChange={setLuxuryLookIndex}
+                  onShopLook={(idx) => {
+                    const chosen = filteredProducts[idx];
+                    if (chosen) handleOpenDetails(chosen);
+                  }}
+                  onNavigate={(target) => {
+                    if (target.kind === "nav") {
+                      if (target.index === 0) setSelectedCategory(undefined);
+                      else if (target.index !== undefined) {
+                        const cat = availableCategories[target.index - 1];
+                        if (cat) setSelectedCategory(cat.id);
+                      }
+                    } else if (target.kind === "cart") {
+                      navigate("/bag");
+                    } else if (target.kind === "login") {
+                      navigate("/login");
+                    } else if (target.kind === "search" || target.kind === "wishlist") {
+                      const chosen = filteredProducts[luxuryLookIndex] ?? filteredProducts[0];
+                      if (chosen) handleOpenDetails(chosen);
+                    }
+                  }}
+                />
+              </React.Suspense>
             </div>
           )}
 
-          {/* Product Arrangement: Amazon-style 4-column grid when open/unlocked, sealed cards when Elite locked */}
-          {showCatalogGrid ? (
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {filteredProducts.map((item) => (
-                <VaultProductCard
-                  key={item.id}
-                  product={item}
-                  vault={vault}
-                  houseName={item.house ? HOUSE_BY_ID.get(item.house) : undefined}
-                  swatch={SWATCH_BY_ID.get(item.id)}
-                  imageRole={cardImageRole}
-                  highlighted={focusedId === item.id}
-                  onOpenDetails={handleOpenDetails}
-                  onAddToBag={(selected, variantId) =>
-                    requireAuthForProduct(selected, () => onAddToBag(selected, variantId))
-                  }
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="mt-8 grid gap-6 md:grid-cols-3">
-              {products.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex flex-col items-center justify-center rounded-xl border border-line bg-surface-raised p-8 text-center"
-                >
-                  <div className="flex size-12 items-center justify-center rounded-full border border-line bg-surface text-ink-muted">
-                    <Lock className="size-5" aria-hidden="true" />
-                  </div>
-                  <p className="mt-4 mb-0 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-muted">
-                    {item.edition.label}
-                  </p>
-                  <h3 className="mt-1.5 mb-0 text-base font-semibold text-ink">
-                    Sealed Summit Archive
-                  </h3>
-                  <p className="mt-2 mb-0 text-xs leading-relaxed text-ink-muted">
-                    Reach 100% summit clearance above to reveal garment details, specifications, and pricing.
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
+          {/* Product Arrangement: Amazon-style 4-column grid */}
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {filteredProducts.map((item) => (
+              <VaultProductCard
+                key={item.id}
+                product={item}
+                vault={vault}
+                houseName={item.house ? HOUSE_BY_ID.get(item.house) : undefined}
+                swatch={SWATCH_BY_ID.get(item.id)}
+                imageRole={cardImageRole}
+                highlighted={focusedId === item.id}
+                onOpenDetails={handleOpenDetails}
+                onAddToBag={(selected, variantId) =>
+                  requireAuthForProduct(selected, () => onAddToBag(selected, variantId))
+                }
+              />
+            ))}
+          </div>
         </div>
       </div>
 

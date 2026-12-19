@@ -12,7 +12,7 @@ export default function VaultRoute() {
   const [params] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { addToBag } = useRootContext();
+  const { addToBag, bagCount } = useRootContext();
   const pieceId = params.get("piece");
   const blockedPiecePreview = Boolean(pieceId) && typeof window !== "undefined" && !isAuthenticated();
 
@@ -39,6 +39,7 @@ export default function VaultRoute() {
         activeVault={tier}
         products={products}
         focusedId={pieceId}
+        bagCount={bagCount}
         onAddToBag={onAddToBag}
       />
     </>

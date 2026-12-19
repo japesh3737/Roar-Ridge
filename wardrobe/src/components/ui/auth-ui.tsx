@@ -442,7 +442,9 @@ export function AuthUI({
   onAuthenticated,
 }: AuthUIProps) {
   const [isSignIn, setIsSignIn] = useState(true);
+  const [startedSrc, setStartedSrc] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const videoStarted = startedSrc === videoSrc;
 
   const toggleForm = () => setIsSignIn((prev) => !prev);
 
@@ -500,9 +502,21 @@ export function AuthUI({
             loop
             playsInline
             preload="auto"
+            onPlaying={() => setStartedSrc(videoSrc)}
             aria-label="Fashion campaign video showcasing standing and sitting poses"
             className="h-full w-full object-cover object-[50%_18%]"
           />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-4 flex max-w-[44%] items-center justify-end sm:right-6 md:right-8 lg:right-12"
+          >
+            <span
+              data-visible={videoStarted ? "true" : "false"}
+              className="auth-video-brand-overlay select-none text-right"
+            >
+              Roar &amp; Ridge
+            </span>
+          </div>
         </div>
       </div>
     </div>

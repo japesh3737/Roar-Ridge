@@ -77,6 +77,7 @@ export function FrameSequence({
     let target = Math.min(1, Math.max(0, readProgress())) * (total - 1);
     let smooth = target;
     let shown = -1;
+    let lastPumped = -1;
     let dir = 1;
     let winLo = 0;
     let winHi = 0;
@@ -98,7 +99,7 @@ export function FrameSequence({
       const { width: W, height: H } = canvas;
       if (fit !== "cover") ctx.clearRect(0, 0, W, H);
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
+      ctx.imageSmoothingQuality = "medium";
       const s = fit === "cover" ? Math.max(W / img.width, H / img.height) : Math.min(W / img.width, H / img.height);
       ctx.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
     };
@@ -161,8 +162,9 @@ export function FrameSequence({
           }
         }
       }
-      for (let k = 0; k < order.length && !disposed; k += 6) {
-        await Promise.all(order.slice(k, k + 6).map(fetchBlob));
+      for (let k = 0; k < order.length && !disposed; k += 3) {
+        await Promise.all(order.slice(k, k + 3).map(fetchBlob));
+        if (!disposed) await new Promise<void>((r) => window.setTimeout(r, 0));
       }
     };
 
@@ -179,7 +181,10 @@ export function FrameSequence({
         dir = delta > 0 ? 1 : -1;
       }
       const i = Math.round(smooth);
-      pump(i);
+      if (i !== lastPumped || (pending.size === 0 && !bitmaps.has(i))) {
+        lastPumped = i;
+        pump(i);
+      }
       if (i !== shown || bitmaps.size === 0) {
         draw(i);
         if (nearest(i)) shown = i;
@@ -188,7 +193,7 @@ export function FrameSequence({
     };
 
     const resize = new ResizeObserver(([entry]) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, Math.round(entry.contentRect.width * dpr));
       canvas.height = Math.max(1, Math.round(entry.contentRect.height * dpr));
       shown = -1;

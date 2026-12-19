@@ -19,6 +19,7 @@ const CAPTIONS = [
 export function Hero() {
   const runway = React.useRef<HTMLElement | null>(null);
   const stage = React.useRef<HTMLDivElement | null>(null);
+  const titleRef = React.useRef<HTMLDivElement | null>(null);
   const progress = React.useRef(0);
   const mobile = useMediaQuery("(max-width: 799px)");
   const basePath = mobile ? "/assets/hero/mobile/f_" : "/assets/hero/desktop/f_";
@@ -27,10 +28,12 @@ export function Hero() {
   React.useEffect(() => {
     const el = runway.current;
     const st = stage.current;
+    const titleEl = titleRef.current;
     if (!el || !st) return;
     const captions = [...st.querySelectorAll<HTMLElement>("[data-caption]")];
     let raf = 0;
     let lastP = -1;
+    let titleHidden = false;
     const update = () => {
       raf = 0;
       const max = Math.max(1, el.offsetHeight - window.innerHeight);
@@ -38,7 +41,13 @@ export function Hero() {
       if (p === lastP) return;
       lastP = p;
       progress.current = p;
-      st.style.setProperty("--hero-p", p.toFixed(4));
+      if (titleEl) {
+        const hidden = p >= 0.14;
+        if (!hidden || !titleHidden) {
+          titleEl.style.setProperty("--hero-p", p.toFixed(4));
+          titleHidden = hidden;
+        }
+      }
       captions.forEach((c, i) => c.toggleAttribute("data-on", p >= CAPTIONS[i].from && p < CAPTIONS[i].to));
     };
     const onScroll = () => {
@@ -69,7 +78,7 @@ export function Hero() {
               className="absolute inset-0"
             />
 
-            <div className="hero-title">
+            <div ref={titleRef} className="hero-title">
               <Wordmark as="h1" withEmblem size="hero" className="hero-wordmark" />
               <p className="hero-tagline type-label">Himalayan outerwear and streetwear · AW26</p>
             </div>

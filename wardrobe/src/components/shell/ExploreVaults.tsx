@@ -1,156 +1,116 @@
 import * as React from "react";
-import { ArrowUpRight, Compass, Lock, X } from "lucide-react";
-import { Link, useLocation } from "react-router";
-import { Price } from "@/components/product/Price";
-import tiersJson from "@/config/tiers.json";
+import { useLocation, useNavigate } from "react-router";
+import {
+  PixelSwarmDropdown,
+  type PixelSwarmOption,
+} from "@/components/ui/pixel-swarm-dropdown";
 import { VAULT_BY_ID, VAULT_ORDER } from "@/config/vaults";
-import { priceBand } from "@/domain/tier-engine";
-import type { TierConfig, TierId } from "@/domain/types";
+import type { TierId } from "@/domain/types";
 
-const TIERS = tiersJson as TierConfig;
-
-const TILE_FINISH: Record<TierId, string> = {
-  executive: "vault-tile-executive",
-  premium: "vault-tile-premium",
-  luxury: "vault-tile-luxury",
-  elite: "vault-tile-elite",
+const VAULT_SWARM_COLORS: Record<TierId, string> = {
+  executive: "var(--p-tile-exec-ink)",
+  premium: "var(--p-prem-slate)",
+  luxury: "var(--p-lux-rubine)",
+  elite: "var(--p-elite-gold)",
 };
 
+const VAULT_OPTIONS: PixelSwarmOption[] = VAULT_ORDER.map((tierId) => ({
+  label: VAULT_BY_ID[tierId].name.replace(" Vault", ""),
+  color: VAULT_SWARM_COLORS[tierId],
+}));
+
 export interface ExploreVaultsProps {
-  /** "floating" renders an anchored pill on Home (no navbar); "navbar" integrates into SiteHeader. */
+  /** "floating" renders an anchored pill on Home and Elite; "navbar" integrates into SiteHeader. */
   variant?: "floating" | "navbar";
   className?: string;
 }
 
 /**
- * "Explore" trigger that reveals the four tiered Vaults
- * (Executive white, Premium silver shine, Luxury maroon shine, Elite gold shine).
+ * "Explore" trigger rendered with PixelSwarmDropdown that reveals the four tiered Vaults
+ * (Executive, Premium, Luxury, Elite) and adapts to the active vault or page surface tokens.
  */
 export function ExploreVaults({ variant = "navbar", className }: ExploreVaultsProps) {
   const location = useLocation();
-  const [openOn, setOpenOn] = React.useState<string | null>(null);
-  const open = openOn === location.key;
-  const setOpen = (next: boolean) => setOpenOn(next ? location.key : null);
+  const navigate = useNavigate();
+  const [open, setOpen] = React.useState(false);
 
-  const rootRef = React.useRef<HTMLDivElement | null>(null);
-  const btnRef = React.useRef<HTMLButtonElement | null>(null);
-  const panelRef = React.useRef<HTMLDivElement | null>(null);
-  const panelId = React.useId();
-
-  React.useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpenOn(null);
-        btnRef.current?.focus();
-      }
-    };
-    const onPointer = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) {
-        setOpenOn(null);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-    };
-  }, [open]);
+  const currentIndex = React.useMemo(
+    () => VAULT_ORDER.findIndex((tierId) => location.pathname === VAULT_BY_ID[tierId].path),
+    [location.pathname]
+  );
 
   const isFloating = variant === "floating";
 
+  const handleSelect = React.useCallback(
+    (index: number) => {
+      const tierId = VAULT_ORDER[index];
+      if (!tierId) return;
+      const target = VAULT_BY_ID[tierId].path;
+      if (target !== location.pathname) {
+        navigate(target);
+      }
+    },
+    [location.pathname, navigate]
+  );
+
   return (
     <div
-      ref={rootRef}
-      className={`${isFloating ? "fixed right-5 top-5 z-50 sm:right-7 sm:top-6" : "relative"} ${className ?? ""}`}
+      className={`${
+        isFloating
+          ? "fixed right-5 top-5 z-50 h-11 w-[228px] sm:right-7 sm:top-6 sm:w-[244px]"
+          : "relative h-11 w-[228px] sm:w-[244px]"
+      } ${className ?? ""}`}
     >
-      <button
-        ref={btnRef}
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen(!open)}
-        className={
-          isFloating
-            ? "inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-line-strong bg-surface/95 px-5 py-2.5 text-ink backdrop-blur-md transition-colors [transition-duration:var(--dur-swift)] hover:bg-ink hover:text-surface type-label"
-            : "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-ink transition-opacity [transition-duration:var(--dur-swift)] hover:opacity-75 type-label"
-        }
+      <span className="sr-only">Explore</span>
+      <div
+        aria-label="Explore Vaults"
+        className={`absolute top-0 z-50 h-[232px] w-[244px] ${
+          isFloating ? "right-0" : "left-0"
+        }`}
+        style={{
+          clipPath: open ? "none" : "inset(0 0 184px 0)",
+        }}
       >
-        {open ? <X className="size-3.5" aria-hidden="true" /> : <Compass className="size-3.5" aria-hidden="true" />}
-        <span>Explore</span>
-      </button>
-
-      {open && (
-        <div
-          ref={panelRef}
-          id={panelId}
-          role="region"
-          aria-label="Explore Vaults"
-          className={`absolute top-[calc(100%+10px)] z-50 w-[min(92vw,36rem)] rounded-xl border border-line-strong bg-surface p-5 text-ink shadow-sm ${
-            isFloating ? "right-0" : "left-0"
-          }`}
-        >
-          <div className="mb-3 flex items-center justify-between border-b border-line pb-2.5">
-            <span className="text-ink-muted type-label">Select a Vault</span>
-            <span className="text-ink-muted type-data">01 — 04</span>
-          </div>
-
-          <nav aria-label="Vaults" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {VAULT_ORDER.map((tierId, index) => {
-              const vault = VAULT_BY_ID[tierId];
-              const band = priceBand(tierId, TIERS);
-              const current = location.pathname === vault.path;
-              const sealed = vault.access === "gated";
-
-              return (
-                <Link
-                  key={tierId}
-                  to={vault.path}
-                  aria-current={current ? "page" : undefined}
-                  onClick={() => setOpen(false)}
-                  className={`group flex flex-col justify-between rounded-lg border px-4 py-3 text-left no-underline transition-transform [transition-duration:var(--dur-swift)] hover:-translate-y-0.5 ${
-                    TILE_FINISH[tierId]
-                  } ${current ? "ring-2 ring-ink ring-offset-2 ring-offset-surface" : ""}`}
-                >
-                  <div className="flex items-center justify-between gap-2 opacity-85 type-data">
-                    <span>
-                      {String(index + 1).padStart(2, "0")}
-                      {current && " · Here"}
-                    </span>
-                    {sealed ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Lock className="size-3" aria-hidden="true" />
-                        Sealed
-                      </span>
-                    ) : (
-                      <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-                    )}
-                  </div>
-                  <span className="mt-1.5 font-semibold type-label">
-                    {vault.name.replace(" Vault", "")}
-                  </span>
-                  <span className="mt-0.5 text-xs opacity-85">
-                    {band.max && band.min.amount === 0 ? (
-                      <>
-                        Under <Price money={band.max} />
-                      </>
-                    ) : band.max ? (
-                      <>
-                        <Price money={band.min} /> – <Price money={band.max} />
-                      </>
-                    ) : (
-                      <>
-                        <Price money={band.min} /> and above
-                      </>
-                    )}
-                  </span>
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-      )}
+        <PixelSwarmDropdown
+          background="transparent"
+          label="Explore"
+          placeholder="Vaults"
+          value={currentIndex}
+          options={VAULT_OPTIONS}
+          size={236}
+          alignTop={true}
+          alignX={isFloating ? "right" : "left"}
+          cellSize={3}
+          speed={24}
+          autoplay={false}
+          openSpeed={55}
+          closeSpeed={55}
+          font={{
+            fontSize: 22,
+            fontFamily: "Inter",
+            fontWeight: 500,
+            letterSpacing: "0.02em",
+          }}
+          advanced={{
+            pillHeight: 83,
+            labelInset: 30,
+            menuGap: 14,
+            rowPitch: 70,
+            pillRadius: 42,
+            menuRadius: 24,
+            pillColor: "var(--surface)",
+            pillBorder: "var(--line-strong)",
+            menuColor: "var(--surface-raised)",
+            menuBorder: "var(--line-strong)",
+            hoverColor: "var(--surface-sunken)",
+            labelColor: "var(--ink-muted)",
+            valueColor: "var(--ink)",
+            rowColor: "var(--ink)",
+          }}
+          onOpenChange={setOpen}
+          onChange={handleSelect}
+        />
+      </div>
     </div>
   );
 }

@@ -283,6 +283,8 @@ export default function RunwayLookbook({
     return out
   }, [looks])
   const counts = React.useMemo(() => looks.map((lk) => (lk.products ?? []).length), [looks])
+  const stopsRef = React.useRef<{ cardH: number; gap: number; stops: ReturnType<typeof railStops> } | null>(null)
+  const figFilterRef = React.useRef<string[]>([])
 
   const render = React.useCallback(() => {
     const { w, h, railH } = size.current
@@ -294,20 +296,28 @@ export default function RunwayLookbook({
       const q = pose(d, w, h, count)
       el.style.transform =
         "translate3d(" + q.x.toFixed(2) + "px," + q.y.toFixed(2) + "px,0) scale(" + q.scale.toFixed(4) + ")"
-      el.style.filter = q.blur > 0.15 ? "blur(" + (q.blur / q.scale).toFixed(2) + "px)" : "none"
+      const nextFilter = q.blur > 0.15 ? "blur(" + (q.blur / q.scale).toFixed(2) + "px)" : "none"
+      if (figFilterRef.current[i] !== nextFilter) {
+        figFilterRef.current[i] = nextFilter
+        el.style.filter = nextFilter
+      }
       el.style.opacity = q.alpha.toFixed(3)
       el.style.visibility = q.alpha < 0.01 || q.x > w * 1.6 ? "hidden" : "visible"
       el.style.zIndex = String(Math.round(400 - d * 40))
     }
     const cardH = Math.max(150, railH * 0.47)
     const gap = 4
-    const stops = railStops(counts, cardH, gap)
+    let cached = stopsRef.current
+    if (!cached || cached.cardH !== cardH) {
+      cached = { cardH, gap, stops: railStops(counts, cardH, gap) }
+      stopsRef.current = cached
+    }
+    const { stops } = cached
     const scroll = railScroll(p, stops.groups, stops.total)
     for (let c = 0; c < cards.length; c++) {
       const el = cardRefs.current[c]
       if (!el) continue
       const y = wrapOffset(stops.tops[c] - scroll, stops.total, cardH + gap)
-      el.style.height = cardH + "px"
       el.style.transform = "translate3d(0," + y.toFixed(2) + "px,0)"
     }
     const now = wrapIndex(p, count)
@@ -334,6 +344,11 @@ export default function RunwayLookbook({
       const isNarrow = track.clientWidth < 720
       setNarrow(isNarrow)
       size.current = { w: el.clientWidth, h: el.clientHeight, railH: railRef.current?.clientHeight ?? el.clientHeight }
+      const cardH = Math.max(150, size.current.railH * 0.47)
+      stopsRef.current = { cardH, gap: 4, stops: railStops(counts, cardH, 4) }
+      for (const c of cardRefs.current) {
+        if (c) c.style.height = cardH + "px"
+      }
       const base = pose(0, el.clientWidth, el.clientHeight).base
       for (const f of figRefs.current) {
         if (!f) continue

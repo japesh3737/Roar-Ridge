@@ -17,6 +17,11 @@
   --savings-bg: color-mix(in oklab, var(--p-elite-gold) 22%, var(--p-elite-navy));
   --savings-ink: var(--p-elite-beige);
   --star: var(--p-elite-gold);
+  --ffl-default-bg: radial-gradient(82% 72% at 50% 48%, var(--p-elite-navy) 0%, color-mix(in oklab, var(--p-elite-navy) 42%, var(--p-ffl-shadow)) 100%);
+  --ffl-default-tint: var(--p-ffl-gold-tint);
+  --ffl-default-paper: var(--p-elite-beige);
+  --ffl-ink: var(--p-elite-beige);
+  --ffl-paper-bot: var(--p-elite-beige);
 
   --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
   --font-text: "Inter", ui-sans-serif, system-ui, sans-serif;

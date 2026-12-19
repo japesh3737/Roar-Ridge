@@ -247,8 +247,9 @@ function createEngine(
 
   const loader = new THREE.TextureLoader()
   loader.setCrossOrigin("anonymous")
+  let dirty = true
   const textures = works.map((w) => {
-    const t = loader.load(w.src)
+    const t = loader.load(w.src, () => { dirty = true })
     t.colorSpace = THREE.SRGBColorSpace
     t.anisotropy = 4
     return t
@@ -324,7 +325,7 @@ function createEngine(
     resize(w, h, band, root) {
       W = Math.max(1, w)
       H = Math.max(1, h)
-      gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+      gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
       gl.setSize(W, H, false)
       camera.aspect = W / H
       camera.position.set(0, 0, H / 2 / Math.tan((22.5 * Math.PI) / 180))
@@ -342,15 +343,18 @@ function createEngine(
       if (need !== cards.length) build(need)
       layout()
       for (const c of cards) writeGeometry(c)
+      dirty = true
     },
     setView(v) {
       if (v === state.view) return
       state.view = v
       enterAt = v === "gallery" ? t + (state.reduced ? 0 : 0.24) : Infinity
+      dirty = true
     },
     setReduced(r) {
       state.reduced = r
-      if (r) for (const c of cards) c.cloth.settle()
+      if (r) for (const c of cards) { c.cloth.settle(); writeGeometry(c) }
+      dirty = true
     },
     pointer(x, y, inside) {
       const now = performance.now()
@@ -361,6 +365,7 @@ function createEngine(
         const k = sp > 2600 ? 2600 / sp : 1
         hover.vx = ((x - hover.lastX) / dt) * k
         hover.vy = ((y - hover.lastY) / dt) * k
+        if (hover.speed > 20) dirty = true
       }
       hover.x = x
       hover.y = y
@@ -372,13 +377,16 @@ function createEngine(
     drag(dx) {
       dragging = true
       target -= dx
+      dirty = true
     },
     release(vx) {
       dragging = false
       target -= vx * 0.32
+      dirty = true
     },
     nudge(px) {
       target += px
+      dirty = true
     },
     goTo(work) {
       let best = Infinity
@@ -391,13 +399,20 @@ function createEngine(
       target = scroll + best
       scroll = target
       scrollV = 0
-      for (const c of cards) c.cloth.settle()
+      for (const c of cards) { c.cloth.settle(); writeGeometry(c) }
+      dirty = true
     },
     step() {
       const now = performance.now()
       const frame = Math.min(0.05, (now - last) / 1000)
       last = now
       t += frame
+      const want = state.view === "gallery" && t >= enterAt ? 1 : 0
+      const anyAwake = cards.some((c) => c.cloth.awake > 0.02)
+      const scrolling = Math.abs(scrollV) > 0.05 || Math.abs(target - scroll) > 0.05 || Math.abs(vxSmooth) > 0.5 || Math.abs(axSmooth) > 5
+      const fading = (want === 0 && viewMix > 0) || (want === 1 && viewMix < 1) || (state.view === "gallery" && t < enterAt)
+      if (!dirty && !anyAwake && !scrolling && !fading && hover.speed <= 20) return
+      dirty = false
       const reduced = state.reduced
       const omega = reduced ? 40 : dragging ? 26 : 6.5
       const sub = Math.max(1, Math.ceil(frame / (1 / 120)))
@@ -417,7 +432,6 @@ function createEngine(
       hover.vy *= Math.exp(-frame * 7)
       layout()
 
-      const want = state.view === "gallery" && t >= enterAt ? 1 : 0
       if (want === 0) viewMix = Math.max(0, viewMix - frame / (reduced ? 0.01 : 0.15))
       else viewMix = Math.min(1, viewMix + frame / (reduced ? 0.01 : 0.6))
 
@@ -462,11 +476,12 @@ function createEngine(
             for (let s = 0; s < sub; s++) {
               c.cloth.step(dt, { w: c.w, h: c.h, vx: vxSmooth, ax: axSmooth, t, seed: i * 1.7, hx, hy, hf, hvx, hvy })
             }
+            writeGeometry(c)
           } else if (c.cloth.awake > 0) {
             c.cloth.settle()
+            writeGeometry(c)
           }
         }
-        writeGeometry(c)
         c.mesh.position.set(c.x - W / 2, H / 2 - c.y + (1 - ease) * c.h * 0.12, 0)
         c.mesh.rotation.z = (-c.tilt * Math.PI) / 180
         c.mat.opacity = c.opacity
